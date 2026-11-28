@@ -93,7 +93,9 @@ async function setSeasonsData(req, res, next){
     let info = null;
 
     if(res.locals.season !== -1 && res.locals.season !== 0){
+
         info = await getSeasonById(res.locals.season);
+
         if(info === null) return res.render("error.ejs", {
             "host": req.headers.host,
             "userSession": req.userSession,

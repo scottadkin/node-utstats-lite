@@ -22,7 +22,7 @@ export async function renderSeasonRankingsPage(req, res){
         const {
             mode, gametypeNames, mapNames, gametypeId, mapId, 
             timeRange, typeName, page, perPage
-        } = await sanitizeRankingsPageReq(req, pageSettings);
+        } = await sanitizeRankingsPageReq(req, pageSettings, seasonInfo);
 
 
         let title = `${typeName}`;

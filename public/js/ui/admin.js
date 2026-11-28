@@ -8220,6 +8220,8 @@ class AdminSeasonsManager{
 
             this.bActionInProgress = true;
 
+            new UINotification("note", "Creating New Seasons", "Seasons are being created, you can leave this area of the site and the process will continue.");
+
             const req = await fetch("/admin", {
                 "headers": {"Content-type": "application/json"},
                 "method": "POST",
@@ -8234,7 +8236,8 @@ class AdminSeasonsManager{
 
             this.bActionInProgress = false;
 
-            console.log(res);
+            new UINotification("pass", "Created New Seasons", "All seasons have been successfully created.");
+
         }catch(err){
             console.trace(err);
             new UINotification("error", "Failed To Delete All Seasons & Create Auto Seasons", err.toString());

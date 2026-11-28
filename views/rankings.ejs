@@ -33,7 +33,7 @@ const jsBase = `/js/`;
         "<%= selectedTimeRange %>",
         "<%= selectedPerPage %>",
         "<%= currentPage %>",
-        "<%= seasonId %>",
+        <%- JSON.stringify(locals.seasonInfo) %>,
         <%- locals.bSkipSeasonLinks %>
     );
 

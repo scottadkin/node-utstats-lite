@@ -109,6 +109,7 @@ async function getSeason0Stats(){
     return {
         "name": "All Time Totals",
         "id": 0,
+        "bSeasonEnded": false,
         "start_date": null,
         "end_date": null,
         "total_matches": matchesResult[0].total_matches,
@@ -136,10 +137,14 @@ export async function getSeasonById(id){
 
     const query = `SELECT * FROM nstats_seasons WHERE id=?`;
 
-    const result =  await simpleQuery(query, [id]);
+    const result = await simpleQuery(query, [id]);
 
     if(result.length === 0) return null;
 
+    const now = new Date();
+    const endDate = new Date(result[0].end_date);
+
+    result[0].bSeasonEnded = endDate < now;
     return result[0];
 }
 
@@ -1366,10 +1371,7 @@ export async function seasonGetAutoSeasonTimeFrame(){
 
 export async function seasonsDeleteAllCreateAuto(){
 
-
     const seasonIds = await getAllSeasonIds(true);
-
-    console.log(seasonIds);
 
     const deletePromises = [];
 

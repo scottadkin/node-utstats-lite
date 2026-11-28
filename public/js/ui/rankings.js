@@ -1,10 +1,11 @@
 class RankingsSearchForm{
 
     constructor(parent, mode, data, gametypeNames, mapNames, gametypeId, mapId, 
-        selectedTimeRange, selectedPerPage, currentPage, seasonId, bSkipSeasonLinks){
+        selectedTimeRange, selectedPerPage, currentPage, seasonInfo, bSkipSeasonLinks){
 
         this.parent = document.querySelector(parent);
-        this.seasonId = parseInt(seasonId);
+        this.seasonInfo = seasonInfo;
+        this.seasonId = parseInt(this.seasonInfo.id);
         if(this.seasonId !== this.seasonId) throw new Error(`seasonId must be a valid integer`);
         this.mode = mode;
         this.data = data.data;
@@ -134,18 +135,22 @@ class RankingsSearchForm{
             form.append(mapRow);
         }
 
-        const row = UIDiv("form-row");
-        row.id = "last-active-row";
 
-        const la = new UILastActiveSelect(row, this.selectedTimeRange, "tf");
-        row.append(UILabel("Active In Previous"),la.elem.select);
+        if(!this.seasonInfo.bSeasonEnded){
+            
+            const row = UIDiv("form-row");
+            row.id = "last-active-row";
 
-        la.elem.select.addEventListener("change", (e) =>{
-            this.selectedTimeRange = e.target.value;
-            this.changeURL();
-        });
+            const la = new UILastActiveSelect(row, this.selectedTimeRange, "tf");
+            row.append(UILabel("Active In Previous"),la.elem.select);
 
-        form.append(row);
+            la.elem.select.addEventListener("change", (e) =>{
+                this.selectedTimeRange = e.target.value;
+                this.changeURL();
+            });
+
+            form.append(row);
+        }
 
         const perPageRow = UIDiv("form-row");
 

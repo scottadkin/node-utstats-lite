@@ -624,7 +624,7 @@ export async function getMinMatchesSetting(type){
 }
 
 
-export async function sanitizeRankingsPageReq(req, pageSettings){
+export async function sanitizeRankingsPageReq(req, pageSettings, seasonInfo){
 
     let mode = req?.query?.mode ?? "gametype";
     mode = mode.toLowerCase();
@@ -654,7 +654,13 @@ export async function sanitizeRankingsPageReq(req, pageSettings){
         defaultLastActive = pageSettings?.[key];
     }
 
-    const timeRange = defaultLastActive;
+    let timeRange = defaultLastActive;
+
+
+
+    if(seasonInfo.bSeasonEnded){
+        timeRange = 0;
+    }
 
     const [gametypeNames, mapNames] = await Promise.all([
         (mode === "gametype" || mode === "custom") ? seasonGetAllGametypeNames(seasonId) : {},
