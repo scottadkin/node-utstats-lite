@@ -1380,10 +1380,17 @@ export async function seasonsDeleteAllCreateAuto(){
 
     await Promise.all(deletePromises);
 
-
-    const mode = await seasonGetAutoSeasonTimeFrame();
-
     const seasonsSettings = await getSeasonsSettings();
 
     await createAutoSeasonFromExistingData(seasonsSettings);
+
+    const newSeasons = await getAllSeasonIds(true);
+
+    for(let i = 0; i < newSeasons.length; i++){
+        
+        await recalculateSeason(newSeasons[i]);
+    }
+
+    //must be called as recalculate season itself doesnt calculate this
+    await updateUniqueMatchCominationsPlayerCount();
 }
