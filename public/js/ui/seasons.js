@@ -17,7 +17,8 @@ class SeasonPage{
 
     constructor(basicInfo, objectStats, bSkipSeasonLinks, pageSettings, 
         pageLayout, socialSettings, welcomeMessageSettings, recentMatches,
-        mostActivePlayers, activityHeatmapDefaultSetting, screenshotData
+        mostActivePlayers, activityHeatmapDefaultSetting, screenshotData,
+        datesData
     ){
 
         this.parent = document.querySelector("#root");
@@ -25,6 +26,8 @@ class SeasonPage{
         this.basicInfo = basicInfo;
         this.objectStats = objectStats;
         this.bSkipSeasonLinks = bSkipSeasonLinks;
+        this.datesData = datesData;
+        console.log(this.datesData);
 
         this.pageLayout = pageLayout;
         this.pageSettings = pageSettings;

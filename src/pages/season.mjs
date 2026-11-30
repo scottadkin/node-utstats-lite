@@ -2,7 +2,7 @@ import { convertTimestamp, toPlaytime } from "../generic.mjs";
 import { getMatchData, getRecentMatches } from "../matches.mjs";
 import { getPageLayout } from "../pageLayout.mjs";
 import { getMostActivePlayers } from "../players.mjs";
-import { getSeasonBasicObjectStats } from "../seasons.mjs";
+import { getSeasonBasicObjectStats, getSeasonDateStats } from "../seasons.mjs";
 import { getCategorySettings, getSiteWideTimeZone } from "../siteSettings.mjs";
 
 
@@ -19,6 +19,9 @@ export async function renderSeasonPage(req, res){
     ]);
 
     const basicSeasonInfo = res.locals.seasonInfo;
+
+
+    const datesData = await getSeasonDateStats(basicSeasonInfo.id);
 
     const siteName = brandingSettings?.["Site Name"] ?? "Node UTStats Lite";
 
@@ -86,6 +89,7 @@ export async function renderSeasonPage(req, res){
             recentMatches,
             mostActivePlayers,
             screenshotData,
-            message
+            message,
+            datesData
         });
 }
