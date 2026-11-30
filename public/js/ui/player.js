@@ -2117,26 +2117,32 @@ class PlayerCTFLeague{
 
         const content = [];
 
+        let infoString = ``;
+
         if(this.mode === "combined"){
 
-            content.push(`The Combined CTF League Table is based on any match that was ctf.`);
+            infoString = `The Combined Table is based on any match that was ctf.`;
 
         }else if(this.mode === "gametypes"){
 
-            content.push(`Gametype CTF League Tables are split by gametype, any map played with the matching gametype is counted.`);
+            infoString = `Gametype Tables are split by gametype, any map played with the matching gametype is counted.`;
 
         }else if(this.mode === "maps"){
 
-            content.push(`Map CTF League Tables are split by map, any gametype played with the matching map is counted.`);
+            infoString = `Map Tables are split by map, any gametype played with the matching map is counted.`;
         }
 
         const maxSettings = this.settings;
 
         content.push(
-            UIBr(), "Only matches played within ", 
-            UIB(maxSettings["Maximum Match Age In Days"].value), " days since the last whole league refresh are counted.",
-            UIBr(), `Only ${maxSettings["Maximum Matches Per Player"].value} of the most recent matches are counted for each player, older matches are ignored.`, 
-            UIBr(), `Last Whole League Refresh was on ${toDateString(maxSettings["Last Whole League Refresh"].value, TIME_ZONE)}`
+            UIUnorderedList([
+                infoString,
+                [`Only matches played within `, UIB(maxSettings["Maximum Match Age In Days"].value), " days since the last whole league refresh are counted."],
+                [`Only `, UIB(maxSettings["Maximum Matches Per Player"].value), ` of the most recent matches are counted for each player, older matches are ignored.`],
+                [`Last Whole League Refresh was on `, UIB(toDateString(maxSettings["Last Whole League Refresh"].value, TIME_ZONE)), `.`] 
+            ])
+
+            
         );
 
         this.info.updateContent(content);

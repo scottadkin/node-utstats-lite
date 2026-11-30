@@ -538,6 +538,7 @@ option{
     max-width:var(--max-text-width);
     margin-left: auto;
     margin-right:auto;
+    text-align: left;
     
 }
 
@@ -657,7 +658,9 @@ option{
 	
 	margin-bottom:var(--margin-10);
 	font-size:var(--font-size-80);
-    text-align: center;
+    max-width: var(--max-text-width);
+    margin-left:auto;
+    margin-right:auto;
 }
 
 .welcome-message-link{
