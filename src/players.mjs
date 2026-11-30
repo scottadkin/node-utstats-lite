@@ -1219,11 +1219,20 @@ export async function getPlayerRecentMatches(playerId, seasonId, gametype, map, 
     nstats_match_players.match_date,
     nstats_match_players.team,
     nstats_match_players.match_result,
-    nstats_gametypes.name as gametype_name,
-    nstats_maps.name as map_name,
+    COALESCE(nstats_gametypes.name, 'Not Found') as gametype_name,
+    COALESCE(nstats_maps.name, 'Not Found') as map_name,
+    nstats_matches.total_teams,
+    nstats_matches.team_0_score,
+    nstats_matches.team_1_score,
+    nstats_matches.team_2_score,
+    nstats_matches.team_3_score,
+    COALESCE(IF(nstats_matches.solo_winner != 0, nstats_players.name, ''), '') as solo_winner_name,
+    COALESCE(nstats_matches.solo_winner_score, 0) as solo_winner_score,
     nstats_match_players.time_on_server FROM nstats_match_players 
+    LEFT JOIN nstats_matches ON nstats_match_players.match_id = nstats_matches.id
     LEFT JOIN nstats_gametypes ON nstats_match_players.gametype_id = nstats_gametypes.id
     LEFT JOIN nstats_maps ON nstats_match_players.map_id = nstats_maps.id
+    LEFT JOIN nstats_players ON nstats_players.id = nstats_matches.solo_winner
     WHERE nstats_match_players.player_id=? AND nstats_match_players.spectator=0${where} 
     
     ORDER BY nstats_match_players.match_date DESC, nstats_match_players.match_id DESC LIMIT ?, ?`;

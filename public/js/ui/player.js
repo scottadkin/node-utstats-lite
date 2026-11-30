@@ -207,31 +207,28 @@ class PlayerRecentMatches{
             url = `/season/${this.seasonId}${url}`
         }
 
-        let string = "";
         let className = "";
 
         if(data.match_result === "w"){
-            string = "Won The Match";
             className = "green-font";
         }else if(data.match_result === "d"){
-            string = "Drew The Match";
+  
             className = "yellow-font";
         }else if(data.match_result === "l"){
-            string = "Lost The Match";
+
             className = "red-font";
-        }else if(data.match_result === "s"){
-            string = "Spectator";
-        }else{
-            //this was added in v1.9.x, just incase user doesnt want to reimport all logs
-            string = "N/A";
         }
 
+
         return [
+            
             {"display": toDateString(data.match_date, TIME_ZONE), "className": "date", url},
             {"display": data.gametype_name, url},
             {"display": data.map_name, url},
             {"display": MMSS(data.time_on_server), "className": "mmss", url},
-            {"display": string, className, url}];
+            {"display": UIMatchScoreBox(null, data, true, false)},
+            {"display": toMatchResultString(data.match_result), className, url},
+        ];
 
 
       
@@ -249,7 +246,7 @@ class PlayerRecentMatches{
         }
 
         if(this.table === undefined){
-            const headers = ["Date", "Gametype", "Map", "Playtime", "Match Result"];
+            const headers = ["Date", "Gametype", "Map", "Playtime", "Match Result", "Outcome"];
             const tableOptions = {"className": "t-width-1","bNoSort": true, "headers": headers.map((h) =>{ return {"display": h}})};
             this.table = new TESTUITable(this.wrapper, tableOptions, rows);
         }else{
