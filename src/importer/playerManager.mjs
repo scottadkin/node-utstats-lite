@@ -1019,7 +1019,7 @@ export class PlayerManager{
             }
         }
 
-        if(!bBatchUpdateLogs){
+        if(bBatchUpdateLogs){
             await updateMasterPlayers(masterIds, idsToCountries);
         }else{
             await Promise.all([

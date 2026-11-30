@@ -276,6 +276,7 @@ class MatchFragsSummary{
         if(this.totalTeams >= 2){
             teamColorClass = getTeamColorClass(p.team);
         }
+
      
         const row =  [
                 {

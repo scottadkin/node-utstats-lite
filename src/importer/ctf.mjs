@@ -241,7 +241,8 @@ export class CTF{
 
     async updatePlayerTotals(players, seasonId){
 
-        if(!this.bMatchCTF || !bBatchUpdateLogs) return;
+        if(!this.bMatchCTF) return;
+        if(bBatchUpdateLogs) return;
 
 
         const playerIds = [];

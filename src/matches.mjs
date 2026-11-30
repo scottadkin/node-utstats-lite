@@ -392,6 +392,8 @@ export async function getMatchData(id, seasonId){
 
     try{
 
+
+
         if(id.length !== 32){
 
             id = parseInt(id);

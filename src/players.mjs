@@ -2304,7 +2304,6 @@ export async function getPlayersAverages(playerIds, gametypeId, mapId, seasonId)
     for(let i = 0; i < result.length; i++){
 
         const r = result[i];
-
         //copy object ignoring the player_id key
         data[r.player_id] = (({player_id, ...newData}) =>  newData)(r);
     }
