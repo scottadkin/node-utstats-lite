@@ -56,7 +56,86 @@ class SeasonPage{
         }
     }
 
+    getMonthDataPoints(year, month){
+
+        month = parseInt(month);
+        year = parseInt(year);
+        const lastDayOfMonth = new Date(Date.UTC(year, month, 0));
+        const lastDate = lastDayOfMonth.getUTCDate();
+
+        const data = [];
+
+        for(let i = 0; i < 12; i++){
+
+            data.push(0);
+        }
+
+
+        console.log(lastDayOfMonth, data.length, "length");
+        console.log(data);
+
+
+        for(let i = 0; i < this.datesData.length; i++){
+
+            const d = this.datesData[i];
+            console.log(d.type);
+            if(d.type !== "month") continue;
+
+            const currentMonth = parseInt(d.key) - 1;
+            console.log(currentMonth, "cm");
+
+            data[currentMonth] = d.total_matches;
+            
+            
+        }
+
+        console.log(data);
+        return data;
+    }
+
+
+    getDatesBarData(){
+
+        const uniqueYears = [...new Set(this.datesData.map((d) => { return parseInt(d.year)}))];
+
+        uniqueYears.sort().reverse();
+        console.log(uniqueYears);
+
+        const data = [];
+
+        const dataTitles = [];
+
+        for(let x = 0; x < uniqueYears.length; x++){
+
+            const yearData = [];
+
+            for(let i = 1; i < 13; i++){
+                console.log(uniqueYears[x]);
+                yearData.push({"name": getMonthName(i - 1), "data": this.getMonthDataPoints(uniqueYears[x], i)})
+                dataTitles.push(uniqueYears[x]);
+            }
+
+            data.push({
+                "title": uniqueYears[x],
+                "yAxisLabel": "Activity",
+                "data": yearData,
+                dataTitles
+            });
+        }
+
+        return data;
+        
+    }
+
     renderElems(){
+
+       
+        const testData = this.getDatesBarData();
+
+        const test = new BarChartGraph(this.wrapper, "test-1", 1920, 1080, testData/*[
+                {"name": "111", "data": [1,2,3,4,5]}
+            ]*/
+        , {"bNoXAxis": true});
 
         const elems = [];
 
@@ -114,6 +193,8 @@ class SeasonPage{
 
             this.wrapper.append(elems[i]);
         }
+
+       
 
         this.parent.append(this.wrapper);
     }

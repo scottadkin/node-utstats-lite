@@ -1400,23 +1400,34 @@ export async function seasonsDeleteAllCreateAuto(){
 
 export async function getSeasonDateStats(seasonId){
 
+    seasonId = parseInt(seasonId);
+    if(seasonId !== seasonId) throw new Error(`seasonId must be an interger`);
+    let where = ``;
+    const vars =[];
+
+    if(seasonId !== 0){
+        where = ` WHERE season_id=?`;
+        vars.push(seasonId);
+    }
+
     const query = `
     WITH date_info AS MATERIALIZED(
     SELECT 
     playtime,
+    strftime('%Y', date) as year, 
     strftime('%m', date) as month, 
     strftime('%d', date) as day_of_month, 
     strftime('%w', date) as day_of_week, 
     strftime('%H', date) as hour
-    FROM nstats_matches)
+    FROM nstats_matches${where})
 
-    SELECT month as key,'month' as type,COUNT(*) as total_matches,SUM(playtime) as total_playtime FROM date_info GROUP BY month
-    UNION ALL SELECT day_of_month,'dom',COUNT(*),SUM(playtime) FROM date_info GROUP BY day_of_month
-    UNION ALL SELECT day_of_week,'dow',COUNT(*),SUM(playtime) FROM date_info GROUP BY day_of_week
-    UNION ALL SELECT hour,'hour',COUNT(*),SUM(playtime) FROM date_info GROUP BY hour
+    SELECT year,month as key,'month' as type,COUNT(*) as total_matches,SUM(playtime) as total_playtime FROM date_info GROUP BY month
+    UNION ALL SELECT year,day_of_month,'dom',COUNT(*),SUM(playtime) FROM date_info GROUP BY day_of_month
+    UNION ALL SELECT year,day_of_week,'dow',COUNT(*),SUM(playtime) FROM date_info GROUP BY day_of_week
+    UNION ALL SELECT year,hour,'hour',COUNT(*),SUM(playtime) FROM date_info GROUP BY hour
     `;
 
-    return await simpleQuery(query);
+    return await simpleQuery(query, vars);
 }
 
 /*
