@@ -1400,23 +1400,43 @@ export async function seasonsDeleteAllCreateAuto(){
 
 export async function getSeasonDateStats(seasonId){
 
+    const query = `
+    WITH date_info AS MATERIALIZED(
+    SELECT 
+    playtime,
+    strftime('%m', date) as month, 
+    strftime('%d', date) as day_of_month, 
+    strftime('%w', date) as day_of_week, 
+    strftime('%H', date) as hour
+    FROM nstats_matches)
+
+    SELECT month as key,'month' as type,COUNT(*) as total_matches,SUM(playtime) as total_playtime FROM date_info GROUP BY month
+    UNION ALL SELECT day_of_month,'dom',COUNT(*),SUM(playtime) FROM date_info GROUP BY day_of_month
+    UNION ALL SELECT day_of_week,'dow',COUNT(*),SUM(playtime) FROM date_info GROUP BY day_of_week
+    UNION ALL SELECT hour,'hour',COUNT(*),SUM(playtime) FROM date_info GROUP BY hour
+    `;
+
+    return await simpleQuery(query);
+}
+
+/*
+export async function getSeasonDateStats(seasonId){
+
     //probably be faster to use a CTE of nstats_matches and generate the different stats, and the SUM(x) of cte rows instead of scanning m,atches table 4 times
     const query = `SELECT COUNT(*) as total_matches,SUM(playtime) as playtime, strftime('%m', date) as value, 'month' as type FROM nstats_matches GROUP BY value
     UNION ALL SELECT COUNT(*) as total_matches, SUM(playtime) as playtime,strftime('%e', date) as value, 'day_of_month' as type FROM nstats_matches GROUP BY value
     UNION ALL SELECT COUNT(*) as total_matches, SUM(playtime) as playtime,strftime('%w', date) as value, 'day_of_week' as type FROM nstats_matches GROUP BY value
     UNION ALL SELECT COUNT(*) as total_matches, SUM(playtime) as playtime,strftime('%k', date) as value, 'hour' as type FROM nstats_matches GROUP BY value
     `;
-    const start = performance.now();
+
+
     const result = await simpleQuery(query);
-    const end = performance.now();
-    console.log(result);
 
     const data = {
         "month": {},
         "dayOfWeek": {},
         "dayOfMonth": {}
     };
-
 
     for(let i = 0; i < result.length; i++){
 
@@ -1435,8 +1455,7 @@ export async function getSeasonDateStats(seasonId){
         }
     }
 
-    console.log(data);
 
     return data;
 
-}
+}*/
