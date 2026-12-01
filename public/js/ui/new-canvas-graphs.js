@@ -524,9 +524,12 @@ class NewGraphCanvas{
             this.data = this.multiDataSet[this.currentMultiDataSetIndex];
 
             if(this.state.bDisplayAllData){
-                this.dataPointsPerPage = this.data.maxDataPoints;
+
+                this.dataPointsPerPage = this.data.maxDataPoints ?? this.data.data[0].data.length;
+       
             }else{
                 this.dataPointsPerPage = this.maxDataPerPage;
+              
             }
 
             this.createKeys();
@@ -2039,6 +2042,7 @@ class BarChartGraph extends NewGraphCanvas{
         const data = this.data;
 
         this.barPaddingX = 0;
+        
         const barWidth = (plotArea.width - this.barPaddingX * this.dataPointsPerPage) / this.dataPointsPerPage;
         
         const barHeightPercent = plotArea.height / data.range; 
@@ -2159,7 +2163,6 @@ class BarChartGraph extends NewGraphCanvas{
                 const testEndX = scale(this.canvas, "x", c[x].x + c[x].width);
                 const testStartY = scale(this.canvas, "y", c[x].y);
                 const testEndY = scale(this.canvas, "y", c[x].y + c[x].height);
-
                 const g = this.context.createLinearGradient(testStartX, testStartY, testEndX, testStartY);
                 g.addColorStop(1, "rgba(0,0,0,0.0)")
                 g.addColorStop(0, "rgba(0,0,0,0.3)")

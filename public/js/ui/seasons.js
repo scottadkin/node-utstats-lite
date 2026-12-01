@@ -56,57 +56,12 @@ class SeasonPage{
         }
     }
 
-    getMonthDataPoints(year, month){
-
-        month = parseInt(month);
-        year = parseInt(year);
-        const lastDayOfMonth = new Date(Date.UTC(year, month, 0));
-        const lastDate = lastDayOfMonth.getUTCDate();
-
-        const data = [];
-
-        for(let i = 0; i < 12; i++){
-
-            data.push(0);
-        }
-
-
-        console.log(lastDayOfMonth, data.length, "length");
-        console.log(data);
-
-
-        for(let i = 0; i < this.datesData.length; i++){
-
-            const d = this.datesData[i];
-            console.log(d.type);
-            if(d.type !== "month") continue;
-
-            const currentMonth = parseInt(d.key) - 1;
-            console.log(currentMonth, "cm");
-
-            //return d.total_matches;
-            data[currentMonth] = d.total_matches;
-            
-            
-        }
-
-        console.log(data);
-       // return 0;
-       return data;
-    }
-
     getMonthsData(monthIndex, year){
-
-
-
 
         const monthsData = this.datesData.filter((d) =>{
             return d.type === 'month' && parseInt(d.key) === monthIndex;
         })
 
-     
-        console.log(monthsData);
-       
 
         for(let i = 0; i < monthsData.length; i++){
 
@@ -165,7 +120,6 @@ class SeasonPage{
 
     getDatesBarDataDayOfWeek(){
 
-
         const data = [];
 
         const labels = [];
@@ -211,14 +165,70 @@ class SeasonPage{
         };
     }
 
+
+
+    getDayOfMonthTotals(data, id){
+
+        for(let i = 0; i < data.length; i++){
+
+            const dom = parseInt(data[i].key);
+
+            if(dom == id) return data[i].total_matches;
+        }
+
+        return 0;
+    }
+
+    getDatesBarDataDayOfMonth(){
+
+        const data = [];
+        const dataTitles = [];
+
+        const targetData = this.datesData.filter((d) =>{
+            return d.type === "dom";
+        });
+
+
+        targetData.sort((a, b) =>{
+            a = a.key;
+            b = b.key;
+
+            if(a < b){
+                return -1;
+            }else if(a > b){
+                return 1;
+            }
+            return 0;
+        })
+
+
+        for(let i = 1; i < 32; i++){
+
+            dataTitles.push(`${i}${getOrdinal(i)}`);
+            data.push(this.getDayOfMonthTotals(targetData, i));
+        }
+
+        return {
+            "title": "Matches Played By Day Of Month",
+            "yAxisLabel": "Activity",
+            "data": [{"name": "Matches Played", data}],
+            dataTitles
+        };
+    }
+
     renderElems(){
 
        
-        const testData = this.getDatesBarDataDayOfWeek();
+        const testData = this.getDatesBarDataDayOfMonth();
 
         const testWrapper = UIDiv("new-canvas");
 
-        const test = new BarChartGraph(testWrapper, "test-1", 1280, 720, testData/*[
+        const test = new BarChartGraph(testWrapper, "test-1", 1280, 720, [
+            this.getDatesBarDataDayOfMonth(),
+            this.getDatesBarDataDayOfWeek(),
+            this.getDatesBarDataMonths()
+
+        ]/*[
                 {"name": "111", "data": [1,2,3,4,5]}
             ]*/
         , {"bNoXAxis": true});
