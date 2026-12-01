@@ -118,13 +118,12 @@ class SeasonPage{
         return 0;
     }
 
-    getDatesBarData(){
+    getDatesBarDataMonths(){
 
         const uniqueYears = [...new Set(this.datesData.map((d) => { return parseInt(d.year)}))];
 
         uniqueYears.sort().reverse();
     
-
         const data = [];
         const labels = [];
 
@@ -142,7 +141,8 @@ class SeasonPage{
             for(let i = 0; i < 12; i++){
                 currentYear.push(this.getMonthsData(i, year));
             }
-            data.push({"name": year.toString(), "data": currentYear});
+            
+            data.push({"name": year.toString(), "data": currentYear, "fillStyle": `rgb(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)})`});
         }
        
         return {
@@ -153,10 +153,68 @@ class SeasonPage{
         };
     }
 
+    getDaysTotal(data, index){
+
+        for(let i = 0; i < data.length; i++){
+
+            if(data[i].key == index) return data[i].total_matches;
+        }
+
+        return 0;
+    }
+
+    getDatesBarDataDayOfWeek(){
+
+
+        const data = [];
+
+        const labels = [];
+
+        for(let i = 0; i < 7; i++){
+
+            labels.push(getDayName(i));
+        }
+
+
+        const targetData = this.datesData.filter((d) =>{
+            return d.type === "dow";
+        });
+
+        targetData.sort((a, b) =>{
+            a = a.key;
+            b = b.key;
+
+            if(a < b){
+                return -1;
+            }else if(a > b){
+                return 1;
+            }
+            return 0;
+        });
+
+
+        const daysData = [];
+
+        for(let i = 0; i < 7; i++){
+
+            daysData[i] = this.getDaysTotal(targetData, i);
+        }
+
+        data.push({"name": "Matches Played", "data": daysData});
+
+
+        return {
+            "title": "Matches Played By Day Of Week",
+            "yAxisLabel": "Activity",
+            data,
+            "dataTitles": labels
+        };
+    }
+
     renderElems(){
 
        
-        const testData = this.getDatesBarData();
+        const testData = this.getDatesBarDataDayOfWeek();
 
         const testWrapper = UIDiv("new-canvas");
 
