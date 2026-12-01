@@ -1421,7 +1421,7 @@ export async function getSeasonDateStats(seasonId){
     strftime('%H', date) as hour
     FROM nstats_matches${where})
 
-    SELECT year,month as key,'month' as type,COUNT(*) as total_matches,SUM(playtime) as total_playtime FROM date_info GROUP BY month
+    SELECT year,month as key,'month' as type,COUNT(*) as total_matches,SUM(playtime) as total_playtime FROM date_info GROUP BY year,month
     UNION ALL SELECT year,day_of_month,'dom',COUNT(*),SUM(playtime) FROM date_info GROUP BY day_of_month
     UNION ALL SELECT year,day_of_week,'dow',COUNT(*),SUM(playtime) FROM date_info GROUP BY day_of_week
     UNION ALL SELECT year,hour,'hour',COUNT(*),SUM(playtime) FROM date_info GROUP BY hour

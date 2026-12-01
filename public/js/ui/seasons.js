@@ -84,47 +84,73 @@ class SeasonPage{
             const currentMonth = parseInt(d.key) - 1;
             console.log(currentMonth, "cm");
 
+            //return d.total_matches;
             data[currentMonth] = d.total_matches;
             
             
         }
 
         console.log(data);
-        return data;
+       // return 0;
+       return data;
     }
 
+    getMonthsData(monthIndex, year){
+
+
+
+
+        const monthsData = this.datesData.filter((d) =>{
+            return d.type === 'month' && parseInt(d.key) === monthIndex;
+        })
+
+     
+        console.log(monthsData);
+       
+
+        for(let i = 0; i < monthsData.length; i++){
+
+            const m = monthsData[i];
+            if(parseInt(m.key) === monthIndex && m.year == year) return m.total_matches;
+
+        }
+  
+        return 0;
+    }
 
     getDatesBarData(){
 
         const uniqueYears = [...new Set(this.datesData.map((d) => { return parseInt(d.year)}))];
 
         uniqueYears.sort().reverse();
-        console.log(uniqueYears);
+    
 
         const data = [];
+        const labels = [];
 
-        const dataTitles = [];
-
-        for(let x = 0; x < uniqueYears.length; x++){
-
-            const yearData = [];
-
-            for(let i = 1; i < 13; i++){
-                console.log(uniqueYears[x]);
-                yearData.push({"name": getMonthName(i - 1), "data": this.getMonthDataPoints(uniqueYears[x], i)})
-                dataTitles.push(uniqueYears[x]);
-            }
-
-            data.push({
-                "title": uniqueYears[x],
-                "yAxisLabel": "Activity",
-                "data": yearData,
-                dataTitles
-            });
+        for(let i = 0; i < 12; i++){
+            labels.push(getMonthName(i));
         }
 
-        return data;
-        
+            
+        for(let x = 0; x < uniqueYears.length; x++){
+
+            const year = uniqueYears[x];
+
+            const currentYear = [];
+
+            for(let i = 0; i < 12; i++){
+                currentYear.push(this.getMonthsData(i, year));
+            }
+            data.push({"name": year.toString(), "data": currentYear});
+        }
+       
+        return {
+            "title": "Matches Played By Month",
+            "yAxisLabel": "Activity",
+            data,
+            "dataTitles": labels
+        };
     }
 
     renderElems(){
@@ -132,11 +158,14 @@ class SeasonPage{
        
         const testData = this.getDatesBarData();
 
-        const test = new BarChartGraph(this.wrapper, "test-1", 1920, 1080, testData/*[
+        const testWrapper = UIDiv("new-canvas");
+
+        const test = new BarChartGraph(testWrapper, "test-1", 1280, 720, testData/*[
                 {"name": "111", "data": [1,2,3,4,5]}
             ]*/
         , {"bNoXAxis": true});
 
+        this.wrapper.append(testWrapper);
         const elems = [];
 
         this.addComponent(elems, "Display Welcome Message", "Welcome Message", () =>{
