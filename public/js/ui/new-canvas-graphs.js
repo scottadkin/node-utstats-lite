@@ -126,7 +126,10 @@ function checkRequiredParams(requiredKeys, options){
     for(let i = 0; i < requiredKeys.length; i++){
 
         const r = requiredKeys[i];
-        if(options[r] === undefined) throw new Error(`${r} is a required parameter.`);     
+        if(options[r] === undefined){
+            console.log(options);
+            throw new Error(`${r} is a required parameter.`);     
+        }
     }
 }
 
@@ -2377,6 +2380,10 @@ class LineGraph extends NewGraphCanvas{
                 }
 
                 const d = dataSet[x];
+
+                if(d === undefined){
+                    throw new Error(`d undefined x = ${x}`);
+                }
 
                 this.hoverData[x - dataEntryStart].entries.push({
                     name, 

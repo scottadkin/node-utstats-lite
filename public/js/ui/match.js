@@ -3085,7 +3085,8 @@ class MatchKillsGraph{
         const data = [];
 
         for(const p of Object.values(this.players)){
-
+ 
+            if(p.bSpectator === 1) continue;
             data.push({"name": p.name, "playerId": p.id, "data": [0]});
         }
 
