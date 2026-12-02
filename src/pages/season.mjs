@@ -20,7 +20,7 @@ export async function renderSeasonPage(req, res){
 
     const basicSeasonInfo = res.locals.seasonInfo;
 
-    const datesData = await getSeasonDateStats(basicSeasonInfo.id);
+    const datesData = (pageSettings["Display Activity Graph"] === 1) ? await getSeasonDateStats(basicSeasonInfo.id) : [];
 
     const siteName = brandingSettings?.["Site Name"] ?? "Node UTStats Lite";
 

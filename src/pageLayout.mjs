@@ -9,6 +9,7 @@ const DEFAULT_PAGE_LAYOUTS = {
         "Latest Screenshot", 
         "Recent Matches", 
         "Activity Heatmap", 
+        "Activity Graph", 
         "Most Played Maps", 
         "Most Played Gametypes", 
         "Most Active Players", 

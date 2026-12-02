@@ -219,19 +219,8 @@ class SeasonPage{
 
     renderElems(){
 
-       
-        const testData = this.getDatesBarDataDayOfMonth();
-
-        const testWrapper = UIDiv("new-canvas");
-
-        const test = new BarChartGraph(testWrapper, "test-1", 1280, 720, [
-            this.getDatesBarDataDayOfMonth(),
-            this.getDatesBarDataDayOfWeek(),
-            this.getDatesBarDataMonths()
-
-        ],{"bNoXAxisLabels": false});
-
-        this.wrapper.append(testWrapper);
+    
+;
         const elems = [];
 
         this.addComponent(elems, "Display Welcome Message", "Welcome Message", () =>{
@@ -275,6 +264,11 @@ class SeasonPage{
         this.addComponent(elems, "Display Activity Heatmap", "Activity Heatmap", () =>{
 
             return this.createActivityHeatMap();
+        });
+
+        this.addComponent(elems, "Display Activity Graph", "Activity Graph", () =>{
+
+            return this.createActivityGraph();
         });
 
         this.addComponent(elems, "Display Latest Screenshot", "Latest Screenshot", () =>{
@@ -571,6 +565,27 @@ class SeasonPage{
             "overrideDate": startDate
         });
 
+        
+
+        return wrapper;
+    }
+
+
+    createActivityGraph(){
+
+        const wrapper = UIDiv();
+        UIHeader(wrapper,"Activity Graph");
+
+        const graphWrapper = UIDiv("new-canvas");
+
+        const test = new BarChartGraph(graphWrapper, "test-1", 1280, 720, [
+            this.getDatesBarDataDayOfMonth(),
+            this.getDatesBarDataDayOfWeek(),
+            this.getDatesBarDataMonths()
+
+        ],{"bNoXAxisLabels": false});
+
+        wrapper.append(graphWrapper);
         return wrapper;
     }
 
