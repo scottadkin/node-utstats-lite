@@ -271,7 +271,9 @@ class NewGraphCanvas{
         this.buttonFontSize = 4;
 
         this.bNoXAxisLabels = bNoXAxisLabels;
+        this.maxXAxisSizeStartingSize = 2;
         this.maxXAxisSize = 2;
+        
         this.maxPossibleXAxisLabelSize = 15;
         this.minPossibleXAxisLabelSize = 1;
 
@@ -394,6 +396,7 @@ class NewGraphCanvas{
 
         const minFontSize = 0.6;
         const maxFontSize = 2;
+        this.maxXAxisSize = this.maxXAxisSizeStartingSize;
 
         this.state.xAxisLabelWidth = plotAreaWidth / ((this.state.bDisplayAllData) ? this.data.maxDataPoints : this.maxDataPerPage);
         this.state.xAxisFontSize = this.state.xAxisLabelWidth;
@@ -461,7 +464,7 @@ class NewGraphCanvas{
 
 
         if(this.bNoXAxisLabels || this.state.bXAxisLabelsTooSmall){
-            height += this.maxPossibleXAxisLabelSize;
+           // height += this.maxPossibleXAxisLabelSize;
            
         }
 
@@ -535,7 +538,8 @@ class NewGraphCanvas{
               
             }
 
-            this.createKeys();
+            this.graphKeys = [];
+            //this.createKeys();
 
             this.state.page = 0;
             
@@ -1231,7 +1235,7 @@ class NewGraphCanvas{
 
         const keyWidths = this.preCalculateKeyWidths(keyFontSize, maxWidth, keyWidth, keyLabelPaddingX);
 
-
+    //console.log(`y = ${startY}`, this.keysPaddingTop, this.plotArea.y , this.plotArea.height , this.keysPaddingTop , xAxisLabelSize, this.maxXAxisSize);
         let remainingSpace = 100;
 
         while(keyWidths.length > 0){
@@ -2032,7 +2036,7 @@ class BarChartGraph extends NewGraphCanvas{
         super(parent, graphId, width, height, data, overrideOptions);
 
         this.createButtons();    
-        this.createKeys();   
+        
 
         this.render();
     };
@@ -2273,6 +2277,10 @@ class BarChartGraph extends NewGraphCanvas{
     render(){
 
         this.setPlotAreaSize();
+
+        if(this.graphKeys.length === 0){
+            this.createKeys();   
+        }
         this.createColumns();
 
         

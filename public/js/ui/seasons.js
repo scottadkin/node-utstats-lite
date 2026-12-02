@@ -77,6 +77,7 @@ class SeasonPage{
 
         const uniqueYears = [...new Set(this.datesData.map((d) => { return parseInt(d.year)}))];
 
+        uniqueYears.splice(uniqueYears.indexOf(0), 1);
         uniqueYears.sort().reverse();
     
         const data = [];
@@ -97,7 +98,7 @@ class SeasonPage{
                 currentYear.push(this.getMonthsData(i, year));
             }
             
-            data.push({"name": year.toString(), "data": currentYear, "fillStyle": `rgb(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)})`});
+            data.push({"name": year.toString(), "data": currentYear});
         }
        
         return {
@@ -228,10 +229,7 @@ class SeasonPage{
             this.getDatesBarDataDayOfWeek(),
             this.getDatesBarDataMonths()
 
-        ]/*[
-                {"name": "111", "data": [1,2,3,4,5]}
-            ]*/
-        , {"bNoXAxis": true});
+        ],{"bNoXAxisLabels": false});
 
         this.wrapper.append(testWrapper);
         const elems = [];
