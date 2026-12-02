@@ -464,7 +464,7 @@ class NewGraphCanvas{
 
 
         if(this.bNoXAxisLabels || this.state.bXAxisLabelsTooSmall){
-           // height += this.maxPossibleXAxisLabelSize;
+            height += this.maxPossibleXAxisLabelSize;
            
         }
 
@@ -815,7 +815,7 @@ class NewGraphCanvas{
 
                         k.bHidden = !k.bHidden;
                         
-                        this.updateDataRange();
+                        this.updateDataRange();//
                         this.render();
                         return;
                     }
@@ -1603,7 +1603,10 @@ class NewGraphCanvas{
 
             const keyInfo = this.getGraphKeyByName(d.entry.name);
 
-            if(keyInfo === null) throw new Error(`Failed to get keyInfo`);
+            if(keyInfo === null){
+                console.log(d.entry.name);
+                throw new Error(`Failed to get keyInfo`);
+            }
 
             if(keyInfo.bHidden){
                 continue;
@@ -1732,6 +1735,16 @@ class NewGraphCanvas{
             "maxWidth": 100
         });
         
+    }
+
+    createMouseOverData(){}
+
+    updateLayoutToNewDataSet(){
+
+        this.toDefaultTextBaseLine();
+        this.setPlotAreaSize();
+        this.createKeys();
+        this.createMouseOverData();
     }
 
     render(){}
@@ -2276,16 +2289,9 @@ class BarChartGraph extends NewGraphCanvas{
 
     render(){
 
-        this.setPlotAreaSize();
-
-        if(this.graphKeys.length === 0){
-            this.createKeys();   
-        }
+        this.updateLayoutToNewDataSet();
         this.createColumns();
-
         
-
-        this.toDefaultTextBaseLine();
         this.drawRect({
             "x": 0, "y": 0, 
             "width": 100, 
@@ -2350,7 +2356,6 @@ class LineGraph extends NewGraphCanvas{
         this.columns = [];
         
         this.createButtons();    
-        this.createKeys();  
         
 
         this.render();
@@ -2522,14 +2527,13 @@ class LineGraph extends NewGraphCanvas{
         }
     }
 
-    
+
 
     render(){
 
-        this.setPlotAreaSize();
-        this.createMouseOverData();
-     
-        this.toDefaultTextBaseLine();
+        
+        this.updateLayoutToNewDataSet();
+        
 
         this.drawRect({
             "x": 0, "y": 0, 
