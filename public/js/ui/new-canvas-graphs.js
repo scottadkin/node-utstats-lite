@@ -449,7 +449,7 @@ class NewGraphCanvas{
     setPlotAreaSize(){
 
         let width = 92;
-        let height = 65;
+        let height = 70;
         let x = 8;
         let y = 7;
      
@@ -464,8 +464,11 @@ class NewGraphCanvas{
 
 
         if(this.bNoXAxisLabels || this.state.bXAxisLabelsTooSmall){
-            height += this.maxPossibleXAxisLabelSize;
+            height +=  this.maxPossibleXAxisLabelSize;
            
+        }else if(!this.bNoXAxisLabels){
+
+            height += this.maxPossibleXAxisLabelSize - this.maxXAxisSize
         }
 
     
@@ -539,14 +542,13 @@ class NewGraphCanvas{
             }
 
             this.graphKeys = [];
-            //this.createKeys();
 
             this.state.page = 0;
             
             setDataRanges(this.data, 10, this.data.minValue, this.data.maxValue);
             this.setTotalPages();
             this.createButtons();
-            this.render();
+            this.render(true);
         });
 
         this.wrapper.append(dropdown);
@@ -691,7 +693,6 @@ class NewGraphCanvas{
      */
     updateDataRange(){
 
-
         let min = this.data.minValue;
         let max = 0;
 
@@ -808,14 +809,13 @@ class NewGraphCanvas{
 
                 const k = this.graphKeys[i];
             
-
                 if(x >= k.options.x && x <= k.options.x + k.options.keyIconWidth){
 
                     if(y >= k.options.y && y <= k.options.y + k.options.keyIconHeight){
 
                         k.bHidden = !k.bHidden;
                         
-                        this.updateDataRange();//
+                        this.updateDataRange();
                         this.render();
                         return;
                     }
@@ -2051,7 +2051,7 @@ class BarChartGraph extends NewGraphCanvas{
         this.createButtons();    
         
 
-        this.render();
+        this.render(true);
     };
 
     
@@ -2289,9 +2289,13 @@ class BarChartGraph extends NewGraphCanvas{
 
     render(){
 
-        this.updateLayoutToNewDataSet();
+        //only create keys and change plot area size if dataset changed
+        if(this.graphKeys.length === 0){
+            this.updateLayoutToNewDataSet();
+        }
+
         this.createColumns();
-        
+
         this.drawRect({
             "x": 0, "y": 0, 
             "width": 100, 
@@ -2532,7 +2536,10 @@ class LineGraph extends NewGraphCanvas{
     render(){
 
         
-        this.updateLayoutToNewDataSet();
+        //only create keys and change plot area size if dataset changed
+        if(this.graphKeys.length === 0){
+            this.updateLayoutToNewDataSet();
+        }
         
 
         this.drawRect({
