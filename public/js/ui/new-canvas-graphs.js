@@ -279,8 +279,7 @@ class NewGraphCanvas{
 
         this.buttons = [];
         this.graphKeys = [];
-        this.keysRowHeight = 4.7;
-        this.keysPaddingTop = 2;
+        this.keysRowHeight = 4.2;
         this.keyIconWidth = 2;
         this.keyIconHeight = 3.4;
         this.keysFontSize = 3.4;
@@ -449,7 +448,7 @@ class NewGraphCanvas{
     setPlotAreaSize(){
 
         let width = 92;
-        let height = 70;
+        let height = 75;
         let x = 8;
         let y = 7;
      
@@ -471,6 +470,8 @@ class NewGraphCanvas{
             height += this.maxPossibleXAxisLabelSize - this.maxXAxisSize
         }
 
+
+        height -= this.totalKeyAreaHeight;
     
 
 
@@ -1216,10 +1217,12 @@ class NewGraphCanvas{
 
     createKeys(){
 
+       
+
         const xAxisLabelSize = (this.bNoXAxisLabels) ? 0 : this.maxXAxisSize;
 
         const startX = 1;
-        const startY = this.plotArea.y + this.plotArea.height + this.keysPaddingTop + xAxisLabelSize;
+        const startY = 100 - this.keysFontSize;//this.plotArea.y + this.plotArea.height + this.keysPaddingTop + xAxisLabelSize;
 
         const rowHeight = this.keysRowHeight;
         const keyWidth = this.keyIconWidth;
@@ -1228,6 +1231,8 @@ class NewGraphCanvas{
         const keyLabelPaddingX = 1;
         const maxWidth = 14;
 
+        this.totalKeyAreaHeight = this.keysRowHeight;
+
         let x = startX;
         let y = startY;
 
@@ -1235,7 +1240,6 @@ class NewGraphCanvas{
 
         const keyWidths = this.preCalculateKeyWidths(keyFontSize, maxWidth, keyWidth, keyLabelPaddingX);
 
-    //console.log(`y = ${startY}`, this.keysPaddingTop, this.plotArea.y , this.plotArea.height , this.keysPaddingTop , xAxisLabelSize, this.maxXAxisSize);
         let remainingSpace = 100;
 
         while(keyWidths.length > 0){
@@ -1273,10 +1277,16 @@ class NewGraphCanvas{
                 
                 if(i === keyWidths.length - 1){
 
-                    y += rowHeight;
-
+                    for(let a = 0; a < this.graphKeys.length; a++){
+         
+                        this.graphKeys[a].options.y -= rowHeight;
+                    }
+                    //y -= rowHeight;
+                    this.totalKeyAreaHeight += rowHeight;
                     remainingSpace = 100;
                     x = startX;
+
+                    
 
                     const currentKey = new CanvasGraphKey(this, k.name, {
                         x, 
@@ -1742,8 +1752,9 @@ class NewGraphCanvas{
     updateLayoutToNewDataSet(){
 
         this.toDefaultTextBaseLine();
-        this.setPlotAreaSize();
         this.createKeys();
+        this.setPlotAreaSize();
+        
         this.createMouseOverData();
     }
 
