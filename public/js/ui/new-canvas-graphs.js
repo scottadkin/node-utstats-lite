@@ -206,7 +206,6 @@ class NewGraphCanvas{
 
         this.bCreatedMouseMoveEvent = false;
 
-        
         this.canvas = document.createElement("canvas");
         this.canvas.tabIndex = 0;
         this.canvas.id = graphId;
@@ -260,7 +259,6 @@ class NewGraphCanvas{
         this.click = null;
         this.lastFontSize = 20;
         this.lastFont = "Arial";
-        this.zoom = 100;
         this.keys = {};
         this.mouseOverData = [];
 
@@ -2579,8 +2577,6 @@ class LineGraph extends NewGraphCanvas{
         });
 
         this.renderButtons();
-
-        
 
         this.renderDisplayingPageInfo();
 

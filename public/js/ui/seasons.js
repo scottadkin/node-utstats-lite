@@ -217,10 +217,41 @@ class SeasonPage{
         };
     }
 
+
+    getDatesHourTotal(hour){
+
+        for(let i = 0; i < this.datesData.length; i++){
+
+            const d = this.datesData[i];
+            if(d.type !== "hour") continue;
+
+            if(parseInt(d.key) === hour) return d.total_matches;
+        }
+
+        return 0;
+    }
+
+    getDatesDataByHour(){
+
+        const data = [];
+        const dataTitles = [];
+
+        for(let i = 0; i < 24; i++){
+
+            dataTitles.push(`${(i < 10) ?  `0${i}`: i}:00`);
+            data.push(this.getDatesHourTotal(i));
+        }
+
+        return {
+            "title": "Matches Played By Hour Of Day(UTC)",
+            "yAxisLabel": "Activity",
+            "data": [{"name": "Matches Played", data}],
+            dataTitles
+        }
+    }
+
     renderElems(){
 
-    
-;
         const elems = [];
 
         this.addComponent(elems, "Display Welcome Message", "Welcome Message", () =>{
@@ -581,7 +612,8 @@ class SeasonPage{
         const test = new BarChartGraph(graphWrapper, "test-1", 1280, 720, [
             this.getDatesBarDataDayOfMonth(),
             this.getDatesBarDataDayOfWeek(),
-            this.getDatesBarDataMonths()
+            this.getDatesBarDataMonths(),
+            this.getDatesDataByHour()
 
         ],{"bNoXAxisLabels": false});
 
