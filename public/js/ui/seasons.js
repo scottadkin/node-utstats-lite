@@ -584,8 +584,10 @@ class SeasonPage{
             if(startDate > endDate){
                 startDate = endDate;
             }
+
         }
 
+        
         new UIMatchesActivtyHeatmap(wrapper, {
             "header": "Activity HeatMap", 
             "gametype": 0,

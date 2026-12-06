@@ -1230,7 +1230,6 @@ class UICalendarHeatMap{
             this.now = new Date(Date.now());
         }
 
-
         this.currentYear = this.now.getFullYear();
         this.currentMonth = this.now.getMonth();
         this.currentDate = this.now.getDate();

@@ -596,26 +596,14 @@ export function stripFileExtension(name){
 
 export function getHeatmapDates(month, year){
 
-    month = parseInt(month) + 1;
-    year = parseInt(year);
 
-    if(month < 10) month = `0${month}`;
+    year = parseInt(year);
 
     const lastDate = new Date(year, month, 0);
     const lastDayOfMonth = lastDate.getDate();
 
-    const start = `${year}-${month}-01 00:00:00`; 
-
-    if(month >= 12){
-        month = 1;
-        year++;
-    }else{
-        month++;
-    }
-
-    if(month < 10) month = `0${month}`;
-
-    const end = `${year}-${month}-01 00:00:00`;
+    const start = new Date(year, month, 1, 0, 0, 0, 0).toISOString();
+    const end = new Date(year, month + 1, 0, 23, 59, 59, 999).toISOString();
 
     return {start, end, lastDayOfMonth};
 }
