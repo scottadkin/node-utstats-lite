@@ -1155,13 +1155,30 @@ class UIBasicMouseOver{
         this.parent = parent;
         this.wrapper = UIDiv();
 
-        const titleElem = UIDiv("basic-mouse-over-title");
-        titleElem.append(title);
+        if(title !== null){
+            const titleElem = UIDiv("basic-mouse-over-title");
+            titleElem.append(title);
+            this.wrapper.append(titleElem);
+        }
 
-        const contentElem = UIDiv("basic-mouse-over-content");
-        contentElem.append(content);
 
-        this.wrapper.append(titleElem, contentElem);
+        if(content !== null){
+            const contentElem = UIDiv("basic-mouse-over-content");
+            contentElem.append(content);
+            this.wrapper.append(contentElem);
+        }
+
+
+        this.parent.addEventListener("mouseover", () =>{
+            this.display();
+        });
+
+        this.parent.addEventListener("mouseleave", () =>{
+            this.hide();
+        });
+        
+
+        this.parent.append(this.wrapper);
         
         this.hide();
     }
@@ -1178,6 +1195,7 @@ class UIBasicMouseOver{
     display(){
 
         this.wrapper.className = "basic-mouse-over";
+
 
         const bounds = this.wrapper.getBoundingClientRect();
 
@@ -1201,6 +1219,7 @@ class UIBasicMouseOver{
 
         const marginTop = bounds.height + paddingTop
         const marginLeft = paddingLeft;
+
 
         this.wrapper.style.cssText = `margin-top:-${marginTop}px;margin-left:-${marginLeft}px;`;
 
@@ -1490,14 +1509,6 @@ class UICalendarHeatMap{
             const mouseTest = new UIBasicMouseOver(elem, title, currentValue);
 
             elem.append(mouseTest.wrapper);
-
-            elem.addEventListener("mouseover", () =>{
-                mouseTest.display();
-            });
-
-            elem.addEventListener("mouseleave", () =>{
-                mouseTest.hide();
-            });
         }
 
         const ordinal = UISpan(getOrdinal(i+1), "tiny-font");

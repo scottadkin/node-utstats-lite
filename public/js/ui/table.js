@@ -72,49 +72,54 @@ class TESTUITable{
 
             const h = this.options.headers[i];
 
-            const cell = document.createElement("th");
-            cell.append(h.display);
+            let cell = null;
 
-            
-            if(h.className !== undefined){
-                cell.className = h.className;
-            }
-
-
-            
-            if(!this.bNoSort){
-                cell.style.cssText = `user-select:none;cursor:pointer;`;
+            if(h.bSkipTH){
+                cell = h.display;
             }else{
+                cell = document.createElement("th");
+                cell.append(h.display);
+            
 
-                if(h.callback !== undefined){
-                    cell.style.cssText = `user-select:none;cursor:pointer;`;
+                if(h.className !== undefined){
+                    cell.className = h.className;
                 }
-            }
 
-
-            cell.addEventListener("click", () =>{
 
                 
                 if(!this.bNoSort){
+                    cell.style.cssText = `user-select:none;cursor:pointer;`;
+                }else{
 
-                    this.lastSortBy = this.sortBy;
-                    this.sortBy = i;
-
-                    if(this.sortBy === this.lastSortBy){
-                        this.bAscOrder = !this.bAscOrder;
+                    if(h.callback !== undefined){
+                        cell.style.cssText = `user-select:none;cursor:pointer;`;
                     }
+                }
+
+
+                cell.addEventListener("click", () =>{
 
                     
-                    this.sortData();
-                    this.renderRows();
-                }
+                    if(!this.bNoSort){
 
-                if(h.callback !== undefined){
-                    h.callback(this.bAscOrder, this.lastSortBy, this.sortBy);
-                }
+                        this.lastSortBy = this.sortBy;
+                        this.sortBy = i;
 
-            });
-            
+                        if(this.sortBy === this.lastSortBy){
+                            this.bAscOrder = !this.bAscOrder;
+                        }
+
+                        
+                        this.sortData();
+                        this.renderRows();
+                    }
+
+                    if(h.callback !== undefined){
+                        h.callback(this.bAscOrder, this.lastSortBy, this.sortBy);
+                    }
+
+                });
+            }
 
             
             headerRow.append(cell);

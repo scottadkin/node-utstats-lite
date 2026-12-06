@@ -1085,22 +1085,22 @@ ul{
 }
 
 .basic-mouse-over{
-	background-color:rgba(0,0,0,0.85);
+	background-color:rgba(0,0,0,0.9);
 	position:absolute;
-	padding:5px;
 	color:white;
 	border:1px solid var(--border-color-2);
 	font-weight:400;
+    padding:var(--padding-5);
+    line-height:var(--line-height-1);
 }
 
 .basic-mouse-over-title{
 	font-size:var(--font-size-80);
-	padding:3px;
+    font-weight: 600;
 }
 
 .basic-mouse-over-content{
 	font-size:var(--font-size-70);
-	margin-top:5px;
 }
 
 .true, .false{

@@ -166,19 +166,42 @@ class CTFLeagueTable{
 
 
     render(){
+        
+         const headers  = [
 
+            {"display": "#", "hoverTitle": "Position", "hoverContent": "Player's position in the current table."},
+            {"display": "Player", "hoverTitle": "Player", "hoverContent": "The name of the player."},
+            {"display": "MP", "hoverTitle": "Matches Played", "hoverContent": "Matches played towards the current table."},
+            {"display": "W", "hoverTitle": "Wins", "hoverContent": "Total wins the player has."},
+            {"display": "D", "hoverTitle": "Draws", "hoverContent": "Total draws the player has."},
+            {"display": "L", "hoverTitle": "Losses", "hoverContent": "Total losses the player has."},
+            {"display": "Caps", "hoverTitle": "Flag Captures", "hoverContent": "Total flag caps by the player."},
+            {"display": "Assists", "hoverTitle": "Flag Assists", "hoverContent": "Total flag assists by the player."},
+            {"display": "FKill", "hoverTitle": "Flag Kills", "hoverContent": "Total flag kills by the player."},
+            {"display": "Cover", "hoverTitle": "Flag Covers", "hoverContent": "Total flag covers by the player."},
+            {"display": "CF", "hoverTitle": "Caps For", "hoverContent": "Total caps the player's team has gotten."},
+            {"display": "CA", "hoverTitle": "Caps Against", "hoverContent": "Total caps the player's team has let the other team get."},
+            {"display": "COffset", "hoverTitle": "Caps Offset", "hoverContent": "CapsFor - CapsAgainst."},
+            {"display": "Points", "hoverTitle": "Points", "hoverContent": "Total points a player has."},
+         ];
+         
         const tableOptions = {
-            "headers":[
-                "#", "Player", "MP", "W", 
-                "D", "L", 
-                "Caps", "Assists", "FKill", "Cover",
-                "CF",
-                "CA", 
-                "COffset", "Points"
-            ].map((h) => { return {"display": h}}),
+            "headers": headers.map((h) =>{
+
+                const th = document.createElement("th");
+
+                new UIBasicMouseOver(th, h.hoverTitle, h.hoverContent)
+                th.append(h.display);
+
+                return {"display": th, "bSkipTH": true};
+            }),
             "className": "t-width-1",
             "bNoSort": true
         }
+
+        
+  
+       // tableOptions.headers[0] =;
 
         const rows = [];
 
