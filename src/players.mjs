@@ -1624,7 +1624,8 @@ export async function getPlayerActivityHeatmapData(playerId, gametypeId, mapId, 
         const r = result[i];
         const currentDate = new Date(r.match_date);
 
-        const index = currentDate.getDate();
+        const index = currentDate.getDate() - 1;
+
         data[index].matches++;
         data[index].playtime += r.playtime;
 
