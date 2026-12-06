@@ -1995,27 +1995,31 @@ export async function getActivtyHeatMapData(gametypeId, mapId, year, month, seas
         vars.push(seasonId);
     }
 
-    const query = `SELECT date,playtime,players FROM nstats_matches WHERE date>=? AND date<?${where} ORDER BY date DESC`;
-    const result = await simpleQuery(query, [start, end, ...vars]);
+    const query = `SELECT COUNT(*) as total_matches, SUM(playtime) as playtime,
+    SUM(players) as players,
+    CAST(strftime('%d', date) AS INTEGER) as day_of_month FROM nstats_matches 
+    WHERE date>=? AND date<?${where} GROUP BY day_of_month ORDER BY date DESC`;
 
+    const result = await simpleQuery(query, [start, end, ...vars]);
 
     const data = {};
 
     for(let i = 0; i <= lastDayOfMonth; i++ ){
         data[i] = {"matches": 0, "playtime": 0, "players": 0};
     }
+
     
     for(let i = 0; i < result.length; i++){
 
         const r = result[i];
-        const currentDate = new Date(r.date);
+        const currentDate = r.day_of_month - 1;
 
-        const index = currentDate.getDate() - 1;
-  
-        data[index].matches++;
-        data[index].playtime += r.playtime;
-        data[index].players += r.players;
+        data[currentDate].matches = r.total_matches;
+        data[currentDate].playtime = r.playtime;
+        data[currentDate].players = r.players;
     }
+
+
 
     return data;
 }
