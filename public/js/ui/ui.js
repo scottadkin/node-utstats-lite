@@ -1339,8 +1339,10 @@ class UICalendarHeatMap{
             this.data[dateKey] = res.data;
        
             this.render();
+           
 
         }catch(err){
+            console.trace(err);
             new UINotification( "error", "Failed To Load Data", err.toString());
         }
     }
@@ -1501,6 +1503,7 @@ class UICalendarHeatMap{
                 if(currentValue === 0){
                     currentValue = "No matches played";
                 }else{
+
                     currentValue = `${currentValue}% of ${stats[i].matches} ${plural(currentValue, "match")}`;
                 }
 
@@ -1525,6 +1528,7 @@ class UICalendarHeatMap{
 
         this.content.innerHTML = ``;
         const stats = this.data[`${this.selectedYear}-${this.selectedMonth}`];
+ 
 
         let i = 0;
         let dayOfWeek = this.startDayOfMonth;

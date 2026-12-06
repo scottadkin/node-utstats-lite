@@ -1973,6 +1973,7 @@ export async function getActivtyHeatMapData(gametypeId, mapId, year, month, seas
 
     const {start, end, lastDayOfMonth} = getHeatmapDates(month, year);
 
+
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be a valid integer`);
 
@@ -2010,6 +2011,7 @@ export async function getActivtyHeatMapData(gametypeId, mapId, year, month, seas
         const currentDate = new Date(r.date);
 
         const index = currentDate.getDate() - 1;
+  
         data[index].matches++;
         data[index].playtime += r.playtime;
         data[index].players += r.players;

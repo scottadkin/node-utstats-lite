@@ -599,13 +599,12 @@ export function getHeatmapDates(month, year){
 
     year = parseInt(year);
 
-    const lastDate = new Date(year, month, 0);
-    const lastDayOfMonth = lastDate.getDate();
-
     const start = new Date(year, month, 1, 0, 0, 0, 0).toISOString();
-    const end = new Date(year, month + 1, 0, 23, 59, 59, 999).toISOString();
+    const end = new Date(year, month + 1, 0, 23, 59, 59, 999);
 
-    return {start, end, lastDayOfMonth};
+    const lastDayOfMonth = end.getDate();
+
+    return {start, "end": end.toISOString(), lastDayOfMonth};
 }
 
 
