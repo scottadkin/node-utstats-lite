@@ -1593,6 +1593,10 @@ export async function sqliteInstall(bOnlyCreateTables){
 
     //2.10.0 preview 5
     await updateRankingTables();
+
+    //2.10.0 preview 6// moved here in preview 7 as fix duplicatePlayerProfiles needs to new column
+    await addColumnsToPlayerCTFLeague();
+
     await fixDuplicatePlayerProfiles();
     await dropServerGametypeTotalsColumns();
     await dropSeasonTotalsColumns();
@@ -1639,7 +1643,7 @@ export async function sqliteInstall(bOnlyCreateTables){
 
     //2.10.0 preview 6
     await updateCTFLeagueSettingsTable();
-    await addColumnsToPlayerCTFLeague();
+    
     await insertSeasonsSettings();
 
     new Message("Inserting Default Rankings Settings", "note");
