@@ -537,17 +537,16 @@ class UIMapWeaponsSummary{
             this.renderTable();
         });
 
-        this.info = new UIInfo(this.parent, [
-            UIB("Deaths, Suicides, Team Kills, Kills:"), 
-            " are totals from all matches played with matching map and gametype.",
-            UIBr(),
-            UIB("Max Suicides/Kills/Deaths "),
-            " are the highest total values recorded in a single match.",
-            UIBr(),
-            UIB("KPM "), "is kills per minute.", UIBr(),
-            UIB("Kills Precentage"), " is the percentage of kills made with each weapon compared to the total of all weapons."
+        this.info = new UIInfo(this.parent, [UIUnorderedList([
+            [UIB("Deaths, Suicides, Team Kills, and Kills"), " are totals from all matches played with matching map and gametype."],
+
+            [UIB("Max Suicides/Kills/Deaths "),
+            " are the highest total values recorded in a single match."],
+
+            [UIB("KPM "), "is kills per minute."],
+            [UIB("Kills Precentage"), " is the percentage of kills made with each weapon compared to the total of all weapons."]
         
-        ]);
+        ])]);
     }
 
     renderTable(){
@@ -721,7 +720,10 @@ class UIMapPlayerRankings{
     renderInfo(){
 
 
-        this.info.updateContent([`Ranking based on players who have been active in the last ${this.timeRange} days.`]);
+        this.info.updateContent([
+            UIUnorderedList(
+                [`Ranking based on players who have been active in the last ${this.timeRange} days.`]
+            )]);
     }
 
     renderTable(){
@@ -1012,7 +1014,7 @@ class UIMapPlayerAverages{
             content.push(`Average of total events / minutes played.`);
         }
 
-        return content;
+        return [UIUnorderedList(content)];
     }
 
     render(){
@@ -1111,12 +1113,35 @@ class UIMapCTFLeague{
         UIHeader(this.wrapper, "Player CTF League");
         
         this.parent.append(this.wrapper);
+        this.createInfo();
         
         
 
         this.loadData();
     }
 
+    createInfo(){
+
+        const content = [];
+
+        const s = this.leagueSettings;
+
+        const maxDays = s["Maximum Match Age In Days"].value;
+        const maxMatches = s["Maximum Matches Per Player"].value;
+
+        if(maxMatches != 0){
+            content.push([`Only the `,UIB(maxMatches),` most recent matches played by each player are counted.`]);
+        }
+
+        if(maxDays != 0){
+            content.push([`Maximum match age allowed is `, UIB(maxDays), " ", UIB(plural(maxDays, "day"))]);
+        }
+
+
+
+        const info = new UIInfo(this.wrapper, [UIUnorderedList(content)]);
+
+    }
 
     updateSelect(){
         
@@ -1235,7 +1260,7 @@ class UIMapCTFLeague{
         
         const rows = [];
 
-       const tableOptions = {
+        const tableOptions = {
             "headers":[
                 "#", "Player", "MP", "W", 
                 "D", "L", 
