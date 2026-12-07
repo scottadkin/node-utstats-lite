@@ -144,12 +144,8 @@ export class WeaponsManager{
             if(p.playtime === 0) continue;
             playerIds.push(p.masterId);
         }
-
   
         await updatePlayerTotals(playerIds, seasonId);
-
-
-
  
     }
 

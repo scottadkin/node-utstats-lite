@@ -162,7 +162,7 @@ export async function updatePlayerTotals(playerIds, seasonId){
     }
 
 
-    const query = `WITH player_totals AS (
+    const query = `WITH player_totals AS MATERIALIZED(
         SELECT ws.player_id,ws.map_id,ws.gametype_id,ws.weapon_id,
         COUNT(*) as total_matches,
         nstats_matches.season_id,
@@ -198,19 +198,6 @@ export async function updatePlayerTotals(playerIds, seasonId){
 
 
     const result = await simpleQuery(query, vars);
-
-    //console.log(result);
-
-    //for(let i = 0; i < result.length; i++){
-
-      //  const r = result[i];
-
-      //  console.log(r.player_id, r.season_id, r.gametype_id, r.map_id, r.weapon_id, r.total_matches)
-   // }
-
-   // process.exit();
-
-
     
     const columns = [`player_id`, `gametype_id`, `weapon_id`,
             `total_matches`, `kills`, `deaths`, `suicides`, `team_kills`, 
@@ -246,6 +233,7 @@ export async function updatePlayerTotals(playerIds, seasonId){
     return;
 
 }
+
 
 export async function getPlayerTotals(playerId, seasonId){
 
@@ -509,7 +497,7 @@ export async function calcMapWeaponsTotals(seasonId, mapId){
     }
 
     const query = `
-        WITH weapon_stats AS (
+        WITH weapon_stats AS MATERIALIZED (
             SELECT 
                 ws.match_id,
                 m.playtime,
@@ -536,85 +524,9 @@ export async function calcMapWeaponsTotals(seasonId, mapId){
     const result = await simpleQuery(query, vars);
 
 
-
     await bulkInsertMapWeaponTotals(result);
 
-    return;
-}
-
-/**
- * Delete map weapon totals data and insert new totals and season totals if seasonId is not 0
- * @param {*} seasonId 
- * @param {*} mapId 
- * @returns 
- */
-export async function calcMapWeaponsTotalsDeleteInsert(seasonId, mapId){
-
-    seasonId = parseInt(seasonId);
-    if(seasonId !== seasonId) throw new Error(`seasonId must be valid integer`);
-
-
-    let where = "";
-    const vars = [];
-
-    if(seasonId !== 0){
-
-        where = `m.season_id=? AND `;
-        vars.unshift(seasonId);
-    }
-
-    vars.push(mapId);
-
-
-    let seasonUnions = ``;
-
-    if(seasonId !== 0){
-        seasonUnions = `
-        UNION ALL ${createMapTotalsQueryDeleteInsert(true, true)}
-        UNION ALL ${createMapTotalsQueryDeleteInsert(true, false)}`;
-    }
-
-    const query = `
-        WITH weapon_stats AS (
-            SELECT 
-                ws.match_id,
-                m.playtime,
-                ws.gametype_id,
-                ws.map_id,
-                ws.weapon_id,
-                m.season_id,
-                ws.kills,
-                ws.deaths,
-                ws.team_kills,
-                ws.suicides
-            FROM nstats_match_weapon_stats AS ws
-            INNER JOIN nstats_matches as m ON m.id = ws.match_id
-            WHERE ${where}m.map_id=?
-        )
-
-        INSERT INTO nstats_map_weapon_totals (
-            map_id,total_matches,total_playtime,weapon_id,kills,
-            deaths,suicides,team_kills,kills_per_min,deaths_per_min,
-            team_kills_per_min,suicides_per_min, gametype_id, 
-            max_kills, max_deaths, max_suicides, max_team_kills, 
-            season_id
-        ) ${createMapTotalsQueryDeleteInsert(false, true)}
-        UNION ALL ${createMapTotalsQueryDeleteInsert(false, false)}
-
-        ${seasonUnions}
-        
-    `;
-
-
-    const deleteWhere = `${(seasonId !== 0) ? "season_id IN(0,?)"  : "season_id=?"}`;
-    await simpleQuery(`DELETE FROM nstats_map_weapon_totals WHERE ${deleteWhere} AND map_id=?`, [seasonId, mapId]);
-    await simpleQuery(query, vars);
-
-
-
-    //await bulkInsertMapWeaponTotals(result);
-
-    //return;
+  
 }
 
 
