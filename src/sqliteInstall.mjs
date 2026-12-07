@@ -42,6 +42,23 @@ const seasonsUniqueCombosQuery = `CREATE TABLE IF NOT EXISTS nstats_seasons_uniq
     total_players INTEGER NOT NULL DEFAULT 0
     ) STRICT`;
 
+const playerTotalsDamageTableQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals_damage (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    player_id INTEGER NOT NULL,
+    season_id INTEGER NOT NULL,
+    gametype_id INTEGER NOT NULL,
+    map_id INTEGER NOT NULL,
+    total_matches INTEGER NOT NULL,
+    playtime REAL NOT NULL,
+    damage_delt INTEGER NOT NULL,
+    damage_taken INTEGER NOT NULL,
+    self_damage INTEGER NOT NULL,
+    team_damage_delt INTEGER NOT NULL,
+    team_damage_taken INTEGER NOT NULL,
+    fall_damage INTEGER NOT NULL,
+    drown_damage INTEGER NOT NULL,
+    cannon_damage INTEGER NOT NULL
+) STRICT`;
 
 export function createTableQueries(){
 
@@ -746,21 +763,7 @@ export function createTableQueries(){
 
             `CREATE INDEX IF NOT EXISTS ndm_match_idx ON nstats_damage_match(match_id)`,
 
-            `CREATE TABLE IF NOT EXISTS nstats_player_totals_damage (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            player_id INTEGER NOT NULL,
-            gametype_id INTEGER NOT NULL,
-            total_matches INTEGER NOT NULL,
-            playtime REAL NOT NULL,
-            damage_delt INTEGER NOT NULL,
-            damage_taken INTEGER NOT NULL,
-            self_damage INTEGER NOT NULL,
-            team_damage_delt INTEGER NOT NULL,
-            team_damage_taken INTEGER NOT NULL,
-            fall_damage INTEGER NOT NULL,
-            drown_damage INTEGER NOT NULL,
-            cannon_damage INTEGER NOT NULL
-            ) STRICT`,
+            playerTotalsDamageTableQuery,
 
 
             `CREATE TABLE IF NOT EXISTS nstats_ctf_caps (
@@ -1596,6 +1599,21 @@ async function addSeasonAutoColumn(){
 
 }
 
+//2.10.0 preview 8
+async function updatePlayerDamageTotalsTable(){
+
+    if(!await sqliteBTableExists("nstats_player_totals_damage")) return;
+
+    //map_id,season_id where added together
+    if(await bColumnExist("nstats_player_totals_damage", "map_id")) return;
+
+    //only blank rows where stored upto this update, so may as well just create the new table with columns in logical order
+    await simpleQuery(`DROP TABLE nstats_player_totals_damage`);
+
+    await simpleQuery(playerTotalsDamageTableQuery);
+
+}
+
 export async function sqliteInstall(bOnlyCreateTables){
 
     new Message(`Node UTStats Lite - SQLite Installer Started`,"note");
@@ -1611,6 +1629,9 @@ export async function sqliteInstall(bOnlyCreateTables){
     await dropSeasonTotalsColumns();
     //2.10.0 preview 6
     await addSeasonAutoColumn();
+
+    //2.10.0 preview 8
+    await updatePlayerDamageTotalsTable();
     
 
     const queries = createTableQueries("");

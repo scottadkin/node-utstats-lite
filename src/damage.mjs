@@ -41,20 +41,42 @@ export async function changePlayerMatchIds(oldIds, newId){
 }
 
 
-async function createPlayerTotal(playerId, gametypeId){
 
-    const query = `INSERT INTO nstats_player_totals_damage VALUES (NULL,?,?,0,0,0,0,0,0,0,0,0,0)`;
+function createTotalsCTE(bGroupSeasons, bGroupGametypes, bGroupMaps){
 
-    return await simpleQuery(query, [playerId, gametypeId]);
-}
+    let group = ``;
 
-async function bPlayerTotalExist(playerId, gametypeId){
+    if(bGroupSeasons){
+        group += `,season_id`;
+    }
 
-    const query = `SELECT COUNT(*) as total_players FROM nstats_player_totals_damage WHERE player_id=? AND gametype_id=?`;
+    if(bGroupGametypes){
+        group += `,gametype_id`;
+    }
 
-    const result = await simpleQuery(query, [playerId, gametypeId]);
+    if(bGroupMaps){
+        group += `,map_id`;
+    }
 
-    return result[0].total_players;
+    return  `
+        SELECT 
+        NULL as id,
+        player_id,
+        ${(bGroupSeasons) ? "season_id" : "0 as season_id"},
+        ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
+        ${(bGroupMaps) ? "map_id" : "0 as map_id"},
+        SUM(total_matches) as total_matches,
+        SUM(playtime) as playtime,
+        SUM(damage_delt) as damage_delt,
+        SUM(damage_taken) as damage_taken,
+        SUM(self_damage) as self_damage,
+        SUM(team_damage_delt) as team_damage_delt,
+        SUM(team_damage_taken) as team_damage_taken,
+        SUM(fall_damage) as fall_damage,
+        SUM(drown_damage) as drown_damage,
+        SUM(cannon_damage) as cannon_damage
+        
+        FROM player_totals GROUP BY player_id${group}`;
 }
 
 export async function updatePlayerTotals(players, gametypeId){
@@ -79,8 +101,8 @@ export async function updatePlayerTotals(players, gametypeId){
 
     await simpleQuery(`DELETE FROM nstats_player_totals_damage WHERE player_id IN (?)`, [playersToUpdate]);
 
-    const query = `WITH player_totals AS (
-        SELECT NULL as id,d.player_id,d.gametype_id,
+    const query = `WITH player_totals AS MATERIALIZED(
+        SELECT NULL as id,d.player_id,match.season_id,d.gametype_id,d.map_id,
         COUNT(*) as total_matches,
         SUM(p.time_on_server) as playtime,
         SUM(d.damage_delt) as damage_delt,
@@ -92,11 +114,21 @@ export async function updatePlayerTotals(players, gametypeId){
         SUM(d.drown_damage) as drown_damage,
         SUM(d.cannon_damage) as cannon_damage
         FROM nstats_damage_match as d
-        INNER JOIN nstats_match_players AS p  ON p.player_id = d.player_id AND p.match_id = d.match_id
+        INNER JOIN nstats_matches as match ON match.id = d.match_id
+        INNER JOIN nstats_match_players AS p ON p.player_id = d.player_id AND p.match_id = d.match_id
         WHERE d.player_id IN(?)
         
-        GROUP BY d.player_id,d.gametype_id
-    ) INSERT INTO nstats_player_totals_damage SELECT * FROM player_totals`;
+        GROUP BY d.player_id,match.season_id,d.gametype_id,d.map_id
+    ) INSERT INTO nstats_player_totals_damage 
+    ${createTotalsCTE(true, true, true)} 
+    UNION ALL ${createTotalsCTE(true, true, false)} 
+    UNION ALL ${createTotalsCTE(true, false, true)} 
+    UNION ALL ${createTotalsCTE(true, false, false)} 
+    UNION ALL ${createTotalsCTE(false, false, false)} 
+    UNION ALL ${createTotalsCTE(false, true, true)} 
+    UNION ALL ${createTotalsCTE(false, true, false)} 
+    UNION ALL ${createTotalsCTE(false, false, true)} 
+    `;
 
     const vars = [playersToUpdate];
 
