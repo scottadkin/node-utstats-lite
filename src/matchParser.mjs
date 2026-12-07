@@ -18,6 +18,7 @@ import PlayerWeaponDamage from "./importer/playerWeaponDamage.mjs";
 import { calculateSeasonStats, createAutomaticSeason, getSeasonByMatchDate } from "./seasons.mjs";
 import { addPendingUpdates } from "./importer.mjs";
 import { bBatchUpdateLogs } from "../config.mjs";
+import { simpleQuery } from "./database.mjs";
 
 
 export class MatchParser{
@@ -113,6 +114,9 @@ export class MatchParser{
 
         this.players.bIgnoreBots = this.bIgnoreBots;
 
+
+        //await simpleQuery("BEGIN TRANSACTION");
+
         await this.players.setPlayerMasterIds();
 
         this.kills.setAllDeaths();
@@ -177,6 +181,7 @@ export class MatchParser{
         ]);
 
 
+
         let seasonInfo = await getSeasonByMatchDate(this.match.date);
    
 
@@ -231,6 +236,8 @@ export class MatchParser{
             new Message(`Failed to create match id.`,"error")
             return;
         }
+
+        //await simpleQuery("BEGIN TRANSACTION");
         
         //set player to w, d, or l
         this.players.setMatchResult(
@@ -364,8 +371,8 @@ export class MatchParser{
         }
 
 
-
-
+        
+        //await simpleQuery("COMMIT");
         
         //this.players.debugListAllPlayers();
     }

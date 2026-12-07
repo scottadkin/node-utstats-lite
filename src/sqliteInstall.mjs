@@ -1433,7 +1433,9 @@ async function updateRankingTables(){
     //if this table doesn't exist just drop nstats_rankings and recreate it
     if(!await sqliteBTableExists("nstats_map_rankings")){
 
-        await simpleQuery(`DROP table nstats_rankings`);
+        if(await sqliteBTableExists("nstats_rankings")){
+            await simpleQuery(`DROP table nstats_rankings`);
+        }
         await simpleQuery(rankingsTableQuery);
         return;
     }
@@ -1459,6 +1461,8 @@ async function dropServerGametypeTotalsColumns(){
     for(let x = 0; x < tables.length; x++){
 
         const table = tables[x];
+
+        if(!await sqliteBTableExists(table)) continue;
 
         const currentColumns = await sqliteGetTableColumns(table);
 
@@ -1521,6 +1525,7 @@ async function checkUniqueSeasonsMatchCombinations(){
 //no need to calculate and store it 2 times
 async function dropSeasonTotalsColumns(){
 
+    if(!await sqliteBTableExists("nstats_seasons")) return;
 
     const targets = ["total_matches", "total_players", "total_playtime"];
 
@@ -1557,6 +1562,9 @@ async function updateCTFLeagueSettingsTable(){
 //2.10.0 preview 6
 async function addColumnsToPlayerCTFLeague(){
 
+    //fresh install table won't exist prevent error
+    if(!await sqliteBTableExists("nstats_player_ctf_league")) return;
+
     if(await bColumnExist("nstats_player_ctf_league")) return;
 
     const t = "nstats_player_ctf_league";
@@ -1579,6 +1587,7 @@ async function addColumnsToPlayerCTFLeague(){
 
 async function addSeasonAutoColumn(){
 
+    if(!await sqliteBTableExists("nstats_seasons")) return;
     if(await bColumnExist("nstats_seasons", "auto")) return;
 
     new Message(`Adding auto column to nstats_seasons table`);
