@@ -451,8 +451,13 @@ export async function detachDatabase(fileName){
  * @param {*} query 
  * @param {*} vars 
  */
-export async function bulkUpdate(query, vars){
+export async function bulkUpdate(query, vars, bUseTransaction){
 
+
+    if(bUseTransaction){
+
+        database.exec("BEGIN TRANSACTION");
+    }
 
     if(!Array.isArray(vars)) throw new Error(`vars must be an array`);
     const update = database.prepare(query);
@@ -462,6 +467,11 @@ export async function bulkUpdate(query, vars){
 
         update.run(...vars[i]);
     }
+
+    if(bUseTransaction){
+        database.exec("COMMIT");
+    }
+
 }
 
 

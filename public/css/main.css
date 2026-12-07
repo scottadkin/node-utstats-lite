@@ -1408,6 +1408,8 @@ section{
     font-weight:500;
     font-size:var(--font-size-90);
     padding:var(--padding-5) var(--padding-10);
+    background-color: rgba(0,0,0,0.2);
+    border-bottom: 1px solid var(--border-color-1);
 }
 
 #player-seasons-list{

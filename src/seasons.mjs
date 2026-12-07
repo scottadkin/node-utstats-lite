@@ -527,72 +527,80 @@ function getTotalPlayersQuery(bGroupSeasons, bGroupServers, bGroupGametypes, bGr
 }
 
 
-/** this is really slow and probably really poorly done
- * Update all time, every seasons, server, gametype, map combinations player counts
- */
 export async function updateUniqueMatchCominationsPlayerCount(){
 
-    const query = `
-    WITH match_rows AS MATERIALIZED (
-        SELECT DISTINCT
-        m.season_id,
-        m.server_id,
-        m.gametype_id,
-        m.map_id,
-        p.player_id FROM nstats_match_players as p
-        INNER JOIN nstats_matches as m ON m.id = p.match_id
-        WHERE p.spectator=0
-    )
+    try{
 
-    --all time
-    ${getTotalPlayersQuery(false,false,false,false)}
-    --map all time
-    UNION ALL ${getTotalPlayersQuery(false,false,false,true)}
-    --gametyp all time
-    UNION ALL ${getTotalPlayersQuery(false,false,true,false)}
-    -- serv all time
-    UNION ALL ${getTotalPlayersQuery(false,true,false,false)}
-    --season all time
-    UNION ALL ${getTotalPlayersQuery(true,false,false,false)}
+        await simpleQuery("BEGIN TRANSACTION");
 
-    --gametype map all time
-    UNION ALL ${getTotalPlayersQuery(false,false,true,true)}
+        const query = `
+        WITH match_rows AS MATERIALIZED (
+            SELECT DISTINCT
+            m.season_id,
+            m.server_id,
+            m.gametype_id,
+            m.map_id,
+            p.player_id FROM nstats_match_players as p
+            INNER JOIN nstats_matches as m ON m.id = p.match_id
+            WHERE p.spectator=0
+        )
 
-     --server map all time
-    UNION ALL ${getTotalPlayersQuery(false,true,false,true)}
+        --all time
+        ${getTotalPlayersQuery(false,false,false,false)}
+        --map all time
+        UNION ALL ${getTotalPlayersQuery(false,false,false,true)}
+        --gametyp all time
+        UNION ALL ${getTotalPlayersQuery(false,false,true,false)}
+        -- serv all time
+        UNION ALL ${getTotalPlayersQuery(false,true,false,false)}
+        --season all time
+        UNION ALL ${getTotalPlayersQuery(true,false,false,false)}
 
-    --season map all time
-    UNION ALL ${getTotalPlayersQuery(true,false,false,true)}
+        --gametype map all time
+        UNION ALL ${getTotalPlayersQuery(false,false,true,true)}
 
-    --server gametype map all time 
-    UNION ALL ${getTotalPlayersQuery(false,true,true,true)}
+        --server map all time
+        UNION ALL ${getTotalPlayersQuery(false,true,false,true)}
 
-    --season gametype all time
-    UNION ALL ${getTotalPlayersQuery(true,false,true,false)}
+        --season map all time
+        UNION ALL ${getTotalPlayersQuery(true,false,false,true)}
 
-    --season server all time
-    UNION ALL ${getTotalPlayersQuery(true,true,false,false)}
+        --server gametype map all time 
+        UNION ALL ${getTotalPlayersQuery(false,true,true,true)}
 
-    --season server gametype map 
-    UNION ALL ${getTotalPlayersQuery(true,true,true,true)}
-    `;
+        --season gametype all time
+        UNION ALL ${getTotalPlayersQuery(true,false,true,false)}
 
-    const result = await simpleQuery(query);
-  
+        --season server all time
+        UNION ALL ${getTotalPlayersQuery(true,true,false,false)}
 
-    const updateQuery = `UPDATE nstats_seasons_unique_match_combinations SET total_players=? WHERE season_id=? AND server_id=? AND gametype_id=? AND map_id=?`;
-    const insertVars = [];
+        --season server gametype map 
+        UNION ALL ${getTotalPlayersQuery(true,true,true,true)}
+        `;
 
-    for(let i = 0; i < result.length; i++){
+        const result = await simpleQuery(query);
+    
 
-        const r = result[i];
+        const updateQuery = `UPDATE nstats_seasons_unique_match_combinations SET total_players=? WHERE season_id=? AND server_id=? AND gametype_id=? AND map_id=?`;
+        const insertVars = [];
 
-        insertVars.push([
-            r.total_players, r.season_id, r.server_id, r.gametype_id, r.map_id
-        ]);
+        for(let i = 0; i < result.length; i++){
+
+            const r = result[i];
+
+            insertVars.push([
+                r.total_players, r.season_id, r.server_id, r.gametype_id, r.map_id
+            ]);
+        }
+
+        await bulkUpdate(updateQuery, insertVars, false);
+
+        await simpleQuery("COMMIT");
+
+    }catch(err){
+        console.trace(err);
+        await simpleQuery("ROLLBACK");
     }
-
-    await bulkUpdate(updateQuery, insertVars);
 
 
 }

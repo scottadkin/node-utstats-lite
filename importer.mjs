@@ -157,6 +157,7 @@ async function parseLog(file, bIgnoreBots, bIgnoreDuplicates, minPlayers, minPla
 
         new Message(`Finished parsing log ${file}`,"pass");
         new Message(`Log imported in ${(end - start) * 0.001} seconds`,"progress");
+
         return true;
 
     }catch(err){
@@ -446,6 +447,7 @@ async function emptyPendingUpdates(){
 
 async function calculateTotalsFromPendingUpdates(){
 
+    
     const {seasons} = await getAllPendingUpdates();
 
     const start = performance.now();
