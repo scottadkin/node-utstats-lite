@@ -370,7 +370,8 @@ export async function updatePlayerTotals(playerIds, seasonId){
         UNION ALL ${createTotalsForPTQuery(true, true, true)}`
     }
 
-    const query = `WITH pt AS (SELECT c.player_id,
+
+    const query = `WITH pt AS MATERIALIZED (SELECT c.player_id,
         c.gametype_id,
         c.map_id,
         nstats_matches.season_id,
@@ -398,8 +399,6 @@ export async function updatePlayerTotals(playerIds, seasonId){
 
 
     const result = await simpleQuery(query, vars);
-
-
 
     await insertPlayerTotals(result);
 }

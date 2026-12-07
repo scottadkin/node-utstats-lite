@@ -776,7 +776,7 @@ async function calculatePlayerTotals(seasonId, gametypeId, mapId, playerIds){
         UNION ALL ${getPlayerTotalsCTEQuery(true, true, true)}`;
     }
 
-    const query = `WITH pt AS (SELECT
+    const query = `WITH pt AS MATERIALIZED (SELECT
             nstats_match_players.gametype_id,
             nstats_match_players.map_id,
             nstats_matches.season_id,

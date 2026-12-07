@@ -57,16 +57,10 @@ async function bPlayerTotalExist(playerId, gametypeId){
     return result[0].total_players;
 }
 
-
-async function updatePlayerTotal(playerId, gametypeId){
-
-    if(!await bPlayerTotalExist(playerId, gametypeId)){
-        await createPlayerTotal(playerId, gametypeId);
-    }
-}
-
 export async function updatePlayerTotals(players, gametypeId){
 
+    
+    const playersToUpdate = [];
     for(let i = 0; i < players.length; i++){
 
         const p = players[i];
@@ -76,10 +70,37 @@ export async function updatePlayerTotals(players, gametypeId){
 
         if(d === undefined) continue;
 
-        await updatePlayerTotal(p.masterId, gametypeId);
+        playersToUpdate.push(p.masterId);
+
+        //await updatePlayerTotal(p.masterId, gametypeId);
     }
 
+    if(playersToUpdate.length === 0) return;
 
+    await simpleQuery(`DELETE FROM nstats_player_totals_damage WHERE player_id IN (?)`, [playersToUpdate]);
+
+    const query = `WITH player_totals AS (
+        SELECT NULL as id,d.player_id,d.gametype_id,
+        COUNT(*) as total_matches,
+        SUM(p.time_on_server) as playtime,
+        SUM(d.damage_delt) as damage_delt,
+        SUM(d.damage_taken) as damage_taken,
+        SUM(d.self_damage) as self_damage,
+        SUM(d.team_damage_delt) as team_damage_delt,
+        SUM(d.team_damage_taken) as team_damage_taken,
+        SUM(d.fall_damage) as fall_damage,
+        SUM(d.drown_damage) as drown_damage,
+        SUM(d.cannon_damage) as cannon_damage
+        FROM nstats_damage_match as d
+        INNER JOIN nstats_match_players AS p  ON p.player_id = d.player_id AND p.match_id = d.match_id
+        WHERE d.player_id IN(?)
+        
+        GROUP BY d.player_id,d.gametype_id
+    ) INSERT INTO nstats_player_totals_damage SELECT * FROM player_totals`;
+
+    const vars = [playersToUpdate];
+
+    await simpleQuery(query, vars);
 }
 
 
