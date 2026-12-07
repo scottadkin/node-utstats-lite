@@ -165,6 +165,8 @@ export async function sqlInsertReturnRowId(query, vars){
 
 function sqliteBulkInsert(query, vars){
 
+    //dont need to do transaction with this approch unless millions of values?
+
     //SQLITE MAX VARS LIMIT of 32766 per query
     const MAX_SQLITE_VARS = 32000;
 
@@ -454,23 +456,34 @@ export async function detachDatabase(fileName){
 export async function bulkUpdate(query, vars, bUseTransaction){
 
 
-    if(bUseTransaction){
+    try{
 
-        database.exec("BEGIN TRANSACTION");
+        if(bUseTransaction){
+
+            database.exec("BEGIN TRANSACTION");
+        }
+
+        if(!Array.isArray(vars)) throw new Error(`vars must be an array`);
+        const update = database.prepare(query);
+
+
+        for(let i = 0; i < vars.length; i++){
+
+            update.run(...vars[i]);
+        }
+
+        if(bUseTransaction){
+            database.exec("COMMIT");
+        }
+
+    }catch(err){
+
+        if(bUseTransaction){
+            database.exec("ROLLBACK");
+        }
     }
 
-    if(!Array.isArray(vars)) throw new Error(`vars must be an array`);
-    const update = database.prepare(query);
-
-
-    for(let i = 0; i < vars.length; i++){
-
-        update.run(...vars[i]);
-    }
-
-    if(bUseTransaction){
-        database.exec("COMMIT");
-    }
+    
 
 }
 

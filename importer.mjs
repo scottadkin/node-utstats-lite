@@ -508,7 +508,7 @@ async function startImport(){
         const a = performance.now();
         await updateUniqueMatchCominationsPlayerCount();
         const b = performance.now();
-        console.log((b - a) * 0.001);
+        new Message(`UMCP took ${(b - a) * 0.001 }`,"note");
    
     }
 
@@ -521,15 +521,28 @@ async function startImport(){
     }*/
 
 
-    for(let i = 0; i < seasonIds.length; i++){
+    await simpleQuery("BEGIN TRANSACTION");
 
-        const seasonId = seasonIds[i];
+    try{
+        
+        for(let i = 0; i < seasonIds.length; i++){
 
-        new Message(`Refreshing CTFLeague tables for season ${seasonId}`,"note");
+            const seasonId = seasonIds[i];
 
-        await ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings)
+            new Message(`Refreshing CTFLeague tables for season ${seasonId}`,"note");
 
+            await ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings)
+
+        }
+
+        await simpleQuery("COMMIT");
+
+    }catch(err){
+
+        await simpleQuery("ROLLBACK");
+        console.trace(err);
     }
+
 
 
     const newData = {"Last Whole League Refresh": {
