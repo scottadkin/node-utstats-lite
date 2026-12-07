@@ -372,7 +372,7 @@ export class MatchParser{
 
 
         
-        //await simpleQuery("COMMIT");
+       // await simpleQuery("COMMIT");
         
         //this.players.debugListAllPlayers();
     }

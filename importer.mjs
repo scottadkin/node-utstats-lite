@@ -103,6 +103,8 @@ async function parseLog(file, bIgnoreBots, bIgnoreDuplicates, minPlayers, minPla
 
     try{
 
+        await simpleQuery("BEGIN TRANSACTION");
+
         const start = performance.now();
 
         if(bIgnoreDuplicates){
@@ -153,6 +155,7 @@ async function parseLog(file, bIgnoreBots, bIgnoreDuplicates, minPlayers, minPla
 
         await rename(`./Logs/${file}`, `./Logs/imported/${file}`);
         
+        await simpleQuery("COMMIT");
         const end = performance.now();
 
         new Message(`Finished parsing log ${file}`,"pass");
@@ -162,6 +165,7 @@ async function parseLog(file, bIgnoreBots, bIgnoreDuplicates, minPlayers, minPla
 
     }catch(err){
 
+        await simpleQuery("ROLLBACK");
         await rename(`./Logs/${file}`, `./Logs/rejected/${file}`);
         await insertRejectedHistory(file, err.toString());
 
@@ -448,39 +452,50 @@ async function emptyPendingUpdates(){
 async function calculateTotalsFromPendingUpdates(){
 
     
-    const {seasons} = await getAllPendingUpdates();
+    await simpleQuery("BEGIN TRANSACTION");
 
-    const start = performance.now();
+    try{
 
-    const seasonStatPromises = [];
+        
 
-    const leagueSettings = await getLeagueSiteSettings();
+        const {seasons} = await getAllPendingUpdates();
 
-    for(let i = 0; i < seasons.length; i++){
+        const start = performance.now();
 
-        const sId = seasons[i];
+        const seasonStatPromises = [];
 
-        seasonStatPromises.push(calculateSeasonStats(sId));
-       // seasonStatPromises.push(ctfLeagueRecalculateSeason(sId));
-        seasonStatPromises.push(recalculateSeasonRankings(sId));
-        seasonStatPromises.push(updatePlayerWeaponTotals(null, sId));
-        seasonStatPromises.push(ctfLeagueRecalculateSeasonAllTables(sId, leagueSettings))
+        const leagueSettings = await getLeagueSiteSettings();
+
+        for(let i = 0; i < seasons.length; i++){
+
+            const sId = seasons[i];
+
+            seasonStatPromises.push(calculateSeasonStats(sId));
+        // seasonStatPromises.push(ctfLeagueRecalculateSeason(sId));
+            seasonStatPromises.push(recalculateSeasonRankings(sId));
+            seasonStatPromises.push(updatePlayerWeaponTotals(null, sId));
+            seasonStatPromises.push(ctfLeagueRecalculateSeasonAllTables(sId, leagueSettings))
+        }
+        
+
+        await Promise.all(seasonStatPromises);
+        await setAllMapWeaponTotals();
+
+        await calculateAllPlayerTotals();
+        await ctfRecalculateAllPlayerTotals();
+
+
+        await emptyPendingUpdates();
+
+        await simpleQuery("COMMIT");
+
+         const end = performance.now();
+
+        console.log((end - start) * 0.001);
+    }catch(err){
+        console.trace(err);
+        await simpleQuery("ROLLBACK");
     }
-    
-
-    await Promise.all(seasonStatPromises);
-    await setAllMapWeaponTotals();
-
-    await calculateAllPlayerTotals();
-    await ctfRecalculateAllPlayerTotals();
-
-    
-    
-    const end = performance.now();
-
-    console.log((end - start) * 0.001);
-
-    await emptyPendingUpdates();
 
 }
 
