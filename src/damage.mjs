@@ -206,6 +206,9 @@ export async function calculatePlayerTotals(){
     return await simpleQuery(query);
 }
 
+
+//eed to add damage_totals to player profile, thats another thing i forgot.
+
 async function deleteAllTotals(){
 
     const query = `DELETE FROM nstats_player_totals_damage`;
@@ -311,4 +314,39 @@ export async function setMatchMapGametypeIds(){
         await simpleQuery(updateQuery, [info.map, info.gametype, id]);
     }
     
+}
+
+
+export async function damageGetPlayerProfile(id, seasonId){
+
+    const vars = [id];
+    let where = ``;
+
+    if(seasonId !== 0){
+
+        vars.push(seasonId);
+        where += ` AND season_id=?`
+    }
+
+    const query = `SELECT d.season_id,
+    d.gametype_id,
+    IF(d.gametype_id != 0, COALESCE(g.name,'Not Found'),'All Time') as gametype_name,
+    d.map_id,
+    IF(d.map_id != 0, COALESCE(m.name,'Not Found'), 'All Time') as map_name,
+    d.total_matches,
+    d.playtime,
+    d.damage_delt,
+    d.damage_taken,
+    d.self_damage,
+    d.team_damage_delt,
+    d.team_damage_taken,
+    d.fall_damage,
+    d.drown_damage,
+    d.cannon_damage 
+    FROM nstats_player_totals_damage as d
+    LEFT JOIN nstats_gametypes as g ON d.gametype_id = g.id
+    LEFT JOIN nstats_maps as m ON d.map_id = m.id
+    WHERE player_id=?${where}`;
+
+    return await simpleQuery(query, vars); 
 }

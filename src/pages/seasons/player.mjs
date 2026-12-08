@@ -27,12 +27,14 @@ export async function renderSeasonPlayerPage(req, res){
         const seasonId = res.locals.season;
         const seasonInfo = res.locals.seasonInfo;
 
+
+
         try{
 
             const {title, description,
                 pageSettings, pageLayout, brandingSettings, playerId, basicPlayerInfo, weaponDamage,
                 generalTotals, ctfTotals, weaponTotals, rankings, 
-                ctfLeagueData, ctfLeagueSettings, activeSeasons
+                ctfLeagueData, ctfLeagueSettings, activeSeasons, damageData
             } = await sanitizePlayerPageReq(id, seasonId, seasonInfo);
 
             res.render("player.ejs", {
@@ -55,7 +57,8 @@ export async function renderSeasonPlayerPage(req, res){
                 activeSeasons,
                 "bSeasonPage": true,
                 seasonInfo,
-                seasonId
+                seasonId,
+                damageData
             });
 
         }catch(err){

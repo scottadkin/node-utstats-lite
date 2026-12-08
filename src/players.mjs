@@ -18,6 +18,7 @@ import { getPlayerTotals as getPlayerWeaponTotals } from "./weapons.mjs";
 import { ctfLeagueRefreshAllLeagueTables, getLeagueSiteSettings, getPlayerMapsLeagueData } from "./ctfLeague.mjs";
 import { getPlayerWeaponDamageTotals } from "./playerWeaponDamage.mjs";
 import { getPlayerRankings, rankingsRecalculatePlayers } from "./rankings.mjs";
+import { damageGetPlayerProfile } from "./damage.mjs";
 const DEFAULT_PLAYER_SETTINGS = [
     {"category": "Importer", "name": "Auto Assign HWID To First Used Name", "valueType": "bool", "value": "false"}
 ];
@@ -2455,6 +2456,8 @@ export async function sanitizePlayerPageReq(id, seasonId, seasonInfo){
 
         weaponDamage = await getPlayerWeaponDamageTotals(id, seasonId);
     }
+
+    const damageData = await damageGetPlayerProfile(id, seasonId);
     
     
     title = `${title} - ${brandingSettings?.["Site Name"] ?? "Node UTStats Lite"}`;
@@ -2464,7 +2467,8 @@ export async function sanitizePlayerPageReq(id, seasonId, seasonInfo){
         title, description, playerId, basicPlayerInfo,
         pageSettings, pageLayout, brandingSettings, 
         generalTotals, ctfTotals, weaponTotals, rankings, 
-        ctfLeagueData, ctfLeagueSettings, weaponDamage, activeSeasons
+        ctfLeagueData, ctfLeagueSettings, weaponDamage, activeSeasons,
+        damageData
     }
 }
 

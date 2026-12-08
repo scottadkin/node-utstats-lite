@@ -276,10 +276,15 @@ export class MatchParser{
         await this.weapons.insertPlayerMatchStats(this.matchId, this.gametype.id, this.map.id);  
 
         
+        
         if(!bBatchUpdateLogs){
             await this.weapons.updatePlayerTotals(this.players.players, seasonId);
         }
 
+        
+        
+
+        
         //methods themselves checks what bBatchUpdateLogs is set to
         await Promise.all([
             this.players.updatePlayerTotals(seasonId, this.gametype.id, this.map.id),
@@ -287,13 +292,17 @@ export class MatchParser{
         ]);
 
         
+
+
         await this.ctf.processFlagEvents(this.players, this.kills, this.matchId, this.map.id, this.gametype.id);
     
-       
+        
         if(!bBatchUpdateLogs){
             const uniquePlayerIds = this.players.getUniquePlayerIds();
             await calculateRankings(seasonId, this.gametype.id, this.map.id, uniquePlayerIds);
         }
+
+
 
         const hashVars = [this.map.name, 
             this.gametype.name, 
@@ -312,6 +321,9 @@ export class MatchParser{
         ];
 
 
+        
+
+
         await setMatchHash(this.matchId, hashVars.toString());
 
         if(this.bLogHaveLiteDamageStats){
@@ -319,11 +331,15 @@ export class MatchParser{
             await this.damageManager.updatePlayerTotals(this.players.players, this.gametype.id);
         }
 
+        const a = performance.now();
     
         if(!bBatchUpdateLogs){
             await this.weapons.updateMapTotals(seasonId, this.map.id);
         }
       
+                
+        const b = performance.now();
+        console.log((b - a) * 0.001);
         
         if(this.classicWeaponStats.lines.length > 0){
             await this.classicWeaponStats.insertMatchStats(this.matchId, this.map.id, this.gametype.id, this.players.players, this.weapons);
@@ -361,11 +377,14 @@ export class MatchParser{
             await this.gametype.setBDom();
         }
 
+
         if(!bBatchUpdateLogs){
+            
             await calculateSeasonStats(0);
             if(seasonId !== 0){
                 await calculateSeasonStats(seasonId);
             }
+    
         }else{
             await addPendingUpdates(this.matchId, seasonId, this.server.id, this.gametype.id, this.map.id, this.ctf.bMatchCTF, this.dom.bAnyData, false, false);
         }

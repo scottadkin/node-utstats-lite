@@ -59,6 +59,7 @@ const jsonBase = `/json/`;
 
 <script>
 
+    const ds = new PlayerDamageSummary("#root", <%- JSON.stringify(damageData) %>);
 
     const weaponTotals = <%-  JSON.stringify(weaponTotals) %>;
     const generalTotals = <%- JSON.stringify(generalTotals) %>

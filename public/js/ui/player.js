@@ -2464,3 +2464,120 @@ function UIPlayerProfileSeasonsList(parent, playerId, activeSeasons, seasonsList
         parent.append(a);
     }
 }
+
+
+class PlayerDamageSummary{
+
+    constructor(parent, data){
+
+        this.parent = document.querySelector(parent);
+        this.data = data;
+
+        this.wrapper = UIDiv();
+
+        this.parent.append(this.wrapper);
+
+        UIHeader(this.wrapper, "Damage Summary");
+
+        console.log(this.data);
+
+        this.mode = "all-time";
+        this.createTabs();
+
+        this.render();
+    }
+
+    createTabs(){
+
+        const options = [
+            {"display": "All Time", "value": "all-time"},
+            {"display": "Gametypes", "value": "gametypes"},
+            {"display": "Maps", "value": "maps"},
+        ];
+
+        this.tabs = new UITabs(this.wrapper, options, this.mode);
+
+        this.tabs.wrapper.addEventListener("tabChanged", (e) =>{
+
+            this.mode = e.detail.newTab;
+            this.render();
+        });
+    }
+
+    render(){
+
+        const headers = [
+            "Matches", 
+            "Playtime", 
+            "Team Damage Delt", 
+            "Team Damage Taken",    
+            "Cannon Damage",
+            "Drown Damage",
+            "Fall Damage",
+            "Damage Taken",
+            "Damage Delt"
+        ]
+
+        if(this.mode !== "all-time"){
+            headers.unshift("Name");
+        }
+
+        const tableOptions = {
+            "headers": headers.map((h) => { return {"display": h}})
+        };
+
+        const rows = [];
+
+        let name = "";
+
+        for(let i = 0; i < this.data.length; i++){
+
+            const d = this.data[i];
+
+            if(this.mode === "all-time"){
+
+                if(d.gametype_id !== 0 || d.map_id !== 0) continue;
+
+            }else if(this.mode === "gametypes"){
+
+                if(d.gametype_id === 0 || d.map_id !== 0) continue;
+                name = d.gametype_name;
+
+            }else if(this.mode === "maps"){
+
+                if(d.map_id === 0 || d.gametype_id !== 0) continue;
+                name = d.map_name;
+            }
+
+            const currentRow = [
+                {"value": d.total_matches},
+                {"value": d.playtime, "display": toPlaytime(d.playtime, true), "className": "playtime"},
+                {"value": d.team_damage_delt, "display": ignore0(d.team_damage_delt)},
+                {"value": d.team_damage_taken, "display": ignore0(d.team_damage_taken)},
+                {"value": d.cannon_damage, "display": ignore0(d.cannon_damage)},
+                {"value": d.drown_damage, "display": ignore0(d.drown_damage)},
+                {"value": d.fall_damage, "display": ignore0(d.fall_damage)},
+                {"value": d.damage_taken, "display": ignore0(d.damage_taken)},
+                {"value": d.damage_delt, "display": ignore0(d.damage_delt)},
+            ];
+
+            if(this.mode !== "all-time"){
+
+                currentRow.unshift({
+                    "display": name, 
+                    "value": name.toLowerCase(),
+                    "className": "text-left"
+                });
+            }
+
+            rows.push(currentRow);
+        }
+
+        if(this.table === undefined){
+            this.table = new TESTUITable(this.wrapper, tableOptions, rows);
+        }else{
+
+            this.table.updateRows(rows, tableOptions.headers);
+        }
+    }
+}
