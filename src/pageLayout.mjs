@@ -51,6 +51,7 @@ const DEFAULT_PAGE_LAYOUTS = {
         "Special Events", 
         "Weapons", 
         "Weapon Damage",
+        "Damage Summary",
         "Rankings", 
         "Items", 
         "Recent Matches"

@@ -2457,7 +2457,11 @@ export async function sanitizePlayerPageReq(id, seasonId, seasonInfo){
         weaponDamage = await getPlayerWeaponDamageTotals(id, seasonId);
     }
 
-    const damageData = await damageGetPlayerProfile(id, seasonId);
+    let damageData = [];
+    
+    if(pageSettings["Display Damage Summary"] === 1){
+        damageData = await damageGetPlayerProfile(id, seasonId);
+    }
     
     
     title = `${title} - ${brandingSettings?.["Site Name"] ?? "Node UTStats Lite"}`;
