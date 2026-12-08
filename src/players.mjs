@@ -837,7 +837,7 @@ async function calculateAllSingleSeason(seasonId){
         UNION ALL ${getPlayerTotalsCTEQuery(true, true, true)}`
     }
 
-    const query = `WITH pt AS (SELECT
+    const query = `WITH pt AS MATERIALIZED (SELECT
             nstats_matches.season_id,
             nstats_match_players.gametype_id,
             nstats_match_players.map_id,
@@ -983,17 +983,26 @@ export async function calculateAllPlayerTotals(){
 
     const promises = [];
 
-    for(let i = 0; i < seasonIds.length; i++){
+    try{
 
-        const seasonId = seasonIds[i];
+        for(let i = 0; i < seasonIds.length; i++){
 
-        const totals = await calculateAllSingleSeason(seasonId);
-        promises.push(bulkInsertPlayerTotals(totals), bulkInsertPlayerTotalsMaxValues(totals));
+            const seasonId = seasonIds[i];
+
+            new Message(`Calculating player totals for seasonId ${seasonId}`,"note");
+
+        
+            const totals = await calculateAllSingleSeason(seasonId);
+    
+            promises.push(bulkInsertPlayerTotals(totals), bulkInsertPlayerTotalsMaxValues(totals));
+        }
+
+        await Promise.all(promises);
+
+    }catch(err){
+        console.trace(err);
     }
 
-    await Promise.all(promises);
-
-    return;
 }
 
 export async function updateAllPlayerTotalsSingleSeason(seasonId){

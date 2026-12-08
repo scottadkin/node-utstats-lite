@@ -1747,4 +1747,5 @@ export async function sqliteInstall(bOnlyCreateTables){
         new Message("Refreshing CTF league tables");
         await ctfLeagueRefreshAllLeagueTables();
     }
+
 }

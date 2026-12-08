@@ -2479,10 +2479,14 @@ class PlayerDamageSummary{
 
         UIHeader(this.wrapper, "Damage Summary");
 
-        console.log(this.data);
-
-        this.mode = "all-time";
+        this.selectedGametype = 0;
+        this.selectedMap = 0;
+        this.mode = "custom";
         this.createTabs();
+
+
+        this.form = UIDiv("form");
+        this.wrapper.append(this.form);
 
         this.render();
     }
@@ -2493,6 +2497,7 @@ class PlayerDamageSummary{
             {"display": "All Time", "value": "all-time"},
             {"display": "Gametypes", "value": "gametypes"},
             {"display": "Maps", "value": "maps"},
+            {"display": "Custom", "value": "custom"},
         ];
 
         this.tabs = new UITabs(this.wrapper, options, this.mode);
@@ -2504,8 +2509,108 @@ class PlayerDamageSummary{
         });
     }
 
+
+    renderForm(){
+
+        this.form.innerHTML = ``;
+
+        if(this.mode !== "custom"){
+
+            this.form.className = "hidden";
+            return;
+        }
+
+        this.form.className = "form";
+
+        
+
+        const gametypeOptions = [];
+        const mapOptions = [];
+
+        const gametypes = new Set();
+        const maps = new Set();
+
+        for(let i = 0; i < this.data.length; i++){
+
+            const d = this.data[i];
+
+            
+
+            if(d.gametype_id !== 0 && !gametypes.has(d.gametype_id)){
+
+                gametypes.add(d.gametype_id);
+
+                gametypeOptions.push({
+                    "display": d.gametype_name,
+                    "value": d.gametype_id
+                });
+            }
+
+            if(d.map_id !== 0 && !maps.has(d.map_id)){
+   
+                maps.add(d.map_id);
+                
+                mapOptions.push({
+                    "display": d.map_name,
+                    "value": d.map_id
+                });
+            }
+        }
+
+        const sortByName = (a, b) =>{
+
+            a = a.display.toLowerCase();
+            b = b.display.toLowerCase();
+
+            if(a < b){
+                return -1;
+            }else if(a > b){
+                return 1;
+            }
+            return 0;
+        }
+
+        
+        
+
+        gametypeOptions.sort(sortByName);
+        mapOptions.sort(sortByName);
+
+        if(this.selectedGametype === 0 && gametypeOptions.length > 0){
+            this.selectedGametype = gametypeOptions[0].value;
+        }
+
+        if(this.selectedMap === 0 && mapOptions.length > 0){
+            this.selectedMap = mapOptions[0].value;
+        }
+
+
+        const gametypeRow = UIDiv("form-row");
+        gametypeRow.append(UILabel("Gametype"));
+
+        new UISelect(gametypeRow, gametypeOptions, this.selectedGametype, (e) =>{
+            this.selectedGametype = parseInt(e);
+            this.render();
+
+        });
+
+
+
+        const mapRow = UIDiv("form-row");
+        mapRow.append(UILabel("Map"));
+
+        new UISelect(mapRow, mapOptions, this.selectedMap, (e) =>{
+            this.selectedMap = parseInt(e);
+            this.render();
+
+        });
+
+        this.form.append(gametypeRow, mapRow);
+    }
+
     render(){
 
+        this.renderForm();
         const headers = [
             "Matches", 
             "Playtime", 
@@ -2518,7 +2623,7 @@ class PlayerDamageSummary{
             "Damage Delt"
         ]
 
-        if(this.mode !== "all-time"){
+        if(this.mode !== "all-time" && this.mode !== "custom"){
             headers.unshift("Name");
         }
 
@@ -2547,6 +2652,12 @@ class PlayerDamageSummary{
 
                 if(d.map_id === 0 || d.gametype_id !== 0) continue;
                 name = d.map_name;
+
+            }else if(this.mode === "custom"){
+
+                if(d.map_id !== this.selectedMap || d.gametype_id !== this.selectedGametype){
+                    continue;
+                }
             }
 
             const currentRow = [
@@ -2561,13 +2672,14 @@ class PlayerDamageSummary{
                 {"value": d.damage_delt, "display": ignore0(d.damage_delt)},
             ];
 
-            if(this.mode !== "all-time"){
+            if(this.mode !== "all-time" && this.mode !== "custom"){
 
                 currentRow.unshift({
                     "display": name, 
                     "value": name.toLowerCase(),
                     "className": "text-left"
                 });
+
             }
 
             rows.push(currentRow);
