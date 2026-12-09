@@ -42,3 +42,99 @@ export async function getMatchData(matchId){
 
     return await simpleQuery(query, [matchId]);
 }
+
+
+function createTotalsUnionQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
+
+    const totalMatches = `SUM(total_matches)`;
+    const minutes = `SUM(playtime) / 60`;
+
+    const kills = `SUM(kills) * 1.0`;
+    const deaths = `SUM(deaths) * 1.0`;
+    const shots = `SUM(shots) * 1.0`;
+    const hits = `SUM(hits) * 1.0`;
+    const damage = `SUM(damage) * 1.0`;
+    const accuracy = `COALESCE(${hits} / NULLIF(${shots},0) * 100,0)`;
+
+    let groupBy = ``;
+
+    if(bGroupSeasons){
+        groupBy += `,season_id`;
+    }
+
+    if(bGroupGametypes){
+        groupBy += `,gametype_id`;
+    }
+
+    if(bGroupMaps){
+        groupBy += `,map_id`;
+    }
+
+    return `
+        SELECT 
+        ${(bGroupSeasons) ? "season_id" : "0 as season_id"},
+        ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
+        ${(bGroupMaps) ? "map_id" : "0 as map_id"},
+        player_id,
+        weapon_id,
+        ${totalMatches} as total_matches,
+        SUM(playtime) as playtime,
+        SUM(kills) as kills,
+        MAX(max_kills) as max_kills,
+        ${kills} / ${totalMatches} as avg_kills,
+        COALESCE(${kills} / NULLIF(${minutes}, 0),0) as epm_kills,
+        SUM(deaths) as deaths,
+        MAX(max_deaths) as max_deaths,
+        ${deaths} / ${totalMatches} as avg_deaths,
+        COALESCE(${deaths} / NULLIF(${minutes}, 0),0) as epm_deaths,
+        SUM(shots) as shots,
+        MAX(max_shots) as max_shots,
+        ${shots} / ${totalMatches} as avg_shots,
+        COALESCE(${shots} / NULLIF(${minutes}, 0),0) as epm_shots,
+        SUM(hits) as hits,
+        MAX(max_hits) as max_hits,
+        ${hits} / ${totalMatches} as avg_hits,
+        COALESCE(${hits} / NULLIF(${minutes}, 0),0) as epm_hits,
+        ${accuracy} as accuracy,
+        SUM(damage) as damage,
+        MAX(max_damage) as max_damage,
+        ${damage} / ${totalMatches} as avg_damage,
+        COALESCE(${damage} / NULLIF(${minutes}, 0),0) as epm_damage
+        FROM pt GROUP BY player_id,weapon_id${groupBy}
+    `;
+}
+
+export async function classicWeaponStatsRecalculateAll(){
+
+
+    const query = `WITH pt AS MATERIALIZED (SELECT
+    COUNT(*) as total_matches,
+    SUM(p.time_on_server) as playtime,
+    m.season_id,
+    mws.gametype_id,
+    mws.map_id,
+    mws.player_id,
+    mws.weapon_id,
+    SUM(mws.kills) as kills,
+    MAX(mws.kills) as max_kills,
+    SUM(mws.deaths) as deaths,
+    MAX(mws.deaths) as max_deaths,
+    SUM(mws.shots) as shots,
+    MAX(mws.shots) as max_shots,
+    SUM(mws.hits) as hits,
+    MAX(mws.hits) as max_hits,
+    SUM(mws.damage) as damage,
+    MAX(mws.damage) as max_damage 
+    FROM nstats_classic_weapon_match_stats as mws
+    INNER JOIN nstats_matches AS m ON m.id = p.match_id
+    INNER JOIN nstats_match_players as p ON p.player_id=mws.player_id AND p.match_id=mws.match_id
+    GROUP BY mws.player_id,m.season_id,mws.gametype_id,mws.map_id,mws.weapon_id)
+
+    ${createTotalsUnionQuery(true, true, true, true)}
+    `;
+
+    const result = await simpleQuery(query);
+
+    console.log(result);
+
+}

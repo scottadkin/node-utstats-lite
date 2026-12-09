@@ -1018,7 +1018,44 @@ export function createTableQueries(){
 
              seasonsUniqueCombosQuery,
 
-            `CREATE UNIQUE INDEX IF NOT EXISTS nstats_seasons_unique_match_combinations_idx ON nstats_seasons_unique_match_combinations(season_id,server_id,gametype_id,map_id)`
+            `CREATE UNIQUE INDEX IF NOT EXISTS nstats_seasons_unique_match_combinations_idx ON nstats_seasons_unique_match_combinations(season_id,server_id,gametype_id,map_id)`,
+
+
+            `CREATE TABLE IF NOT EXISTS nstats_classic_player_totals_weapon_stats (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                season_id INTEGER NOT NULL,
+                gametype_id INTEGER NOT NULL,
+                map_id INTEGER NOT NULL,
+                player_id INTEGER NOT NULL,
+                weapon_id INTEGER NOT NULL,
+                total_matches INTEGER NOT NULL,
+                playtime REAL NOT NULL,
+                kills INTEGER NOT NULL,
+                max_kills INTEGER NOT NULL,
+                avg_kills REAL NOT NULL,
+                epm_kills REAL NOT NULL,
+                deaths INTEGER NOT NULL,
+                max_deaths INTEGER NOT NULL,
+                avg_deaths REAL NOT NULL,
+                epm_deaths REAL NOT NULL,
+                shots INTEGER NOT NULL,
+                max_shots INTEGER NOT NULL,
+                avg_shots REAL NOT NULL,
+                epm_shots REAL NOT NULL,
+                hits INTEGER NOT NULL,
+                max_hits INTEGER NOT NULL,
+                avg_hits REAL NOT NULL,
+                epm_hits REAL NOT NULL,
+                accuracy REAL NOT NULL,
+                damage INTEGER NOT NULL,
+                max_damage INTEGER NOT NULL,
+                avg_damage REAL NOT NULL,
+                epm_damage REAL NOT NULL,
+                CONSTRAINT fk_cptws
+                FOREIGN KEY(player_id,gametype_id,map_id,weapon_id)
+                REFERENCES nstats_classic_weapon_match_stats(player_id,gametype_id,map_id,weapon_id)
+            ) STRICT`,
+            `CREATE UNIQUE INDEX ncwspt_idx ON nstats_classic_player_totals_weapon_stats(season_id,player_id,gametype_id,map_id,weapon_id)`
 
     ];
 
