@@ -331,15 +331,11 @@ export class MatchParser{
             await this.damageManager.updatePlayerTotals(this.players.players, this.gametype.id);
         }
 
-        const a = performance.now();
-    
         if(!bBatchUpdateLogs){
             await this.weapons.updateMapTotals(seasonId, this.map.id);
         }
       
-                
-        const b = performance.now();
-        console.log((b - a) * 0.001);
+
         
         if(this.classicWeaponStats.lines.length > 0){
             await this.classicWeaponStats.insertMatchStats(this.matchId, this.map.id, this.gametype.id, this.players.players, this.weapons);

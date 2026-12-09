@@ -10,7 +10,7 @@ import { getSettings as getLogsFolderSettings } from "./src/logsfoldersettings.m
 import { bLogAlreadyImported, getAllPendingUpdates } from "./src/importer.mjs";
 import { ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings, updateSettings } from "./src/ctfLeague.mjs";
 import { getMultipleFTPServerSettings } from "./src/ftp.mjs";
-import { bAutoForceNameToHWID, calculateAllPlayerTotals } from "./src/players.mjs";
+import { bAutoForceNameToHWID, recalculateAllPlayerTotals } from "./src/players.mjs";
 import { calculateSeasonStats, getAllSeasonIds, getSeasonsSettings, updateUniqueMatchCominationsPlayerCount } from "./src/seasons.mjs";
 import { recalculateSeasonRankings } from "./src/rankings.mjs";
 import { setAllMapTotals as setAllMapWeaponTotals, updatePlayerTotals as updatePlayerWeaponTotals } from "./src/weapons.mjs";
@@ -103,7 +103,7 @@ async function parseLog(file, bIgnoreBots, bIgnoreDuplicates, minPlayers, minPla
 
     try{
 
-        await simpleQuery("BEGIN TRANSACTION");
+        
 
         const start = performance.now();
 
@@ -115,6 +115,8 @@ async function parseLog(file, bIgnoreBots, bIgnoreDuplicates, minPlayers, minPla
                 return;
             }
         }
+
+        await simpleQuery("BEGIN TRANSACTION");
 
         const url = `${importedLogsFolder}/${file}`;
 
@@ -451,16 +453,12 @@ async function emptyPendingUpdates(){
 
 async function calculateTotalsFromPendingUpdates(){
 
-    
     await simpleQuery("BEGIN TRANSACTION");
 
     try{
-
-        
+ 
 
         const {seasons} = await getAllPendingUpdates();
-
-        const start = performance.now();
 
         const seasonStatPromises = [];
 
@@ -481,7 +479,7 @@ async function calculateTotalsFromPendingUpdates(){
         await Promise.all(seasonStatPromises);
         await setAllMapWeaponTotals();
 
-        await calculateAllPlayerTotals();
+        await recalculateAllPlayerTotals();
         await ctfRecalculateAllPlayerTotals();
 
 
@@ -489,9 +487,7 @@ async function calculateTotalsFromPendingUpdates(){
 
         await simpleQuery("COMMIT");
 
-         const end = performance.now();
-
-        console.log((end - start) * 0.001);
+  
     }catch(err){
         console.trace(err);
         await simpleQuery("ROLLBACK");

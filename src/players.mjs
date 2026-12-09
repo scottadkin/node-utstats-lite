@@ -756,11 +756,11 @@ function getPlayerTotalsCTEQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
         FROM pt GROUP BY player_id${(bGroupSeasons) ? ",season_id" : ""}${(bGroupGametypes) ? ",gametype_id" : ""}${(bGroupMaps) ? ",map_id" : ""}`;
 }
 
-async function calculatePlayerTotals(seasonId, gametypeId, mapId, playerIds){
+async function calculatePlayerTotals(seasonId, playerIds){
 
     if(playerIds.length === 0) return;
 
-    let where = `WHERE spectator=0  AND player_id IN (?)`;
+    let where = `WHERE spectator=0 AND player_id IN (?)`;
     const vars = [ playerIds];
 
     
@@ -778,16 +778,16 @@ async function calculatePlayerTotals(seasonId, gametypeId, mapId, playerIds){
     }
 
     const query = `WITH pt AS MATERIALIZED (SELECT
-            nstats_match_players.gametype_id,
-            nstats_match_players.map_id,
+            mp.gametype_id,
+            mp.map_id,
             nstats_matches.season_id,
             ${PLAYER_TOTALS_COLUMNS_MATCHES},
             ${PLAYER_TOTALS_MAX_COLUMNS}
-            FROM nstats_match_players 
+            FROM nstats_match_players AS mp
             LEFT JOIN nstats_players ON player_id = nstats_players.id
-            INNER JOIN nstats_matches ON nstats_match_players.match_id = nstats_matches.id
+            INNER JOIN nstats_matches ON mp.match_id = nstats_matches.id
             ${where}
-            GROUP BY player_id,nstats_match_players.gametype_id,nstats_match_players.map_id
+            GROUP BY mp.player_id,mp.gametype_id,mp.map_id
         )
             --all time
         ${getPlayerTotalsCTEQuery(false, false, false)}
@@ -1086,9 +1086,9 @@ export async function deleteMultiplePlayerTotals(playerIds){
     return await simpleQuery(query, [playerIds]);
 }
 
-export async function updatePlayerTotals(playerIds, seasonId, gametypeId, mapId){
+export async function updatePlayerTotals(playerIds, seasonId){
 
-    const totals = await calculatePlayerTotals(seasonId, gametypeId, mapId, playerIds);
+    const totals = await calculatePlayerTotals(seasonId, playerIds);
 
     await Promise.all([bulkInsertPlayerTotals(totals), bulkInsertPlayerTotalsMaxValues(totals)]);
 
