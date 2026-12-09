@@ -8,7 +8,7 @@ import { insertDefaultCTFLeagueSettings, ctfLeagueRefreshAllLeagueTables } from 
 import {insertDefaultRankingSettings, recalculateAllRankings } from "./rankings.mjs";
 import { updateJSONApiSettings } from "./json.mjs";
 import { createDefaultLogsFolderSettings} from "./logsfoldersettings.mjs";
-import { calculateAllPlayerTotals, fixDuplicatePlayerProfiles, installPlayerSettings } from "./players.mjs";
+import { fixDuplicatePlayerProfiles, installPlayerSettings, recalculateAllPlayerTotals } from "./players.mjs";
 import { setAllMapTotals } from "./weapons.mjs";
 import { ctfRecalculateAllPlayerTotals } from "./ctf.mjs";
 import { setAllBGametypeFlags } from "./matches.mjs";
@@ -1701,7 +1701,7 @@ export async function sqliteInstall(bOnlyCreateTables){
 
     //2.7.0
     new Message(`Calculating player totals.`,"note");
-    await calculateAllPlayerTotals();
+    await recalculateAllPlayerTotals();
 
 
     new Message(`Calculating player ctf totals`, "note");

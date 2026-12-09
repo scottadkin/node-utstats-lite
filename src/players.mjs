@@ -864,6 +864,60 @@ async function calculateAllSingleSeason(seasonId){
     return await simpleQuery(query, vars);
 }
 
+async function playersCalculateAllSeasons(){
+
+    await simpleQuery("BEGIN TRANSACTION");
+
+    try{
+
+        const query = `WITH pt AS MATERIALIZED (SELECT
+                nstats_matches.season_id,
+                mp.gametype_id,
+                mp.map_id,
+                ${PLAYER_TOTALS_COLUMNS_MATCHES},
+                ${PLAYER_TOTALS_MAX_COLUMNS}
+                FROM nstats_match_players AS mp
+                INNER JOIN nstats_matches ON nstats_matches.id = mp.match_id
+                WHERE mp.spectator=0
+                GROUP BY mp.player_id,nstats_matches.season_id,mp.gametype_id,mp.map_id
+            )
+                
+            --all time
+            ${getPlayerTotalsCTEQuery(false, false, false)}
+            --gametype totals
+            UNION ALL ${getPlayerTotalsCTEQuery(false, true, false)}
+            --map totals
+            UNION ALL ${getPlayerTotalsCTEQuery(false, false, true)}
+            --map gametype totals
+            UNION ALL ${getPlayerTotalsCTEQuery(false, true, true)}
+
+            --seasons all time
+            UNION ALL ${getPlayerTotalsCTEQuery(true, false, false)}
+            --seasons gametype totals
+            UNION ALL ${getPlayerTotalsCTEQuery(true, true, false)}
+            --seasons map totals
+            UNION ALL ${getPlayerTotalsCTEQuery(true, false, true)}
+            --seasons map gametype totals
+            UNION ALL ${getPlayerTotalsCTEQuery(true, true, true)}
+            `;
+
+
+        const totals = await simpleQuery(query);
+
+        
+        await simpleQuery(`DELETE FROM nstats_player_totals_max`);
+        await simpleQuery(`DELETE FROM nstats_player_totals`);
+        await bulkInsertPlayerTotals(totals);
+        await bulkInsertPlayerTotalsMaxValues(totals);
+
+        await simpleQuery("COMMIT");
+
+    }catch(err){
+
+        await simpleQuery("ROLLBACK");
+    }
+}
+
 /**
  * Insert new totals or update existing totals
  * @param {Array<SQL resultset>} data 
@@ -977,31 +1031,17 @@ async function bulkInsertPlayerTotalsMaxValues(data){
     await sqlInsertOnDuplicateUpdate("nstats_player_totals_max", columns, insertVars, conflict);
 }
 
-export async function calculateAllPlayerTotals(){
+/**
+ * delete all current totals, and replace with new data.
+ */
+export async function recalculateAllPlayerTotals(){
 
-    const seasonIds = await getAllSeasonIds(false);
+    const start = performance.now();
+    await playersCalculateAllSeasons();
+    const end = performance.now();
 
-    const promises = [];
+    new Message(`Recalculated all player totals in ${(end - start) * 0.001} seconds`,"pass");
 
-    try{
-
-        for(let i = 0; i < seasonIds.length; i++){
-
-            const seasonId = seasonIds[i];
-
-            new Message(`Calculating player totals for seasonId ${seasonId}`,"note");
-
-        
-            const totals = await calculateAllSingleSeason(seasonId);
-    
-            promises.push(bulkInsertPlayerTotals(totals), bulkInsertPlayerTotalsMaxValues(totals));
-        }
-
-        await Promise.all(promises);
-
-    }catch(err){
-        console.trace(err);
-    }
 
 }
 

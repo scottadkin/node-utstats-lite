@@ -2,7 +2,7 @@ import { simpleQuery, sqlInsertReturnRowId } from "./database.mjs";
 import { getKey } from "./generic.mjs";
 import { changeMatchGametype, getAllMatchesGametypesPlayersTotalTeams } from "./matches.mjs";
 import Message from "./message.mjs";
-import { calculateAllPlayerTotals } from "./players.mjs";
+import { recalculateAllPlayerTotals } from "./players.mjs";
 import { recalculateAllRankings } from "./rankings.mjs";
 
 
@@ -287,7 +287,7 @@ export async function appendTeamsToAllGametypes(){
 
     //recalcualte all gametype,player totals
 
-    await calculateAllPlayerTotals();
+    await recalculateAllPlayerTotals();
     //await recalcAllPlayerTotals();
     await calcAllTotalsFromMatchesData();
     //recalc gametype totals delete ones with 0 matches played
