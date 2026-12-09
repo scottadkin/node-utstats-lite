@@ -284,14 +284,14 @@ class MatchFragsSummary{
                     "display": MMSS(p.time_on_server), 
                     "className": `playtime`
                 },
-                {"value": p.score, "display": createAverageCompareTD(averages.avg_score, p.score), "bSkipTD": true},
-                {"value": p.frags, "display": createAverageCompareTD(averages.avg_frags, p.frags), "bSkipTD": true }, 
-                {"value": p.kills, "display": createAverageCompareTD(averages.avg_kills, p.kills), "bSkipTD": true },
-                {"value": p.deaths, "display": createAverageCompareTD(averages.avg_deaths, p.deaths), "bSkipTD": true },
+                {"value": p.score, "display": createAverageCompareTD(averages?.avg_score ?? -999, p.score), "bSkipTD": true},
+                {"value": p.frags, "display": createAverageCompareTD(averages?.avg_frags ?? -999, p.frags), "bSkipTD": true }, 
+                {"value": p.kills, "display": createAverageCompareTD(averages?.avg_kills ?? -999, p.kills), "bSkipTD": true },
+                {"value": p.deaths, "display": createAverageCompareTD(averages?.avg_deaths ?? -999, p.deaths), "bSkipTD": true },
                 {"display": net, "value": p.kills - p.deaths},
-                {"value": p.suicides, "display": createAverageCompareTD(averages.avg_suicides, p.suicides), "bSkipTD": true},
-                {"value": p.team_kills, "display": createAverageCompareTD(averages.avg_team_kills, p.team_kills), "bSkipTD": true},
-                {"value": p.headshots, "display": createAverageCompareTD(averages.avg_headshots, p.headshots), "bSkipTD": true},
+                {"value": p.suicides, "display": createAverageCompareTD(averages?.avg_suicides ?? -999, p.suicides), "bSkipTD": true},
+                {"value": p.team_kills, "display": createAverageCompareTD(averages?.avg_team_kills ?? -999, p.team_kills), "bSkipTD": true},
+                {"value": p.headshots, "display": createAverageCompareTD(averages?.avg_headshots ?? -999, p.headshots), "bSkipTD": true},
                 {"value": p.efficiency, "display": `${p.efficiency.toFixed(2)}%` },
                 {"value": p.ttl, "display": MMSS(p.ttl), "className": "playtime"}
             ]
@@ -369,10 +369,10 @@ class MatchFragsSummary{
 
             const stats = this.getAverages(p.player_id);
 
-            if(stats === null){
-                console.warn(`Failed to get player averages`);
-                continue;
-            }
+            //if(stats === null){
+             //   console.warn(`Failed to get player averages`);
+             //   continue;
+           // }
 
             const mins = (p.time_on_server > 0) ? p.time_on_server / 60 : 9999;
             
@@ -397,7 +397,7 @@ class MatchFragsSummary{
 
                 const c = columnNames[x];
                 const matchValue = (p[c] > 0) ? p[c] / mins : 0;
-                const lifetimeValue = stats[`epm_${c}`];
+                const lifetimeValue = stats?.[`epm_${c}`] ?? -999;
 
                 let diff = matchValue - lifetimeValue;
 
@@ -1323,7 +1323,7 @@ class MatchCTFSummary{
                 //skip players with no matching events
                 if(!this.bPlayerHaveAnyMatchingCTFEvents(p, dataKeys)) continue;
 
-                const avg = this.playerAverages[p.player_id] ?? {};
+                const avg = this.playerAverages?.[p.player_id] ?? {};
 
                 row.push({
                     "value": player.name.toLowerCase(), 
@@ -2780,7 +2780,7 @@ class MatchItemsSummary{
 
             if(!this.bPlayerAnyData(p)) continue;
 
-            const avg = this.playerAverages[p.player_id] ?? null;
+            const avg = this.playerAverages?.[p.player_id] ?? {};
 
             const row = [
                 {
@@ -2804,7 +2804,7 @@ class MatchItemsSummary{
 
                 row.push({
                     "value": p[`item_${columnName}`], 
-                    "display": createAverageCompareTD(avg[`avg_item_${columnName}`], p[`item_${columnName}`], false),
+                    "display": createAverageCompareTD(avg?.[`avg_item_${columnName}`] ?? -999, p[`item_${columnName}`], false),
                     "bSkipTD": true
                 });
             }
@@ -3804,7 +3804,7 @@ class MatchPlayerPersonalBests{
             const pa = this.playerAverages[md.player_id];
 
             if(pa === undefined){
-                console.warn(`Failed to find player averages/best`);
+                console.warn(`Failed to find player averages/best for playerId ${md.player_id}`);
                 continue;
             }
 
