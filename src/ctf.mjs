@@ -1434,15 +1434,55 @@ export async function ctfRecalculatePlayerTotals(seasonId){
 
 export async function ctfRecalculateAllPlayerTotals(){
 
-    const seasonIds = await getAllSeasonIds(false);
+    await simpleQuery("BEGIN TRANSACTION");
+    try{
 
-    for(let i = 0; i < seasonIds.length; i++){
+        const sumString = createSumQueryString("totals");
 
-        const sid = seasonIds[i];
 
-        await ctfRecalculatePlayerTotals(sid);
+        const query = `WITH pt AS MATERIALIZED (SELECT c.player_id,
+            c.gametype_id,
+            c.map_id,
+            m.season_id,
+            COUNT(*) as total_matches,
+            SUM(mp.time_on_server) as playtime,
+            ${sumString}
+            MIN(flag_carry_time_min) as flag_carry_time_min,
+            MAX(flag_carry_time_max) as flag_carry_time_max
+            FROM nstats_match_ctf AS c 
+            INNER JOIN nstats_matches AS m ON m.id = mp.match_id
+            INNER JOIN nstats_match_players AS mp ON mp.match_id = c.match_id AND mp.player_id = c.player_id  
+            GROUP BY m.season_id,c.player_id,c.gametype_id,c.map_id
+        )
+        
+        --all time
+        ${createTotalsForPTQuery(false, false, false)}
+        --gametype totals
+        UNION ALL ${createTotalsForPTQuery(false, true, false)}
+        --map totals
+        UNION ALL ${createTotalsForPTQuery(false, false, true)}
+        --map + gametypeTotals
+        UNION ALL ${createTotalsForPTQuery(false, true, true)}
+        -- seasons all time
+        UNION ALL ${createTotalsForPTQuery(true, false, false)}
+        -- seasons gametype totals
+        UNION ALL ${createTotalsForPTQuery(true, true, false)}
+        -- seasons map totals
+        UNION ALL ${createTotalsForPTQuery(true, false, true)}
+        -- seasonsmap + gametypeTotals
+        UNION ALL ${createTotalsForPTQuery(true, true, true)}`;
 
+
+        const result = await simpleQuery(query);
+
+
+        await insertPlayerTotals(result);
+        await simpleQuery("COMMIT");
+    }catch(err){
+
+        await simpleQuery("ROLLBACK");
     }
+
 }
 
 /**

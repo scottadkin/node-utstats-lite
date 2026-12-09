@@ -1706,7 +1706,7 @@ export async function sqliteInstall(bOnlyCreateTables){
 
     new Message(`Calculating player ctf totals`, "note");
     await ctfRecalculateAllPlayerTotals();
-
+    
     //2.9.0
     new Message(`Marking Gametypes And Maps as BCTF or BDOM`, "note");
     await setAllBGametypeFlags();
