@@ -363,7 +363,7 @@ class PlayerGeneralSummary{
                 this.selectedGametype = parseInt(e);
 
                 const {mapOptions} = this.getDropDownOptions();
-                this.mapSelect.updateOptions(mapOptions);
+                this.mapSelect.updateOptions(mapOptions, this.selectedMap);
                 this.selectedMap = mapOptions[0].value;
                 this.mapSelect.changeSelected(this.selectedMap);
                 this.render();
