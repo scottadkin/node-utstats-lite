@@ -3795,8 +3795,6 @@ class MatchPlayerPersonalBests{
         this.content.innerHTML = ``;
 
 
-       
-
         for(let i = 0; i < this.playersMatchData.length; i++){
 
             const md = this.playersMatchData[i];
@@ -3814,7 +3812,6 @@ class MatchPlayerPersonalBests{
 
 
             this.renderPlayerRecords(md, records);
-
 
         }
 

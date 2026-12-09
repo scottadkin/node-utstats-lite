@@ -2481,6 +2481,18 @@ class PlayerDamageSummary{
 
         this.selectedGametype = 0;
         this.selectedMap = 0;
+
+        for(let i = 0; i < this.data.length; i++){
+
+            const d = this.data[i];
+
+            if(this.selectedGametype === 0){
+
+                if(d.gametype_id !== 0) this.selectedGametype = d.gametype_id;
+                break;
+            }
+
+        }
         this.mode = "custom";
         this.createTabs();
 
@@ -2534,8 +2546,7 @@ class PlayerDamageSummary{
 
             const d = this.data[i];
 
-            
-
+        
             if(d.gametype_id !== 0 && !gametypes.has(d.gametype_id)){
 
                 gametypes.add(d.gametype_id);
@@ -2548,6 +2559,7 @@ class PlayerDamageSummary{
 
             if(d.map_id !== 0 && !maps.has(d.map_id)){
    
+                if(this.mode === "custom" && this.selectedGametype !== 0 && d.gametype_id !== this.selectedGametype) continue;
                 maps.add(d.map_id);
                 
                 mapOptions.push({
@@ -2590,10 +2602,9 @@ class PlayerDamageSummary{
 
         new UISelect(gametypeRow, gametypeOptions, this.selectedGametype, (e) =>{
             this.selectedGametype = parseInt(e);
+            this.selectedMap = 0;
             this.render();
-
         });
-
 
 
         const mapRow = UIDiv("form-row");
