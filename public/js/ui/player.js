@@ -203,7 +203,7 @@ class PlayerRecentMatches{
 
         let url = `/match/${data.match_id}`;
 
-        if(this.seasonId !== 0 && !this.bSkipSeasonLinks){
+        if(!this.bSkipSeasonLinks){
             url = `/season/${this.seasonId}${url}`
         }
 

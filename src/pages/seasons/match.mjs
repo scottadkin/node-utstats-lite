@@ -77,10 +77,9 @@ export async function renderSeasonMatchPage(req, res){
             pageSettings,
             pageLayout,
             timeZone,
-            seasonId,
             "seasonInfo": basicSeasonInfo,
             "bSeasonPage": true,
-            "seasonId": data.basic.season_id
+            "seasonId": (res.locals.season != 0) ? data.basic.season_id : 0
 
         });
 
