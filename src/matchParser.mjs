@@ -508,6 +508,9 @@ export class MatchParser{
         const domScoreReg = /^dom_playerscore_update\t(\d+)\t(.+)$/i;
         const domTeamScoreReg = /^dom_score_update\t(\d+)\t(.+)$/i;
 
+
+        const leagacyNStats2HWIDReg = /^nstats\thwid\t\d+\t.+$/i;
+
         //const domDebugScore = /^team score id=\t(\d+)\tScore was\t(.+)$/i;
 
         const itemGetReg = /^item_get\t(.+)$/i;
@@ -554,6 +557,13 @@ export class MatchParser{
             
 
             if(playerReg.test(subString)){
+
+                this.players.parseLine(timestamp, subString);
+                continue;
+            }
+
+            if(leagacyNStats2HWIDReg.test(subString)){
+        
 
                 this.players.parseLine(timestamp, subString);
                 continue;

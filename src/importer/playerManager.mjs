@@ -249,6 +249,18 @@ export class PlayerManager{
         const ipReg = /^ip\t(\d+?)\t(.+)$/i;
         const genericReg = /^(.+?)\t(\d+?)\t(.+)$/i;
 
+
+        const legacyHWIDReg = /^nstats\thwid\t(\d+)\t(.+)$/i;
+
+        if(legacyHWIDReg.test(subString)){
+
+            const result = legacyHWIDReg.exec(subString);
+
+            this.setPlayerProperty(parseInt(result[1]), "hwid", result[2]);
+            new Message(`Using legacy HWID from nodeutstats2 mutator`,"note");
+            return;
+        }
+
         const typeResult = typeReg.exec(subString);
 
         if(typeResult === null) return;
