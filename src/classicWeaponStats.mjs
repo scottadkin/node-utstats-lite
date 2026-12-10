@@ -1,4 +1,5 @@
 import { bulkInsert, simpleQuery } from "./database.mjs";
+import { getAllSeasonIds } from "./seasons.mjs";
 
 export async function bulkInsertMatchStats(matchId, mapId, gametypeId, players, weaponsManager){
 
@@ -72,6 +73,7 @@ function createTotalsUnionQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
 
     return `
         SELECT 
+        NULL as id,
         ${(bGroupSeasons) ? "season_id" : "0 as season_id"},
         ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
         ${(bGroupMaps) ? "map_id" : "0 as map_id"},
@@ -104,8 +106,28 @@ function createTotalsUnionQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
     `;
 }
 
+export async function classicWeaponStatsDeleteAllTotals(){
+
+    await simpleQuery(`DELETE FROM nstats_classic_player_totals_weapon_stats`);
+}
+
 export async function classicWeaponStatsRecalculateAll(){
 
+
+    await classicWeaponStatsDeleteAllTotals();
+
+    const seasons = await getAllSeasonIds();
+
+    let seasonsUnions = ``;
+
+    if(seasons.length > 1){
+
+        seasonsUnions = `
+        UNION ALL ${createTotalsUnionQuery(true, true, true)}
+        UNION ALL ${createTotalsUnionQuery(true, true, false)}
+        UNION ALL ${createTotalsUnionQuery(true, false, true)}
+        UNION ALL ${createTotalsUnionQuery(true, false, false)}`;
+    }
 
     const query = `WITH pt AS MATERIALIZED (SELECT
     COUNT(*) as total_matches,
@@ -126,15 +148,21 @@ export async function classicWeaponStatsRecalculateAll(){
     SUM(mws.damage) as damage,
     MAX(mws.damage) as max_damage 
     FROM nstats_classic_weapon_match_stats as mws
-    INNER JOIN nstats_matches AS m ON m.id = p.match_id
+    INNER JOIN nstats_matches AS m ON m.id = mws.match_id
     INNER JOIN nstats_match_players as p ON p.player_id=mws.player_id AND p.match_id=mws.match_id
     GROUP BY mws.player_id,m.season_id,mws.gametype_id,mws.map_id,mws.weapon_id)
 
-    ${createTotalsUnionQuery(true, true, true, true)}
+
+    INSERT INTO nstats_classic_player_totals_weapon_stats 
+    ${createTotalsUnionQuery(false, true, true)}
+    UNION ALL ${createTotalsUnionQuery(false, true, false)}
+    UNION ALL ${createTotalsUnionQuery(false, false, true)}
+    UNION ALL ${createTotalsUnionQuery(false, false, false)}
+    ${seasonsUnions}
     `;
 
-    const result = await simpleQuery(query);
+    await simpleQuery(query);
 
-    console.log(result);
+
 
 }

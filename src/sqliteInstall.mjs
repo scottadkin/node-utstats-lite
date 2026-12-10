@@ -885,6 +885,7 @@ export function createTableQueries(){
                 damage INTEGER NOT NULL
                 ) STRICT`,
                 `CREATE INDEX IF NOT EXISTS ncwms_match_idx ON nstats_classic_weapon_match_stats(match_id)`,
+                `CREATE UNIQUE INDEX IF NOT EXISTS ncwmpgmwm_idx ON nstats_classic_weapon_match_stats(player_id,gametype_id,map_id,weapon_id,match_id)`,
 
             `CREATE TABLE IF NOT EXISTS nstats_player_ctf_league (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1050,12 +1051,9 @@ export function createTableQueries(){
                 damage INTEGER NOT NULL,
                 max_damage INTEGER NOT NULL,
                 avg_damage REAL NOT NULL,
-                epm_damage REAL NOT NULL,
-                CONSTRAINT fk_cptws
-                FOREIGN KEY(player_id,gametype_id,map_id,weapon_id)
-                REFERENCES nstats_classic_weapon_match_stats(player_id,gametype_id,map_id,weapon_id)
+                epm_damage REAL NOT NULL
             ) STRICT`,
-            `CREATE UNIQUE INDEX ncwspt_idx ON nstats_classic_player_totals_weapon_stats(season_id,player_id,gametype_id,map_id,weapon_id)`
+            `CREATE UNIQUE INDEX IF NOT EXISTS ncwspt_idx ON nstats_classic_player_totals_weapon_stats(season_id,player_id,gametype_id,map_id,weapon_id)`
 
     ];
 
