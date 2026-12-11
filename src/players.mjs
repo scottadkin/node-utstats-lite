@@ -19,6 +19,7 @@ import { ctfLeagueRefreshAllLeagueTables, getLeagueSiteSettings, getPlayerMapsLe
 import { getPlayerWeaponDamageTotals } from "./playerWeaponDamage.mjs";
 import { getPlayerRankings, rankingsRecalculatePlayers } from "./rankings.mjs";
 import { damageGetPlayerProfile } from "./damage.mjs";
+import { classicWeaponsGetPlayerProfile } from "./classicWeaponStats.mjs";
 const DEFAULT_PLAYER_SETTINGS = [
     {"category": "Importer", "name": "Auto Assign HWID To First Used Name", "valueType": "bool", "value": "false"}
 ];
@@ -2511,6 +2512,12 @@ export async function sanitizePlayerPageReq(id, seasonId, seasonInfo){
     if(pageSettings["Display Damage Summary"] === 1){
         damageData = await damageGetPlayerProfile(id, seasonId);
     }
+
+    let classicWeaponStats = [];
+
+    if(pageSettings["Display Classic Weapons"] === 1){
+        classicWeaponStats = await classicWeaponsGetPlayerProfile(id, seasonId);
+    }
     
     
     title = `${title} - ${brandingSettings?.["Site Name"] ?? "Node UTStats Lite"}`;
@@ -2521,7 +2528,7 @@ export async function sanitizePlayerPageReq(id, seasonId, seasonInfo){
         pageSettings, pageLayout, brandingSettings, 
         generalTotals, ctfTotals, weaponTotals, rankings, 
         ctfLeagueData, ctfLeagueSettings, weaponDamage, activeSeasons,
-        damageData
+        damageData, classicWeaponStats
     }
 }
 

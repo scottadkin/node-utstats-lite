@@ -50,6 +50,7 @@ const DEFAULT_PAGE_LAYOUTS = {
         "CTF League", 
         "Special Events", 
         "Weapons", 
+        "Classic Weapons", 
         "Weapon Damage",
         "Damage Summary",
         "Rankings", 

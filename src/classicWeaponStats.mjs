@@ -162,7 +162,59 @@ export async function classicWeaponStatsRecalculateAll(){
     `;
 
     await simpleQuery(query);
+}
 
+export async function classicWeaponsGetPlayerProfile(playerId, seasonId){
+
+
+    const vars = [playerId];
+    let where = ``;
+
+    if(seasonId !== 0){
+        vars.push(seasonId);
+        where = ` AND season_id=?`;
+    }
+
+    const query = `SELECT 
+    t.gametype_id,
+    COALESCE(IF(t.gametype_id != 0, g.name, 'All Time'), 'Not Found') as gametype_name,
+    t.map_id,
+    COALESCE(IF(t.map_id != 0, m.name, 'All Time'), 'Not Found') as map_name,
+    t.weapon_id,
+    COALESCE(w.name, 'Not Found') as weapon_name,
+    t.total_matches,
+    t.playtime,
+    t.kills,
+    t.max_kills,
+    t.avg_kills,
+    t.epm_kills,
+    t.deaths,
+    t.max_deaths,
+    t.avg_deaths,
+    t.epm_deaths,
+    t.shots,
+    t.max_shots,
+    t.avg_shots,
+    t.epm_shots,
+    t.hits,
+    t.max_hits,
+    t.avg_hits,
+    t.epm_hits,
+    t.accuracy,
+    t.damage,
+    t.max_damage,
+    t.avg_damage,
+    t.epm_damage
+
+    FROM nstats_classic_player_totals_weapon_stats AS t 
+    LEFT JOIN nstats_weapons AS w ON w.id = t.weapon_id
+    LEFT JOIN nstats_gametypes AS g ON g.id = t.gametype_id
+    LEFT JOIN nstats_maps AS m ON m.id = t.map_id
+    WHERE player_id=?${where}`;
+
+    
+
+    return await simpleQuery(query, vars);
 
 
 }
