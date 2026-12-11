@@ -1,6 +1,10 @@
 # Node UTStats Lite
 Unreal Tournament stats website using express and SQLite for the https://github.com/rxut/UTStatsLite mutator. MYSQL was used upto version 2.5.0, any release after uses sqlite but there is a tool to convert an existing mysql database to an sqlite one.
 
+## Classic UTStats Support(V2.10.0+)
+There is now a mutator that you can run with the orginal utstats mutators that will log player hwid, mac1, mac2 addresses to allow use of the websites merge players tools as well as have the full weapon stats that the original utstats provides. You can not run the main utstats lite mutator with the original utstats mutators at the same time.
+The mutator can be found here [ClassicUTStatsSupportMutators](ClassicUTStatsSupportMutators)
+
 # Main Features
 
 ## Home Page 
