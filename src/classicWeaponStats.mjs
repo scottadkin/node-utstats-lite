@@ -167,13 +167,10 @@ export async function classicWeaponStatsRecalculateAll(){
 export async function classicWeaponsGetPlayerProfile(playerId, seasonId){
 
 
-    const vars = [playerId];
-    let where = ``;
+    const vars = [playerId, seasonId];
 
-    if(seasonId !== 0){
-        vars.push(seasonId);
-        where = ` AND season_id=?`;
-    }
+
+
 
     const query = `SELECT 
     t.gametype_id,
@@ -210,7 +207,7 @@ export async function classicWeaponsGetPlayerProfile(playerId, seasonId){
     LEFT JOIN nstats_weapons AS w ON w.id = t.weapon_id
     LEFT JOIN nstats_gametypes AS g ON g.id = t.gametype_id
     LEFT JOIN nstats_maps AS m ON m.id = t.map_id
-    WHERE player_id=?${where}`;
+    WHERE player_id=? AND season_id=?`;
 
     
 

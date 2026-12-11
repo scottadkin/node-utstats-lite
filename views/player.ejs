@@ -117,7 +117,12 @@ const jsonBase = `/json/`;
                 %>
                     new PlayerDamageSummary("#root", <%- JSON.stringify(damageData) %>);
                 <%
-            }
+            } break;
+            case "Display Classic Weapons": {
+                %>
+                    new PlayerClassicWeapons("#root", <%- JSON.stringify(classicWeaponStats) %>);
+                <%
+            } break;
         }
     }
     %>

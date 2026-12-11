@@ -58,7 +58,8 @@ export async function renderSeasonPlayerPage(req, res){
                 "bSeasonPage": true,
                 seasonInfo,
                 seasonId,
-                damageData
+                damageData,
+                classicWeaponStats
             });
 
         }catch(err){

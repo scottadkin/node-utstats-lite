@@ -2704,3 +2704,194 @@ class PlayerDamageSummary{
         }
     }
 }
+
+
+class PlayerClassicWeapons{
+
+    constructor(parent, data){
+
+        this.parent = document.querySelector(parent);
+        this.data = data;
+
+        this.mode = "totals";
+
+        this.wrapper = UIDiv();
+
+        UIHeader(this.wrapper, "Classic Weapon Stats");
+
+        this.parent.append(this.wrapper);
+
+        console.log(this.data);
+        this.createElems();
+        
+    }
+
+    getInfoContent(){
+
+        if(this.mode === "totals"){
+
+            return [`Totals for each datatype for each weapon.`];
+
+        }else if(this.mode === "avg"){
+
+            return [`Averages per match for each datatype.`];
+
+        }else if(this.mode === "epm"){
+
+            return [`Events per minute, totals / minutesPlayed.`];
+
+        }else if(this.mode === "match-records"){
+
+            return [`Match records for each datatype.`];
+        }
+
+        return ["Not Found"];
+    }
+
+
+    getTableHeaders(){
+
+        const headers = ["Weapon", "Matches","Playtime", "Shots", "Hits", "Accuracy", "Kills", "Deaths", "Damage"];
+
+        if(this.mode === "totals"){
+
+            headers.splice(1,1);
+     
+        }else if(this.mode === "avg"){
+
+            headers.splice(2,1);
+            headers.splice(4,1);
+
+        }else if(this.mode === "epm"){
+
+            headers.splice(1,1);
+            headers.splice(4,1);
+
+        }else if(this.mode === "match-records"){
+
+            headers.splice(2,1);
+            headers.splice(4,1);
+        }
+
+        return headers.map((h) =>{ return {"display": h}});
+        
+
+    }
+
+    createElems(){
+
+        const tabOptions = [
+            {"display": "Totals", "value": "totals"},
+            {"display": "Match Averages", "value": "avg"},
+            {"display": "Events Per Minute", "value": "epm"},
+            {"display": "Match Records", "value": "match-records"},
+        ];
+
+        this.tabs = new UITabs(this.wrapper, tabOptions, this.mode);
+
+        this.tabs.wrapper.addEventListener("tabChanged", (e) =>{
+            this.mode = e.detail.newTab;
+            this.render();
+        });
+
+        this.info = new UIInfo(this.wrapper, this.getInfoContent());
+
+        this.table = new TESTUITable(this.wrapper, {"headers": this.getTableHeaders()}, this.getTableRows());
+
+    }
+
+
+    getTableRows(){
+
+        const rows = [];
+
+        const totalsColumns = ["weapon_name", "playtime", "shots", "hits", "accuracy", "kills", "deaths", "damage"];
+        const maxColumns = ["weapon_name", "total_matches", "max_shots", "max_hits", "max_kills", "max_deaths", "max_damage"];
+        const matchAvgColumns = ["weapon_name", "total_matches", "avg_shots", "avg_hits","avg_kills","avg_deaths","avg_damage"];
+        const matchEPMColumns = ["weapon_name", "playtime", "epm_shots", "epm_hits","epm_kills","epm_deaths","epm_damage"];
+
+
+        let cols = [];
+
+        if(this.mode === "totals"){
+            cols = totalsColumns;
+        }else if(this.mode === "avg"){
+            cols = matchAvgColumns;
+        }else if(this.mode === "epm"){
+            cols = matchEPMColumns;
+        }else if(this.mode === "match-records"){
+            cols = maxColumns;
+        }
+
+        for(let i = 0; i < this.data.length; i++){
+
+            const d = this.data[i];
+
+            const row = [];
+
+            for(let x = 0; x < cols.length; x++){
+
+                const c = cols[x];
+
+                let value = d[c];
+                let display = d[c];
+                let className = "";
+
+                const col = {};
+
+                if(c === "weapon_name"){
+
+                    value = d[c].toLowerCase();
+                    display = d[c];
+                    className = "text-left";
+
+                }else if(c === "playtime"){
+
+                    display = toPlaytime(d[c]);
+                    className = "playtime";
+
+                }else if(c === "accuracy"){
+
+                    if(value != 0){
+                        display = `${display.toFixed(2)}%`;
+                    }else{
+                        display = "";
+                    }
+                }else{
+
+                    if(this.mode === "epm" || this.mode === "avg"){
+
+                        if(value !== 0){
+                            display = display.toFixed(2);
+                        }else{
+                            display = "";
+                        }
+
+                    }else{
+                        display = ignore0(display);
+                    }
+                }
+
+                col.display = display;
+                col.value = value;
+                if(className !== "") col.className = className;
+                row.push(col);
+            }
+           
+
+            rows.push(row);
+        }
+
+        return rows;
+    }
+
+    render(){
+
+
+        this.info.updateContent(this.getInfoContent());
+
+        const tableHeaders = this.getTableHeaders();
+
+        this.table.updateRows(this.getTableRows(), tableHeaders);
+    }
+}
