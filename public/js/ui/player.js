@@ -2713,7 +2713,10 @@ class PlayerClassicWeapons{
         this.parent = document.querySelector(parent);
         this.data = data;
 
+        this.mainMode = "all-time";
         this.mode = "totals";
+        this.selectedGametype = 0;
+        this.selectedMap = 0;
 
         this.wrapper = UIDiv();
 
@@ -2778,7 +2781,69 @@ class PlayerClassicWeapons{
 
     }
 
+
+    getSelectOptions(idKey, nameKey){
+
+        const found = new Set();
+        const options = [];
+
+        for(let i = 0; i < this.data.length; i++){
+
+            const d = this.data[i];
+
+            if(d[idKey] === 0) continue;
+
+            if(idKey === "map_id" && this.mainMode === "custom"){
+
+                if(d.gametype_id !== this.selectedGametype) continue;
+            }
+
+            
+            if(!found.has(d[idKey])){
+                options.push({"value": d[idKey], "display": d[nameKey]});
+                found.add(d[idKey]);
+            }
+        }
+
+        return options;
+
+    }
+
     createElems(){
+
+        const mainTabOptions = [
+            {"display": "All Time", "value": "all-time"},
+            {"display": "Gametypes", "value": "gametypes"},
+            {"display": "Maps", "value": "maps"},
+            {"display": "Custom", "value": "custom"},
+        ];
+
+        this.mainTabs = new UITabs(this.wrapper, mainTabOptions, this.mainMode);
+
+        this.mainTabs.wrapper.addEventListener("tabChanged", (e) =>{
+
+            this.mainMode = e.detail.newTab;
+            this.selectedGametype = 0;
+            this.selectedMap = 0;
+
+            const gametypeOptions = this.getSelectOptions("gametype_id", "gametype_name");
+            
+
+            if(gametypeOptions.length > 0){
+                this.selectedGametype = gametypeOptions[0].value;
+            }
+
+            this.gametypeSelect.updateOptions(gametypeOptions, this.selectedGametype);
+
+            const mapOptions = this.getSelectOptions("map_id", "map_name");
+            if(mapOptions.length > 0){
+                this.selectedMap = mapOptions[0].value;
+            }
+
+            
+            this.mapSelect.updateOptions(mapOptions, this.selectedMap);
+            this.render();
+        });
 
         const tabOptions = [
             {"display": "Totals", "value": "totals"},
@@ -2796,8 +2861,58 @@ class PlayerClassicWeapons{
 
         this.info = new UIInfo(this.wrapper, this.getInfoContent());
 
+
+        this.form = UIDiv("form");
+
+        this.gametypeRow = UIDiv("form-row");
+        this.gametypeRow.append(UILabel("Gametype"));
+
+
+        this.gametypeSelect = new UISelect(this.gametypeRow, [], this.selectedGametype, (e) =>{
+            this.selectedGametype = parseInt(e);
+            this.selectedMap = 0;
+            const mapOptions = this.getSelectOptions("map_id", "map_name");
+
+            if(mapOptions.length > 0) this.selectedMap = mapOptions[0].value;
+            this.mapSelect.updateOptions(mapOptions, this.selectedMap);
+            this.render();
+        });
+
+        this.mapRow = UIDiv("form-row");
+        this.mapRow.append(UILabel("Map"));
+
+        this.mapSelect = new UISelect(this.mapRow, [], this.selectedMap, (e) =>{
+            this.selectedMap = parseInt(e);
+            this.render();
+        });
+
+
+        const gametypeOptions = this.getSelectOptions("gametype_id", "gametype_name");
+        
+
+        if(gametypeOptions.length > 0){
+            this.selectedGametype = gametypeOptions[0].value;
+        }
+
+        
+
+        this.gametypeSelect.updateOptions(gametypeOptions, this.selectedGametype);
+
+        const mapOptions = this.getSelectOptions("map_id", "map_name");
+        if(mapOptions.length > 0){
+            this.selectedMap = mapOptions[0].value;
+        }
+
+        this.mapSelect.updateOptions(mapOptions, this.selectedMap);
+
+
+        this.form.append(this.gametypeRow, this.mapRow);
+        this.wrapper.append(this.form);
+
         this.table = new TESTUITable(this.wrapper, {"headers": this.getTableHeaders()}, this.getTableRows());
 
+
+        this.render();
     }
 
 
@@ -2826,6 +2941,11 @@ class PlayerClassicWeapons{
         for(let i = 0; i < this.data.length; i++){
 
             const d = this.data[i];
+
+            if(this.mainMode === "all-time" && (d.gametype_id !== 0 || d.map_id !== 0)) continue;
+            if(this.mainMode === "gametypes" && (d.gametype_id !== this.selectedGametype || d.map_id !== 0)) continue;
+            if(this.mainMode === "maps" && (d.gametype_id !== 0 || d.map_id !== this.selectedMap)) continue;
+            if(this.mainMode === "custom" && (d.gametype_id !== this.selectedGametype || d.map_id !== this.selectedMap)) continue;
 
             const row = [];
 
@@ -2889,6 +3009,24 @@ class PlayerClassicWeapons{
 
 
         this.info.updateContent(this.getInfoContent());
+
+        if(this.mainMode === "all-time"){
+            this.form.className = "hidden";
+        }else{
+            this.form.className = "form";
+        }
+
+        if(this.mainMode === "gametypes" || this.mainMode === "custom"){
+            this.gametypeRow.className = "form-row";
+        }else{
+            this.gametypeRow.className = "hidden";
+        }
+
+        if(this.mainMode === "maps" || this.mainMode === "custom"){
+            this.mapRow.className = "form-row";
+        }else{
+            this.mapRow.className = "hidden";
+        }
 
         const tableHeaders = this.getTableHeaders();
 
