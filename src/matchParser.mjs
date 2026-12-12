@@ -510,6 +510,7 @@ export class MatchParser{
 
 
         const leagacyNStats2HWIDReg = /^nstats\thwid\t\d+\t.+$/i;
+        const macForUTStatsReg = /^nstats\tmac\d\t\d+\t(.+)$/i;
 
         //const domDebugScore = /^team score id=\t(\d+)\tScore was\t(.+)$/i;
 
@@ -553,22 +554,12 @@ export class MatchParser{
                 this.weapons.parseLine(subString);
                 continue;
             }
-
             
-
-            if(playerReg.test(subString)){
-
-                this.players.parseLine(timestamp, subString);
-                continue;
-            }
-
-            if(leagacyNStats2HWIDReg.test(subString)){
-        
+            if(playerReg.test(subString) || leagacyNStats2HWIDReg.test(subString) || macForUTStatsReg.test(subString)){
 
                 this.players.parseLine(timestamp, subString);
                 continue;
             }
-
 
             if(infoReg.test(subString)){
 

@@ -251,6 +251,7 @@ export class PlayerManager{
 
 
         const legacyHWIDReg = /^nstats\thwid\t(\d+)\t(.+)$/i;
+        const macForUTStatsReg = /^nstats\tmac(\d)\t(\d+)\t(.+)$/i;
 
         if(legacyHWIDReg.test(subString)){
 
@@ -258,6 +259,21 @@ export class PlayerManager{
 
             this.setPlayerProperty(parseInt(result[1]), "hwid", result[2]);
             new Message(`Using legacy HWID from nodeutstats2 mutator`,"note");
+            return;
+        }
+
+        if(macForUTStatsReg.test(subString)){
+
+            const result = macForUTStatsReg.exec(subString);
+
+            if(result[1] == "1"){
+                this.setPlayerProperty(parseInt(result[2]), "mac1", result[3]);
+            }else if(result[1] === "2"){
+                this.setPlayerProperty(parseInt(result[2]), "mac2", result[3]);
+            }else{
+                new Message(`Unknown mac id of ${result[1]} found.`,"warning");
+            }
+
             return;
         }
 

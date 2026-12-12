@@ -113,7 +113,6 @@ export async function classicWeaponStatsDeleteAllTotals(){
 
 export async function classicWeaponStatsRecalculateAll(){
 
-
     await classicWeaponStatsDeleteAllTotals();
 
     const seasons = await getAllSeasonIds();
@@ -168,9 +167,6 @@ export async function classicWeaponsGetPlayerProfile(playerId, seasonId){
 
 
     const vars = [playerId, seasonId];
-
-
-
 
     const query = `SELECT 
     t.gametype_id,
