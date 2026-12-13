@@ -1,5 +1,5 @@
 import { removeDoubleEnforcer } from "../generic.mjs";
-import { bulkInsertMatchStats } from "../classicWeaponStats.mjs";
+import { bulkInsertMatchStats, classicWeaponsUpdatePlayerTotals } from "../classicWeaponStats.mjs";
 import Message from "../message.mjs";
 
 //TODO: fix double enforcer stats overriding single
@@ -114,5 +114,13 @@ export default class ClassicWeaponStats{
 
         await bulkInsertMatchStats(matchId, mapId, gametypeId, players, weaponsManager);
         
+    }
+
+
+    async updatePlayerTotals(players){
+
+        const playerIds = new Set([...players.map((p) => { return p.masterId})]);
+
+        await classicWeaponsUpdatePlayerTotals([...playerIds]);
     }
 }

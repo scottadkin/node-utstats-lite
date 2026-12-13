@@ -111,24 +111,16 @@ export async function classicWeaponStatsDeleteAllTotals(){
     await simpleQuery(`DELETE FROM nstats_classic_player_totals_weapon_stats`);
 }
 
-export async function classicWeaponStatsRecalculateAll(){
+function createTotalsQuery(playerIds){
 
-    await classicWeaponStatsDeleteAllTotals();
+    let where = ``;
 
-    const seasons = await getAllSeasonIds();
-
-    let seasonsUnions = ``;
-
-    if(seasons.length > 1){
-
-        seasonsUnions = `
-        UNION ALL ${createTotalsUnionQuery(true, true, true)}
-        UNION ALL ${createTotalsUnionQuery(true, true, false)}
-        UNION ALL ${createTotalsUnionQuery(true, false, true)}
-        UNION ALL ${createTotalsUnionQuery(true, false, false)}`;
+    if(playerIds !== null){
+        where += `WHERE mws.player_id IN (?)`;
     }
 
-    const query = `WITH pt AS MATERIALIZED (SELECT
+
+    return `SELECT
     COUNT(*) as total_matches,
     SUM(p.time_on_server) as playtime,
     m.season_id,
@@ -149,7 +141,31 @@ export async function classicWeaponStatsRecalculateAll(){
     FROM nstats_classic_weapon_match_stats as mws
     INNER JOIN nstats_matches AS m ON m.id = mws.match_id
     INNER JOIN nstats_match_players as p ON p.player_id=mws.player_id AND p.match_id=mws.match_id
-    GROUP BY mws.player_id,m.season_id,mws.gametype_id,mws.map_id,mws.weapon_id)
+    ${where}
+    GROUP BY mws.player_id,m.season_id,mws.gametype_id,mws.map_id,mws.weapon_id`
+
+}
+
+export async function classicWeaponStatsRecalculateAll(){
+
+    await classicWeaponStatsDeleteAllTotals();
+
+    const seasons = await getAllSeasonIds();
+
+    let seasonsUnions = ``;
+
+    if(seasons.length > 1){
+
+        seasonsUnions = `
+        UNION ALL ${createTotalsUnionQuery(true, true, true)}
+        UNION ALL ${createTotalsUnionQuery(true, true, false)}
+        UNION ALL ${createTotalsUnionQuery(true, false, true)}
+        UNION ALL ${createTotalsUnionQuery(true, false, false)}`;
+    }
+
+    const query = `WITH pt AS MATERIALIZED (${
+        createTotalsQuery(null)
+    })
 
 
     INSERT INTO nstats_classic_player_totals_weapon_stats 
@@ -161,6 +177,49 @@ export async function classicWeaponStatsRecalculateAll(){
     `;
 
     await simpleQuery(query);
+}
+
+export async function classicWeaponsUpdatePlayerTotals(playerIds){
+
+    if(playerIds.length === 0) return;
+
+    await simpleQuery(`DELETE FROM nstats_classic_player_totals_weapon_stats WHERE player_id IN(?)`, [playerIds]);
+
+    const seasons = await getAllSeasonIds();
+
+    let seasonsUnions = ``;
+
+    if(seasons.length > 1){
+
+        seasonsUnions = `
+        UNION ALL ${createTotalsUnionQuery(true, true, true)}
+        UNION ALL ${createTotalsUnionQuery(true, true, false)}
+        UNION ALL ${createTotalsUnionQuery(true, false, true)}
+        UNION ALL ${createTotalsUnionQuery(true, false, false)}`;
+    }
+
+
+
+    const vars = [];
+
+    if(playerIds !== null){
+        vars.push(playerIds);
+    }
+
+    const query = `WITH pt AS MATERIALIZED (${
+        createTotalsQuery(playerIds)
+    })
+
+
+    INSERT INTO nstats_classic_player_totals_weapon_stats 
+    ${createTotalsUnionQuery(false, true, true)}
+    UNION ALL ${createTotalsUnionQuery(false, true, false)}
+    UNION ALL ${createTotalsUnionQuery(false, false, true)}
+    UNION ALL ${createTotalsUnionQuery(false, false, false)}
+    ${seasonsUnions}
+    `;
+
+    await simpleQuery(query, vars);
 }
 
 export async function classicWeaponsGetPlayerProfile(playerId, seasonId){

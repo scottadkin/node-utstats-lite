@@ -339,6 +339,7 @@ export class MatchParser{
         
         if(this.classicWeaponStats.lines.length > 0){
             await this.classicWeaponStats.insertMatchStats(this.matchId, this.map.id, this.gametype.id, this.players.players, this.weapons);
+            await this.classicWeaponStats.updatePlayerTotals(this.players.players);
         }
 
 
