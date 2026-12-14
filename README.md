@@ -1,6 +1,6 @@
 # Node UTStats Lite
 Unreal Tournament stats website using Express and SQLite for the https://github.com/rxut/UTStatsLite mutator. 
-The utstats lite mutator strips the weapon damage, accuracy stats tracking that could cause lag on servers, and adds player HWID, MAC1, MAC2 logging in stats files which allows for more player merging options. There are optional mutators that can be used to add back damage tracking for players, you can find out more [below](#Optional Damage Mutator)
+The utstats lite mutator strips the weapon damage, accuracy stats tracking that could cause lag on servers, and adds player HWID, MAC1, MAC2 logging in stats files which allows for more player merging options. There are optional mutators that can be used to add back damage tracking for players, you can find out more [below](#optional-damage-mutator)
 
 
 
@@ -11,6 +11,13 @@ The mutator can be found here [ClassicUTStatsSupportMutators](ClassicUTStatsSupp
 You will have to install the original utstats mutators, and remove any of the ustats lite mutators that aren't for the package **UTStatsLiteLogHWIDMACs**
 
 # Main Features
+
+## Seasons
+- When seasons are enabled each season gets it's own sub-section on the website, and additional data for that season is collected and can be viewed separately from the main data.
+- You can specify a start date and an end date, or use automatic seasons by year, month, or week. If no matches are played during a season and automatic seasons is enabled the season will not be created.
+- You can create seasons data for existing data via the admin tool so there is no need to reimport logs.
+- When a season is active the original urls of website will point to that season rather than the all time data, if you wish to view all time data you can use urls such as https:/example.com/season/1/match/200.
+- When there are no active seasons the urls of the website will display the original all time data.
 
 ## Home Page 
 - **Welcome Message**: A component you can embed custom html or just write a general message.
@@ -37,10 +44,13 @@ You will have to install the original utstats mutators, and remove any of the us
 - **Kills Match Up**: Displays how many times each player killed each other.
 - **Players Ping Summary**: View each players' minimum, average, and max pings.
 - **Damage Summary**(Requires optional damage mutator): View each players' fall damage, drown damage, self damage, damage taken, and damage delt.
+- **Weapon Damage Summary**(Requires optional damage mutator): View each players' damage done for each weapon.
 - **Match JSON API Links**: Links for each of the available JSON fetch types.
+- **Classic UTStats Weapon Stats**: (Requires original utstats mutators)Displays the original utstats weapon damage, and accuracy stats.
 
 ## Match Screenshots System 
 Website pages can display screenshots based on match data to recreate the scoreboards in Unreal Tournament.
+
 ## Player Profiles 
 - **General Summary**: view basic totals, averages per match, and events per minute for All Time, Gametypes, and Maps. These are all generally frags related stats.
 - **Activity Heatmaps** for: playtime, total matches, winrate, wins, draws, losses.
@@ -50,6 +60,7 @@ Website pages can display screenshots based on match data to recreate the scoreb
 - **Weapons Summary**: Totals, averages per match, and events per minute for each weapon a player has used or been killed with. Stats also include most kills/deaths/suicides/team kills with each weapon. Data is tracked for all time, per gametype, per map, and per gametype + map combination.
 - **Items Summary**: View total times picked up, match averages, and events per minute. Stats are tracked for all time, per gametype, and per map.
 - **Recent Matches**: Seach a player's recent matches with filters for gametypes and maps.
+- **Classic UTStats Weapon Stats**: Displays the original utstats totals for that player.
 
 ## Players Page
 - **Player Search**: Search for players by name and order results by name, last active, score, frags, kills, deaths, suicides, efficiency, matches, and playtime(ascending and descending order).
@@ -76,7 +87,7 @@ The values for these events are customizable in the admin area, you can also set
 ## CTF League System 
 Players can compete with each other to try and top a football inspired league table system awarding 3 points for a win, 1 point for a draw, and 0 points for a loss. There are multiple customizable settings like last active, max matches(only the most recent games in the range are counted) to prevent players who have just played the most matches from being on top of the table. There are tables for gametypes, maps, and lifetime(any ctf gametype and any map). This works best in a pug environment.
 ## Admin Control Panel
-Admins can add ftp/sftp servers, adjust page settings, upload map screenshots, adjust ranking settings.
+Admins can add ftp/sftp servers, adjust page settings, upload map screenshots, adjust ranking settings, recaclulate player totals, recalculate rankings, adjust ctf league settings, delete matches, merge players.
 ## SFTP & FTP Support
 You can use both FTP and SFTP to download utstats logs in regular intervals, there is no limit to how many servers you can add. Each server also has customizable settings like: ignore duplicate logs, ignore bots, append team sizes to gametype names, minimum players, and minimum playtime.
 ## Customizable Pages 
