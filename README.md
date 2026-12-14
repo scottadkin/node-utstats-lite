@@ -1,9 +1,14 @@
 # Node UTStats Lite
-Unreal Tournament stats website using express and SQLite for the https://github.com/rxut/UTStatsLite mutator. MYSQL was used upto version 2.5.0, any release after uses sqlite but there is a tool to convert an existing mysql database to an sqlite one.
+Unreal Tournament stats website using Express and SQLite for the https://github.com/rxut/UTStatsLite mutator. 
+The utstats lite mutator strips the weapon damage, accuracy stats tracking that could cause lag on servers, and adds player HWID, MAC1, MAC2 logging in stats files which allows for more player merging options. There are optional mutators that can be used to add back damage tracking for players, you can find out more [below](#Optional Damage Mutator)
+
+
 
 ## Classic UTStats Support(V2.10.0+)
-There is now a mutator that you can run with the orginal utstats mutators that will log player hwid, mac1, mac2 addresses to allow use of the websites merge players tools as well as have the full weapon stats that the original utstats provides. You can not run the main utstats lite mutator with the original utstats mutators at the same time.
+If you want the classic weapon stats tracking that the original utstats mutators logged, you can now use a mutator that will log player hwid, mac1, mac2 addresses to stats logs.
+**You can not run the main utstats lite mutator with the original utstats mutators at the same time.**
 The mutator can be found here [ClassicUTStatsSupportMutators](ClassicUTStatsSupportMutators)
+You will have to install the original utstats mutators, and remove any of the ustats lite mutators that aren't for the package **UTStatsLiteLogHWIDMACs**
 
 # Main Features
 
@@ -12,6 +17,7 @@ The mutator can be found here [ClassicUTStatsSupportMutators](ClassicUTStatsSupp
 - **Latest Match Screenshot**: A recreated in game screenshot of the most recent match imported.
 - **Recent Matches**: A small list/cards of most recent matches.
 - **Activity HeatMap**: Calendar heatmap based on playti,e total matches, or total players.
+- **Activity Graph**: Displays most active time of day, day of week, day of month.
 - **Most Played Maps**: A small list/cards of the most popular maps played.
 - **Most Played Gametypes**: A small list of the most popular gametypes.
 - **Our Servers**: Basic list of servers collected from importing stat logs.
@@ -85,16 +91,18 @@ Affected node-utstats-lite Versions:
 v1.8.0, v1.7.0_fix, v1.7.0, v1.6.0, v1.5.1, v1.5.0, v1.4.0, v1.3.0, v1.2.0
 
 ## Requirements 
-- Node.js 22.5 or later
+- Node.js 24.15 or later.
 - MYSQL Server (Version 2.5.1 or lower, or to use the mysqltosqlite tool)
 
-**Note:** If you are upgrading from a version prior to v1.5.1 you also need to update the utstats-lite-mutator
+## Mutator Notes
+- If you are upgrading from a version prior to v1.5.1 you also need to update the utstats-lite-mutator.
+- **Optional Mutator** If you are upgrading from a version older than v2.10.0 preview 6, and you where using the ustats lite damage mutator you also need to update the package [UTStats Lite Damage Mutator](https://github.com/scottadkin/UTStats-Lite-Damage/)
 
 ## Upgrade Restrictions
 - Versions 1.0.0 -> 1.8.x are compatible with each other.(Next.js Website MYSQL).
-- Versions 2.0.0 -> 2.x.x are compatible with each other.(Express.js Website MYSQL)
+- Versions 2.0.0 -> 2.x.x are compatible with each other.(Express.js Website MYSQL/SQLite)
 
-## Installing
+## Installing Website
 - Extract the contents of the archive into a folder.
 - Open a terminal in the folder you extracted to.
 - Run the command **npm install** to install all dependencies.
@@ -121,7 +129,7 @@ v1.8.0, v1.7.0_fix, v1.7.0, v1.6.0, v1.5.1, v1.5.0, v1.4.0, v1.3.0, v1.2.0
 - Run the command **node importer.mjs**.
 
 ## Optional Damage Mutator
-- Current test build(August 2026)
+- Current test build(December 2026)
 The mutator now tracks weapon damage, it's most reliable for hitscan weapons with some additional simple checks for projectiles in the hope of not being too resource heavy for pug servers like the original utstats. Flak Cannon primary fire and Ripper primary fire both have the same damage type, if you shot one of these weapons and switched to the other it will be counted for that weapon instead. If you use a mutator that changes the damage type you can edit the utstatslitedamage config file and change their damage type to match the new ones.
 
 Mutator now includes options to only log weapon damage and skip the additional stats show below in v1.0 screenshot.
@@ -131,6 +139,3 @@ You can enable basic damage tracking for players by adding [this mutator](https:
 So far there is only match player data displayed for damage, here is an example of what data is tracked.
 <img width="987" height="589" alt="image" src="https://github.com/user-attachments/assets/3c440825-24f5-451e-b427-b1fabd9c2178" />
 
-
-## Classic UTStats Damage Support
-- There is also basic support for classic UTStats logs damage mutator that is displayed on match reports only.

@@ -15,6 +15,7 @@ import { calculateSeasonStats, getAllSeasonIds, getSeasonsSettings, updateUnique
 import { recalculateSeasonRankings } from "./src/rankings.mjs";
 import { setAllMapTotals as setAllMapWeaponTotals, updatePlayerTotals as updatePlayerWeaponTotals } from "./src/weapons.mjs";
 import { ctfRecalculateAllPlayerTotals } from "./src/ctf.mjs";
+import { classicWeaponStatsRecalculateAll } from "./src/classicWeaponStats.mjs";
 
 new Message('Node UTStats Lite Importer module started.','note');
 
@@ -481,7 +482,7 @@ async function calculateTotalsFromPendingUpdates(){
 
         await recalculateAllPlayerTotals();
         await ctfRecalculateAllPlayerTotals();
-
+        await classicWeaponStatsRecalculateAll();
 
         await emptyPendingUpdates();
 
