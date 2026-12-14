@@ -1,11 +1,15 @@
 # Node UTStats Lite
 Unreal Tournament stats website using Express and SQLite for the https://github.com/rxut/UTStatsLite mutator. 
-The utstats lite mutator strips the weapon damage, accuracy stats tracking that could cause lag on servers, and adds player HWID, MAC1, MAC2 logging in stats files which allows for more player merging options. There are optional mutators that can be used to add back damage tracking for players, you can find out more [below](#optional-damage-mutator)
+
+The utstats lite mutator strips the weapon damage, accuracy stats tracking that could cause lag on servers, and adds player HWID, MAC1, MAC2 logging in stat files which allows for more player merging options. 
+
+There are optional mutators that can be used to add damage tracking for players, you can find out more [below](#optional-damage-mutator)
 
 
 
 ## Classic UTStats Support(V2.10.0+)
 If you want the classic weapon stats tracking that the original utstats mutators logged, you can now use a mutator that will log player hwid, mac1, mac2 addresses to stats logs.
+
 **You can not run the main utstats lite mutator with the original utstats mutators at the same time.**
 The mutator can be found here [ClassicUTStatsSupportMutators](ClassicUTStatsSupportMutators)
 You will have to install the original utstats mutators, and remove any of the ustats lite mutators that aren't for the package **UTStatsLiteLogHWIDMACs**
@@ -21,32 +25,48 @@ You will have to install the original utstats mutators, and remove any of the us
 
 ## Home Page 
 - **Welcome Message**: A component you can embed custom html or just write a general message.
-- **Latest Match Screenshot**: A recreated in game screenshot of the most recent match imported.
+- **Social Media** Allows admins to add youtube, twitch, or discord links.
+- **Latest Match Screenshot**: A recreated in-game screenshot of the most recent match imported.
 - **Recent Matches**: A small list/cards of most recent matches.
 - **Activity HeatMap**: Calendar heatmap based on playti,e total matches, or total players.
-- **Activity Graph**: Displays most active time of day, day of week, day of month.
+- **Activity Graph**: Displays most active time of day, day of week, day of month, and total matches played per month.
 - **Most Played Maps**: A small list/cards of the most popular maps played.
 - **Most Played Gametypes**: A small list of the most popular gametypes.
 - **Our Servers**: Basic list of servers collected from importing stat logs.
+- **Seasons Basic Info**: If seasons are enabled this will display the start and end date of the season you are viewing.
 
 ## Match Reports 
 - **Basic Summary**: Displays final score, total players, time limit, mutators used and server settings. Includes add match to watchlist and copy match perma link buttons.
-- **Match Screenshot**: A recreated image of Unreal Tournaments scoreboard based on the match data, smartCTF and smartDOM are included.
-- **Frags Summary**: Each players' frag stats for the match, includes playtime, score, frags, deaths, efficiency, Net...
-- **Capture The Flag Summary**: Each players' ctf stats split into three tabs, general has the classic taken,pickup, flag kill, seals. Returns has returns by type suck as home base, enemy base, close save. Carry time has total time carrying flag, max time carrying flag, avg time carrying flag, and min time carrying flag.
-- **Capture The Flag Caps**: Each cap that occurred during the match, split into two different tabs with one being a basic summary such as taken by, capped by, total covers, and the second being detailed with each timestamp and playername for event such as covers, pickups, carry times. Includes a graph to view real score over time, importer score over time, and a comparison between the importer and UT score.
+- **Match Screenshot**: A recreated image of UT's scoreboard based on the match data, smartCTF and smartDOM are included.
+- **Frags Summary**: Each players' frag stats for the match, Final Score and Events Per Minute have icons comparing each stat to the player's average for the matching gametype and map, there are 3 different tabs:
+    * **Final Score**: includes playtime, score, frags, deaths, efficiency, Net, suicides, team kills, headshots, efficiency and TTL.
+    * **Events Per Minute** displays match final score, frags, kills, deaths, suicides, team kills, and headshots.
+    * **Player Match Records**: displays any personal records a player may have beaten with the same gametype and map combination for that season.
+- **Capture The Flag Summary**: Each players' ctf stats split into four tabs:
+    * **General**: Total grabs, pickups, drops, assists, covers, seals, captures, flag kills and carry time.
+    * **Returns**: Flag returns by type such as, home base, mid, enemy base and close saves.
+    * **Carry Time**: Total times flag was held by player, total carry time, max carry time, avg carry time, and min carry time.
+    * **Player Match Records**: Any personal records a player may have gotten that match for the same season, gametype and map combination. 
+  
+- **Capture The Flag Caps**: Each cap that occurred during the match, split into two different tabs:
+    * **Basic**: A simple table displaying who took the flag, total drops, covers, kills, suicides, capped by, travel time.
+    * **Detailed**: Each flag capture has it's own section displaying who took the flag, capped the flag, cap time, carry time, time dropped, total drops, unique flag carriers, kills, suicides for each team during the capture period, and a list of events order by timestamp.
 - **Domination Summary**: View total caps, control time, control percent, score time, stolen caps, stolen score, improter score, and the final UT score.
-- **Domination Players Summary**: 9 different tabs, control percent(total percent of time the player had control of the point), control time, total caps, shortest time held, longest time held, total points(estimated), max points(estimated), stolen points(estimated), and stolen caps(estimated). Every tab displays all the players and each of the control points stats.
-- **Weapons Summary**: View kills, deaths, suicides for each weapon, and kills per minute in the totals tab.
+- **Domination Players Summary**: 9 different tabs, control percent(total percent of time the player had control of the point), control time, total caps, shortest time held, longest time held, total points(estimated), max points(estimated), stolen points(estimated), and stolen caps(estimated). Every tab displays all the players and each of the control points stats. Includes a graph to view real score over time, importer score over time, and a comparison between the importer and UT score.
+- **Weapons Summary**: Four tabs:
+    * **Kills**: Each players total kills with each weapon.
+    * **Deaths**: How many times each player died to each weapon.
+    * **Suicides**: How many times each player killed themselves while holding each weapon.
+    * **Totals**: Total team kills, suicides, deaths, kills and kills per minute for each weapon used in that match.
 - **Items Summary**: View the total amount each player picked up body armour, udamage, jump boots.
 - **Special Events**: View the first blood player, killing sprees, and multi kills for each player, including each players' single best spree and mulit kill.
 - **Match Frags Graph**: View kills, deaths, team kills, and team deaths over time in an interactive graph.
 - **Kills Match Up**: Displays how many times each player killed each other.
 - **Players Ping Summary**: View each players' minimum, average, and max pings.
 - **Damage Summary**(Requires optional damage mutator): View each players' fall damage, drown damage, self damage, damage taken, and damage delt.
-- **Weapon Damage Summary**(Requires optional damage mutator): View each players' damage done for each weapon.
+- **Player Weapon Damage**: (Requires optional damage mutator): Display a tab for each weapon and displays the total damage each player has done with that weapon.
 - **Match JSON API Links**: Links for each of the available JSON fetch types.
-- **Classic UTStats Weapon Stats**: (Requires original utstats mutators)Displays the original utstats weapon damage, and accuracy stats.
+- **Classic UTStats Weapon Stats**: (Requires original utstats mutators)Displays the original utstats weapon damage, and accuracy stats. Displays a tab for each weapon used during the match with total kills, deaths, shots, hits, accuracy and damage for each player.
 
 ## Match Screenshots System 
 Website pages can display screenshots based on match data to recreate the scoreboards in Unreal Tournament.
@@ -54,7 +74,7 @@ Website pages can display screenshots based on match data to recreate the scoreb
 ## Player Profiles 
 - **General Summary**: view basic totals, averages per match, and events per minute for All Time, Gametypes, and Maps. These are all generally frags related stats.
 - **Activity Heatmaps** for: playtime, total matches, winrate, wins, draws, losses.
-- **Capture The Flag Summary**: Lifetime, gametypes, map totals, match records(person best for each stat type), averages per match, and event per minute.  
+- **Capture The Flag Summary**: Lifetime, gametypes, map totals, match records(person best for each stat type), averages per match, and event per minute.
 - **CTF League**: View a player's position in various ctf league tables for all time, gametypes, and maps.
 - **Special Events**: Multi kills, killing sprees, stats tracked for all time, per gametype, and per map. As well as the standard totals for each event type you can now also see the average per match, and events per minute for each multi kill and spree. Average best spree, and average best multi kill are available in the match averages tab.
 - **Weapons Summary**: Totals, averages per match, and events per minute for each weapon a player has used or been killed with. Stats also include most kills/deaths/suicides/team kills with each weapon. Data is tracked for all time, per gametype, per map, and per gametype + map combination.
