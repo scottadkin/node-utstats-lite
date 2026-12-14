@@ -1,19 +1,16 @@
 import { bulkInsert, simpleQuery, testChangeDatabase } from "./database.mjs";
 import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { createReadStream, createWriteStream, fstat } from "node:fs";
-import Message from "./message.mjs";
-import { ZipArchive } from "archiver";
-import fs from "fs";
-import unzipper from "unzipper";
-import {toMYSQLDateTime} from "./generic.mjs";
 import { backup, DatabaseSync } from "node:sqlite";
 import { createGzip, unzip } from 'node:zlib';
 import { pipeline } from 'node:stream/promises';
 import { promisify } from "node:util";
 import { createBackupDirName } from "./generic.mjs";
+import { DEFAULT_DATE } from "../config.mjs";
 
 const DELETE_TABLES = [
     "classic_weapon_match_stats",
+    "classic_player_totals_weapon_stats",
     "ctf_caps",
     "ctf_cap_kills",
     "ctf_cap_suicides",
@@ -65,8 +62,9 @@ export async function clearAllDataTables(){
         await simpleQuery(`DELETE FROM nstats_${t}`);
         await simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_${t}'`);
         
-    
     }   
+
+    await simpleQuery(`UPDATE nstats_ctf_league_settings SET value=? WHERE name='Last Whole League Refresh'`, [DEFAULT_DATE]);
 }
 
 export async function getAllBackupsInfo(){

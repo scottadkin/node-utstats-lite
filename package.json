@@ -19,7 +19,6 @@
   "author": "Scott Adkin",
   "license": "ISC",
   "dependencies": {
-    "archiver": "^8.0.0",
     "basic-ftp": "^6.2.6",
     "body-parser": "^2.4.0",
     "canvas": "^3.2.5",
@@ -33,7 +32,6 @@
     "md5": "^2.3.0",
     "multer": "^2.5.0",
     "mysql2": "^3.26.6",
-    "ssh2-sftp-client": "^13.0.1",
-    "unzipper": "^0.12.5"
+    "ssh2-sftp-client": "^13.0.1"
   }
 }
