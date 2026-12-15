@@ -237,7 +237,6 @@ export function createMasterPlayer(name){
 
     const hash = md5(name);
 
-    //const result = await simpleQuery(query, [name, ip, hwid, mac1, mac2]);
     const result = sqlInsertReturnRowId(query, [name, hash]);
 
     return result;

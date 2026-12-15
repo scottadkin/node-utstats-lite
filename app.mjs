@@ -60,7 +60,7 @@ function getMostRelevantSeasonId(seasonList){
 
 }
 
-async function setSeasonsData(req, res, next){
+function setSeasonsData(req, res, next){
 
     const initialSeasonId = (req.params.season !== undefined) ? parseInt(req.params.season) : -1;
 
@@ -68,7 +68,7 @@ async function setSeasonsData(req, res, next){
         return res.send("not a valid season");
     }
 
-    const data = await getAllSeasons();
+    const data = getAllSeasons();
 
     data.sort((a, b) =>{
         a = a.end_date;
@@ -94,7 +94,7 @@ async function setSeasonsData(req, res, next){
 
     if(res.locals.season !== -1 && res.locals.season !== 0){
 
-        info = await getSeasonById(res.locals.season);
+        info = getSeasonById(res.locals.season);
 
         if(info === null) return res.render("error.ejs", {
             "host": req.headers.host,
@@ -106,7 +106,7 @@ async function setSeasonsData(req, res, next){
 
         res.locals.season = 0;
         //info = {"name": "All Time Totals", "start_date": null, "end_date": null, "id": 0}
-        info = await getSeasonById(0);
+        info = getSeasonById(0);
     }
 
 
@@ -134,7 +134,7 @@ async function setUserSession(req, res, next){
 
 app.use(setUserSession);
 
-app.get('/', async (req, res, next) => { await setSeasonsData(req, res, next)}, async (req, res) => {
+app.get('/', async (req, res, next) => { setSeasonsData(req, res, next)}, async (req, res) => {
 
 	try{
 
@@ -149,7 +149,7 @@ app.get('/', async (req, res, next) => { await setSeasonsData(req, res, next)}, 
 });
 
 
-app.get('/match/:id',async (req, res, next) => { await setSeasonsData(req, res, next)},  async (req, res) => {
+app.get('/match/:id',async (req, res, next) => { setSeasonsData(req, res, next)},  async (req, res) => {
 
 
     res.locals.bSkipSeasonLinks = true;
@@ -157,7 +157,7 @@ app.get('/match/:id',async (req, res, next) => { await setSeasonsData(req, res, 
  
 });
 
-app.get("/matches", async (req, res, next) => { await setSeasonsData(req, res, next)}, async (req, res) =>{
+app.get("/matches", async (req, res, next) => { setSeasonsData(req, res, next)}, async (req, res) =>{
 	
     res.locals.bSkipSeasonLinks = true;
     renderSeasonMatchesPage(req, res);
@@ -165,7 +165,7 @@ app.get("/matches", async (req, res, next) => { await setSeasonsData(req, res, n
     
 });
 
-app.get("/players",async (req, res, next) => { await setSeasonsData(req, res, next)},  async (req, res) =>{
+app.get("/players",async (req, res, next) => { setSeasonsData(req, res, next)},  async (req, res) =>{
   
     
     res.locals.bSkipSeasonLinks = true;
@@ -173,7 +173,7 @@ app.get("/players",async (req, res, next) => { await setSeasonsData(req, res, ne
    
 });
 
-app.get("/rankings", async (req, res, next) => { await setSeasonsData(req, res, next)}, async (req, res) =>{
+app.get("/rankings", async (req, res, next) => { setSeasonsData(req, res, next)}, async (req, res) =>{
 
 
     res.locals.bSkipSeasonLinks = true;
@@ -181,14 +181,14 @@ app.get("/rankings", async (req, res, next) => { await setSeasonsData(req, res, 
 
 });
 
-app.get("/ctfleague", async (req, res, next) => { await setSeasonsData(req, res, next)}, async (req, res) =>{
+app.get("/ctfleague", async (req, res, next) => { setSeasonsData(req, res, next)}, async (req, res) =>{
     
     res.locals.bSkipSeasonLinks = true;
     renderSeasonCTFLeaguePage(req, res)
   
 });
 
-app.get("/records",async (req, res, next) => { await setSeasonsData(req, res, next)},  async (req, res) =>{
+app.get("/records",async (req, res, next) => { setSeasonsData(req, res, next)},  async (req, res) =>{
 
     
     res.locals.bSkipSeasonLinks = true;
@@ -196,7 +196,7 @@ app.get("/records",async (req, res, next) => { await setSeasonsData(req, res, ne
     
 });
 
-app.get("/maps", async (req, res, next) => { await setSeasonsData(req, res, next)}, async (req, res) =>{
+app.get("/maps", async (req, res, next) => { setSeasonsData(req, res, next)}, async (req, res) =>{
 
     
     res.locals.bSkipSeasonLinks = true;
@@ -204,7 +204,7 @@ app.get("/maps", async (req, res, next) => { await setSeasonsData(req, res, next
     
 });
 
-app.get("/player/:id",async (req, res, next) => { await setSeasonsData(req, res, next)},  async (req, res) =>{
+app.get("/player/:id",async (req, res, next) => { setSeasonsData(req, res, next)},  async (req, res) =>{
  
 
     res.locals.bSkipSeasonLinks = true;
@@ -212,7 +212,7 @@ app.get("/player/:id",async (req, res, next) => { await setSeasonsData(req, res,
  
 });
 
-app.get("/map/:id",async (req, res, next) => { await setSeasonsData(req, res, next)},  async (req, res) =>{
+app.get("/map/:id",async (req, res, next) => { setSeasonsData(req, res, next)},  async (req, res) =>{
 
     res.locals.bSkipSeasonLinks = true;
     renderSeasonMapPage(req, res);
@@ -220,12 +220,12 @@ app.get("/map/:id",async (req, res, next) => { await setSeasonsData(req, res, ne
 });
 
 
-app.get("/watchlist",async (req, res, next) => { await setSeasonsData(req, res, next)},  async (req, res) =>{
+app.get("/watchlist",async (req, res, next) => { setSeasonsData(req, res, next)},  async (req, res) =>{
 
 	renderWatchlistPage(req, res, req.userSession);
 });
 
-app.get("/jsonexamples",async (req, res, next) => { await setSeasonsData(req, res, next)},  async (req, res) =>{
+app.get("/jsonexamples",async (req, res, next) => { setSeasonsData(req, res, next)},  async (req, res) =>{
   
 	renderJSONExamples(req, res, req.userSession);
 });
@@ -252,7 +252,7 @@ app.get("/matchshot/:id", async (req, res) =>{
 });
 
 
-app.get("/login", async (req, res, next) => { await setSeasonsData(req, res, next)}, async (req, res) =>{
+app.get("/login", async (req, res, next) => { setSeasonsData(req, res, next)}, async (req, res) =>{
 
 	renderLoginPage(req, res, sessionStore, req.userSession);
 });
@@ -282,11 +282,11 @@ app.get("/logout", async (req, res) =>{
 });
 
 
-app.get("/register",async (req, res, next) => { await setSeasonsData(req, res, next)},  async (req, res) =>{
+app.get("/register",async (req, res, next) => { setSeasonsData(req, res, next)},  async (req, res) =>{
 	renderRegisterPage(req, res, req.userSession);
 });
 
-app.post("/register",async (req, res, next) => { await setSeasonsData(req, res, next)},  async (req, res) =>{
+app.post("/register",async (req, res, next) => { setSeasonsData(req, res, next)},  async (req, res) =>{
 
 	try{
 		
@@ -299,7 +299,7 @@ app.post("/register",async (req, res, next) => { await setSeasonsData(req, res, 
 });
 
 
-app.get("/admin", async (req, res, next) => { await setSeasonsData(req, res, next)}, async (req, res) =>{
+app.get("/admin", async (req, res, next) => { setSeasonsData(req, res, next)}, async (req, res) =>{
 
 	if(req.userSession === null){
 		res.status(401).send("Access Denied");
@@ -386,7 +386,7 @@ app.listen(websitePort, () => {
 
 
 app.get("/seasons", 
-    async (req, res, next) => { await setSeasonsData(req, res, next)}, 
+    async (req, res, next) => { setSeasonsData(req, res, next)}, 
     async (req, res) =>{
 
     try{
@@ -401,7 +401,7 @@ app.get("/seasons",
 
 
 app.get("/season/:season", 
-    async (req, res, next) => { await setSeasonsData(req, res, next)}, 
+    async (req, res, next) => { setSeasonsData(req, res, next)}, 
     async (req, res) =>{
 
     try{
@@ -416,7 +416,7 @@ app.get("/season/:season",
 });
 
 app.get("/season/:season/matches",
-    async (req, res, next) => { await setSeasonsData(req, res, next)}, 
+    async (req, res, next) => { setSeasonsData(req, res, next)}, 
     async (req, res) =>{
 
     try{
@@ -432,7 +432,7 @@ app.get("/season/:season/matches",
 
 
 app.get("/season/:season/players", 
-    async (req, res, next) => { await setSeasonsData(req, res, next)}, 
+    async (req, res, next) => { setSeasonsData(req, res, next)}, 
     async (req, res) =>{
 
     try{
@@ -445,7 +445,7 @@ app.get("/season/:season/players",
 });
 
 app.get("/season/:season/maps", 
-    async (req, res, next) => { await setSeasonsData(req, res, next)}, 
+    async (req, res, next) => { setSeasonsData(req, res, next)}, 
     async (req, res) =>{
 
     try{
@@ -458,7 +458,7 @@ app.get("/season/:season/maps",
 });
 
 app.get('/season/:season/match/:id', 
-    async (req, res, next) => { await setSeasonsData(req, res, next)}, 
+    async (req, res, next) => { setSeasonsData(req, res, next)}, 
     async (req, res) => {
 	
     try{
@@ -472,7 +472,7 @@ app.get('/season/:season/match/:id',
 });
 
 app.get("/season/:season/map/:id", 
-    async (req, res, next) => { await setSeasonsData(req, res, next)}, 
+    async (req, res, next) => { setSeasonsData(req, res, next)}, 
     async (req, res) =>{
 
     try{
@@ -484,7 +484,7 @@ app.get("/season/:season/map/:id",
 });
 
 app.get("/season/:season/rankings/", 
-    async (req, res, next) => { await setSeasonsData(req, res, next)}, 
+    async (req, res, next) => { setSeasonsData(req, res, next)}, 
     async (req, res) =>{
 
     try{
@@ -496,7 +496,7 @@ app.get("/season/:season/rankings/",
 });
 
 app.get("/season/:season/records/", 
-    async (req, res, next) => { await setSeasonsData(req, res, next)}, 
+    async (req, res, next) => { setSeasonsData(req, res, next)}, 
     async (req, res) =>{
 
     try{
@@ -509,7 +509,7 @@ app.get("/season/:season/records/",
 
 
 app.get("/season/:season/ctfleague/",
-    async (req, res, next) => { await setSeasonsData(req, res, next)}, 
+    async (req, res, next) => { setSeasonsData(req, res, next)}, 
     async (req, res) =>{
 
     try{
@@ -521,7 +521,7 @@ app.get("/season/:season/ctfleague/",
 });
 
 app.get("/season/:season/player/:id",
-    async (req, res, next) => { await setSeasonsData(req, res, next)}, 
+    async (req, res, next) => { setSeasonsData(req, res, next)}, 
     async (req, res) =>{
 
     try{

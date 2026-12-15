@@ -1063,9 +1063,9 @@ export function createTableQueries(){
 }
 
 
-async function bColumnExist(tableName, columnName){
+function bColumnExist(tableName, columnName){
 
-    const result = await simpleQuery(`PRAGMA table_info(${tableName})`);
+    const result = simpleQuery(`PRAGMA table_info(${tableName})`);
 
     for(let i = 0; i < result.length; i++){
 
@@ -1076,16 +1076,16 @@ async function bColumnExist(tableName, columnName){
     return false;
 }
 
-async function addColumn(tableName, columnName, columnType){
+function addColumn(tableName, columnName, columnType){
 
-    if(await bColumnExist(tableName, columnName)){
+    if(bColumnExist(tableName, columnName)){
         new Message(`${tableName} already has a column named ${columnName} skipping addColumn.`,"note");
         return;
     }
     const query = `ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${columnType}`;
 
 
-    await simpleQuery(query);
+    simpleQuery(query);
 }
 
 
@@ -1129,19 +1129,19 @@ async function updatePlayerWeaponTotalsTable(){
     
 }
 
-async function updateMapWeaponTotalsTable(){
+function updateMapWeaponTotalsTable(){
 
     new Message("Attempting to update nstats_map_weapon_totals table", "note");
 
 
-    await addColumn("nstats_map_weapon_totals", "gametype_id", "INTEGER NOT NULL DEFAULT 0");
-    await addColumn("nstats_map_weapon_totals", "max_kills", "INTEGER NOT NULL DEFAULT 0");
-    await addColumn("nstats_map_weapon_totals", "max_deaths", "INTEGER NOT NULL DEFAULT 0");
-    await addColumn("nstats_map_weapon_totals", "max_suicides", "INTEGER NOT NULL DEFAULT 0");
-    await addColumn("nstats_map_weapon_totals", "max_team_kills", "INTEGER NOT NULL DEFAULT 0");
-    await addColumn("nstats_map_weapon_totals", "season_id", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "gametype_id", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "max_kills", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "max_deaths", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "max_suicides", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "max_team_kills", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "season_id", "INTEGER NOT NULL DEFAULT 0");
 
-    await simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS mgsw_idx ON nstats_map_weapon_totals(map_id,season_id,gametype_id,weapon_id)`);
+    simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS mgsw_idx ON nstats_map_weapon_totals(map_id,season_id,gametype_id,weapon_id)`);
     //`CREATE UNIQUE INDEX IF NOT EXISTS mgsw_idx ON nstats_map_weapon_totals(map_id,season_id,gametype_id,weapon_id)`
     new Message("Updated nstats_map_weapon_totals", "pass");
 }
@@ -1266,17 +1266,17 @@ async function updatePlayerTotalsTable(){
 }
 
 
-async function bThumbnailSettingExist(name){
+function bThumbnailSettingExist(name){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_map_thumbnail_settings WHERE name=?`;
 
-    const result = await simpleQuery(query, [name]);
+    const result = simpleQuery(query, [name]);
 
     return result[0].total_rows > 0;
 }
 
 //2.7.0
-async function createThumbnailSettings(){
+function createThumbnailSettings(){
 
     const settings = [
         {"name": "Quality", "value": 60},
@@ -1289,11 +1289,11 @@ async function createThumbnailSettings(){
 
         const {name, value} = settings[i];
 
-        if(!await bThumbnailSettingExist(name)){
+        if(!bThumbnailSettingExist(name)){
 
             new Message(`Creating missing thumbnail setting ${name}`,"note");
 
-            await simpleQuery(`INSERT INTO nstats_map_thumbnail_settings VALUES(NULL,?,?)`, [name, value]);
+            simpleQuery(`INSERT INTO nstats_map_thumbnail_settings VALUES(NULL,?,?)`, [name, value]);
             new Message(`Created thumbnail setting ${name}`,"pass");
         }
     }
@@ -1328,23 +1328,23 @@ async function addBCTFBDOMMapGametypes(){
 }
 
 
-async function createMainTable(){
+function createMainTable(){
 
     const queries = createTableQueries(null);
 
     for(let i = 0; i < queries.length; i++){
 
         new Message(`Attempting Query ${i + 1} out of ${queries.length} (Main Table)`,"note");
-        await simpleQuery(queries[i]);
+        simpleQuery(queries[i]);
         new Message(`Query passed`,"pass");
     }
 }
 
 //2.10.0
-async function addSeasonColumnToMatches(){
+function addSeasonColumnToMatches(){
 
     new Message(`Checking for season_id column in matches table.`,"note");
-    await addColumn("nstats_matches", "season_id", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_matches", "season_id", "INTEGER NOT NULL DEFAULT 0");
 }
 
 
@@ -1352,13 +1352,13 @@ async function addSeasonColumnToMatches(){
 
 
 
-async function addSeasonColumnToPlayerTotals(){
+function addSeasonColumnToPlayerTotals(){
 
-    if(!await bColumnExist("nstats_player_totals", "season_id")){
+    if(!bColumnExist("nstats_player_totals", "season_id")){
 
 
-        await simpleQuery(`DROP TABLE IF EXISTS nstats_player_totals_max`);
-        await simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_player_totals_max'`);
+        simpleQuery(`DROP TABLE IF EXISTS nstats_player_totals_max`);
+        simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_player_totals_max'`);
 
 
         const createQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals_max (
@@ -1400,53 +1400,53 @@ async function addSeasonColumnToPlayerTotals(){
             ) STRICT`;
 
 
-            await simpleQuery(createQuery);
+            simpleQuery(createQuery);
 
-            await simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_max_psgm ON nstats_player_totals_max(player_id,season_id,gametype_id,map_id)`);
+            simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_max_psgm ON nstats_player_totals_max(player_id,season_id,gametype_id,map_id)`);
     }
 
-    await addColumn("nstats_player_totals", "season_id", "INTEGER NOT NULL DEFAULT 0");
-    await addColumn("nstats_player_totals_max", "season_id", "INTEGER NOT NULL DEFAULT 0");
-    await addColumn("nstats_player_totals_weapons", "season_id", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_player_totals", "season_id", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_player_totals_max", "season_id", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_player_totals_weapons", "season_id", "INTEGER NOT NULL DEFAULT 0");
 
-    await addColumn("nstats_player_totals_ctf", "season_id", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_player_totals_ctf", "season_id", "INTEGER NOT NULL DEFAULT 0");
 
     
-    await addColumn("nstats_totals_player_weapon_damage", "season_id", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_totals_player_weapon_damage", "season_id", "INTEGER NOT NULL DEFAULT 0");
 
-    await simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_pswd ON nstats_totals_player_weapon_damage(player_id,season_id,gametype_id,map_id,weapon_id)`);
+    simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_pswd ON nstats_totals_player_weapon_damage(player_id,season_id,gametype_id,map_id,weapon_id)`);
 
 }
 
-async function addSeasonColumnToCTFLeague(){
+function addSeasonColumnToCTFLeague(){
 
-    await addColumn("nstats_player_ctf_league", "season_id", "INTEGER NOT NULL DEFAULT 0");
-    await simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS npcl_psgm_idx ON nstats_player_ctf_league(player_id,season_id,gametype_id,map_id)`);
+    addColumn("nstats_player_ctf_league", "season_id", "INTEGER NOT NULL DEFAULT 0");
+    simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS npcl_psgm_idx ON nstats_player_ctf_league(player_id,season_id,gametype_id,map_id)`);
 
 
 }
 
 
 //replace table used in earlier 2.10.0 previews
-async function removeForeignKeysSeasonsUniqueCombos(){
+function removeForeignKeysSeasonsUniqueCombos(){
 
 
-    if(!await sqliteBTableExists("nstats_seasons_unique_match_combinations")) return;
+    if(!sqliteBTableExists("nstats_seasons_unique_match_combinations")) return;
 
-    const keys = await sqliteGetTableForeignKeys("nstats_seasons_unique_match_combinations");
+    const keys = sqliteGetTableForeignKeys("nstats_seasons_unique_match_combinations");
 
     if(keys.length !== 3 && keys.length !== 0) throw new Error(`Should be 3 or 0 foreign keys`);
 
 
-    await simpleQuery(`DROP table nstats_seasons_unique_match_combinations`);
+    simpleQuery(`DROP table nstats_seasons_unique_match_combinations`);
 
-    await simpleQuery(seasonsUniqueCombosQuery);
+    simpleQuery(seasonsUniqueCombosQuery);
 
 
 } 
 
 //tables that where used in 2.10.0 previews that are not longer needed
-async function removeSeasonsObjectStatTables() {
+function removeSeasonsObjectStatTables() {
     
     const tables = ["nstats_seasons_servers", "nstats_seasons_gametypes", "nstats_seasons_maps"];
 
@@ -1454,45 +1454,45 @@ async function removeSeasonsObjectStatTables() {
 
         const t = tables[i];
 
-        if(await sqliteBTableExists(t)){
-            await simpleQuery(`DROP table ${t}`);
+        if(sqliteBTableExists(t)){
+            simpleQuery(`DROP table ${t}`);
         }
     }
 }
 
 //2.10.0 preview 5
-async function updateRankingTables(){
+function updateRankingTables(){
 
 
-    await removeForeignKeysSeasonsUniqueCombos();
-    await removeSeasonsObjectStatTables();
+    removeForeignKeysSeasonsUniqueCombos();
+    removeSeasonsObjectStatTables();
 
 
     //if this table doesn't exist just drop nstats_rankings and recreate it
-    if(!await sqliteBTableExists("nstats_map_rankings")){
+    if(!sqliteBTableExists("nstats_map_rankings")){
 
-        if(await sqliteBTableExists("nstats_rankings")){
-            await simpleQuery(`DROP table nstats_rankings`);
+        if(sqliteBTableExists("nstats_rankings")){
+            simpleQuery(`DROP table nstats_rankings`);
         }
-        await simpleQuery(rankingsTableQuery);
+        simpleQuery(rankingsTableQuery);
         return;
     }
 
-    const existingColumns = await sqliteGetTableColumns("nstats_rankings");
+    const existingColumns = sqliteGetTableColumns("nstats_rankings");
 
     if(existingColumns.indexOf("map_id") !== -1){
         return;       
     }
 
-    await simpleQuery(`DROP table IF EXISTS nstats_rankings`);
-    await simpleQuery(`DROP table IF EXISTS nstats_map_rankings`);
-    await simpleQuery(rankingsTableQuery);
+    simpleQuery(`DROP table IF EXISTS nstats_rankings`);
+    simpleQuery(`DROP table IF EXISTS nstats_map_rankings`);
+    simpleQuery(rankingsTableQuery);
 
 }
 
 
 //2.10.0 preview 5
-async function dropServerGametypeTotalsColumns(){
+function dropServerGametypeTotalsColumns(){
 
     const tables = ["nstats_servers", "nstats_gametypes", "nstats_maps"];
 
@@ -1500,9 +1500,9 @@ async function dropServerGametypeTotalsColumns(){
 
         const table = tables[x];
 
-        if(!await sqliteBTableExists(table)) continue;
+        if(!sqliteBTableExists(table)) continue;
 
-        const currentColumns = await sqliteGetTableColumns(table);
+        const currentColumns = sqliteGetTableColumns(table);
 
         const toDelete = ["matches", "playtime", "first_match", "last_match"];
 
@@ -1512,7 +1512,7 @@ async function dropServerGametypeTotalsColumns(){
 
             if(index === -1) continue;
 
-            await simpleQuery(`ALTER TABLE ${table} DROP COLUMN ${toDelete[i]}`);
+            simpleQuery(`ALTER TABLE ${table} DROP COLUMN ${toDelete[i]}`);
         }
     } 
 }
@@ -1521,9 +1521,9 @@ async function dropServerGametypeTotalsColumns(){
 /** 2.10.0 preview 5
  * Check to see if the table is empty, if it is recalculate data
  */
-async function checkUniqueSeasonsMatchCombinations(){
+function checkUniqueSeasonsMatchCombinations(){
 
-    const totalMatches = await simpleQuery(`SELECT COUNT(*) as total_matches FROM nstats_matches`);
+    const totalMatches = simpleQuery(`SELECT COUNT(*) as total_matches FROM nstats_matches`);
 
     if(totalMatches[0].total_matches === 0){
         new Message(`No matches found, skipping unique matches combinations data recalculation`,"pass");
@@ -1537,33 +1537,30 @@ async function checkUniqueSeasonsMatchCombinations(){
     FROM nstats_seasons_unique_match_combinations 
     WHERE server_id=0 AND gametype_id=0 AND map_id=0`;
 
-    const currentData = await simpleQuery(currentDataQuery)
+    const currentData = simpleQuery(currentDataQuery)
 
     if(currentData[0].total_rows > 0){
         new Message(`Found existing data, skipping unique matches combinations data recalculation`, "pass");
         return;
     }
 
-    const seasonIds = await getAllSeasonIds(false);
+    const seasonIds = getAllSeasonIds(false);
 
-    const promises = [];
 
     for(let i = 0; i < seasonIds.length; i++){
 
         const sId = seasonIds[i];
-        promises.push(updateSeasonUniqueCombinations(sId));
+        updateSeasonUniqueCombinations(sId);
     }
-
-    await Promise.all(promises);
 
 }
 
 //2.10.0 preview 5
 //we store this data now in seasons_unqiue_match_combinations
 //no need to calculate and store it 2 times
-async function dropSeasonTotalsColumns(){
+function dropSeasonTotalsColumns(){
 
-    if(!await sqliteBTableExists("nstats_seasons")) return;
+    if(!sqliteBTableExists("nstats_seasons")) return;
 
     const targets = ["total_matches", "total_players", "total_playtime"];
 
@@ -1571,39 +1568,39 @@ async function dropSeasonTotalsColumns(){
 
         const t = targets[i];
 
-        if(await bColumnExist("nstats_seasons", t)){
+        if(bColumnExist("nstats_seasons", t)){
             
-            await simpleQuery(`ALTER TABLE nstats_seasons DROP COLUMN ${t}`);
+            simpleQuery(`ALTER TABLE nstats_seasons DROP COLUMN ${t}`);
         }
     }
 }
 
-async function bAnyUniqueComboPlayerTotalsData(){
+function bAnyUniqueComboPlayerTotalsData(){
 
     const query = `SELECT SUM(total_players) as total_players FROM nstats_seasons_unique_match_combinations`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     return result[0].total_players > 0;
 }
 
 
 //v2.10.0 preview 6
-async function updateCTFLeagueSettingsTable(){
+function updateCTFLeagueSettingsTable(){
 
-    if(!await bColumnExist("nstats_ctf_league_settings","category")) return;
+    if(!bColumnExist("nstats_ctf_league_settings","category")) return;
 
-    await simpleQuery(`DELETE FROM nstats_ctf_league_settings`);
-    await simpleQuery(`ALTER TABLE nstats_ctf_league_settings DROP column category`);
+    simpleQuery(`DELETE FROM nstats_ctf_league_settings`);
+    simpleQuery(`ALTER TABLE nstats_ctf_league_settings DROP column category`);
 }
 
 //2.10.0 preview 6
-async function addColumnsToPlayerCTFLeague(){
+function addColumnsToPlayerCTFLeague(){
 
     //fresh install table won't exist prevent error
-    if(!await sqliteBTableExists("nstats_player_ctf_league")) return;
+    if(!sqliteBTableExists("nstats_player_ctf_league")) return;
 
-    if(await bColumnExist("nstats_player_ctf_league")) return;
+    if(bColumnExist("nstats_player_ctf_league")) return;
 
     const t = "nstats_player_ctf_league";
 
@@ -1613,7 +1610,7 @@ async function addColumnsToPlayerCTFLeague(){
 
         const c = columns[i];
 
-        await addColumn(t, c, "INTEGER NOT NULL DEFAULT 0"); 
+        addColumn(t, c, "INTEGER NOT NULL DEFAULT 0"); 
     }
     
     /*player_caps INTEGER NOT NULL,
@@ -1623,50 +1620,50 @@ async function addColumnsToPlayerCTFLeague(){
             player_covers INTEGER NOT NULL,*/
 }
 
-async function addSeasonAutoColumn(){
+function addSeasonAutoColumn(){
 
-    if(!await sqliteBTableExists("nstats_seasons")) return;
-    if(await bColumnExist("nstats_seasons", "auto")) return;
+    if(!sqliteBTableExists("nstats_seasons")) return;
+    if(bColumnExist("nstats_seasons", "auto")) return;
 
     new Message(`Adding auto column to nstats_seasons table`);
 
-    await addColumn("nstats_seasons", "auto", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_seasons", "auto", "INTEGER NOT NULL DEFAULT 0");
 
 }
 
 //2.10.0 preview 8
-async function updatePlayerDamageTotalsTable(){
+function updatePlayerDamageTotalsTable(){
 
-    if(!await sqliteBTableExists("nstats_player_totals_damage")) return;
+    if(!sqliteBTableExists("nstats_player_totals_damage")) return;
 
     //map_id,season_id where added together
-    if(await bColumnExist("nstats_player_totals_damage", "map_id")) return;
+    if(bColumnExist("nstats_player_totals_damage", "map_id")) return;
 
     //only blank rows where stored upto this update, so may as well just create the new table with columns in logical order
-    await simpleQuery(`DROP TABLE nstats_player_totals_damage`);
+    simpleQuery(`DROP TABLE nstats_player_totals_damage`);
 
-    await simpleQuery(playerTotalsDamageTableQuery);
+    simpleQuery(playerTotalsDamageTableQuery);
 
 }
 
-export async function sqliteInstall(bOnlyCreateTables){
+export function sqliteInstall(bOnlyCreateTables){
 
     new Message(`Node UTStats Lite - SQLite Installer Started`,"note");
 
     //2.10.0 preview 5
-    await updateRankingTables();
+    updateRankingTables();
 
     //2.10.0 preview 6// moved here in preview 7 as fix duplicatePlayerProfiles needs to new column
-    await addColumnsToPlayerCTFLeague();
+    addColumnsToPlayerCTFLeague();
 
-    await fixDuplicatePlayerProfiles();
-    await dropServerGametypeTotalsColumns();
-    await dropSeasonTotalsColumns();
+    fixDuplicatePlayerProfiles();
+    dropServerGametypeTotalsColumns();
+    dropSeasonTotalsColumns();
     //2.10.0 preview 6
-    await addSeasonAutoColumn();
+    addSeasonAutoColumn();
 
     //2.10.0 preview 8
-    await updatePlayerDamageTotalsTable();
+    updatePlayerDamageTotalsTable();
     
 
     const queries = createTableQueries("");
@@ -1674,89 +1671,89 @@ export async function sqliteInstall(bOnlyCreateTables){
 
         new Message(`Attempting Query ${i + 1} out of ${queries.length}`,"note");
  
-        await simpleQuery(queries[i]);
+        simpleQuery(queries[i]);
         new Message(`Query passed`,"pass");
     }
 
     //add index here incase the database was using an older rankings table layout
     //otherwise will throw sql error for unknown column for map_id
-    await simpleQuery(rankingsIndexQuery);
+    simpleQuery(rankingsIndexQuery);
 
    //2.7.0
-    await updatePlayerCTFTotalsTable();
-    await updatePlayerTotalsTable();
-    await addColumn("nstats_match_players", "dom_caps", "INTEGER NOT NULL DEFAULT 0");
+    updatePlayerCTFTotalsTable();
+    updatePlayerTotalsTable();
+    addColumn("nstats_match_players", "dom_caps", "INTEGER NOT NULL DEFAULT 0");
 
-    await simpleQuery(`DROP TABLE IF EXISTS nstats_player_map_minute_averages`);
+    simpleQuery(`DROP TABLE IF EXISTS nstats_player_map_minute_averages`);
 
-    await addColumn("nstats_matches", "absolute_time", `TEXT NOT NULL DEFAULT "1999.11.22.01.01.01.000.0"`);
+    addColumn("nstats_matches", "absolute_time", `TEXT NOT NULL DEFAULT "1999.11.22.01.01.01.000.0"`);
 
     //2.9.0
-    await addBCTFBDOMMapGametypes();
+    addBCTFBDOMMapGametypes();
 
     //2.10.0
-    await addSeasonColumnToMatches();
-    await addSeasonColumnToPlayerTotals();
+    addSeasonColumnToMatches();
+    addSeasonColumnToPlayerTotals();
     //await addSeasonColumnsToRankings();
-    await addSeasonColumnToCTFLeague();
+    addSeasonColumnToCTFLeague();
 
     //2.6.0
-    await updatePlayerWeaponTotalsTable();
+    updatePlayerWeaponTotalsTable();
     //2.6.0 & 2.10.0
-    await updateMapWeaponTotalsTable();
+    updateMapWeaponTotalsTable();
 
 
     //2.10.0 preview 6
-    await updateCTFLeagueSettingsTable();
+    updateCTFLeagueSettingsTable();
     
-    await insertSeasonsSettings();
+    insertSeasonsSettings();
 
     new Message("Inserting Default Rankings Settings", "note");
-    await insertDefaultRankingSettings();
+    insertDefaultRankingSettings();
     new Message("Inserting Default CTF League Settings", "note");
-    await insertDefaultCTFLeagueSettings();
+    insertDefaultCTFLeagueSettings();
         
     new Message("Inserting Default Player Settings", "note");
-    await installPlayerSettings();
+    installPlayerSettings();
 
     new Message("Inserting Default Site Settings", "note");
-    await cleanPageSettings();
+    cleanPageSettings();
     new Message("Inserting Default Site Page Layout Settings", "note");
-    await cleanDefaultPageLayouts();
+    cleanDefaultPageLayouts();
 
     new Message("Creating Default Logs Folder Settings", "note");
-    await createDefaultLogsFolderSettings();
+    createDefaultLogsFolderSettings();
 
     new Message("Creating JSON API Settings","note");
-    await updateJSONApiSettings();
+    updateJSONApiSettings();
 
     if(!bOnlyCreateTables){
-        await setAllMapTotals();   
+        setAllMapTotals();   
     }
 
     //2.7.0
     new Message(`Calculating player totals.`,"note");
-    await recalculateAllPlayerTotals();
+    recalculateAllPlayerTotals();
 
 
     new Message(`Calculating player ctf totals`, "note");
-    await ctfRecalculateAllPlayerTotals();
+    ctfRecalculateAllPlayerTotals();
     
     //2.9.0
     new Message(`Marking Gametypes And Maps as BCTF or BDOM`, "note");
-    await setAllBGametypeFlags();
+    setAllBGametypeFlags();
 
     //2.10.0 preview 5
-    await checkUniqueSeasonsMatchCombinations();
-    await recalculateAllRankings();
+    checkUniqueSeasonsMatchCombinations();
+    recalculateAllRankings();
     //2.10.0 preview 5
-    if(!await bAnyUniqueComboPlayerTotalsData()){
-        await updateUniqueMatchCominationsPlayerCount();
+    if(!bAnyUniqueComboPlayerTotalsData()){
+        updateUniqueMatchCominationsPlayerCount();
     }
 
     new Message(`Checking for map image thumbnail settings`, "note");
 
-    await createThumbnailSettings();
+    createThumbnailSettings();
 
     if(!fs.existsSync("./salt.mjs")){
 
@@ -1780,7 +1777,7 @@ export async function sqliteInstall(bOnlyCreateTables){
     if(!bSkipInstallCTFLeagueRefresh){
 
         new Message("Refreshing CTF league tables");
-        await ctfLeagueRefreshAllLeagueTables();
+        ctfLeagueRefreshAllLeagueTables();
     }
 
 }

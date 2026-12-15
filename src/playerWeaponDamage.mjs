@@ -2,7 +2,7 @@ import { bulkInsert, simpleQuery, sqlInsertOnDuplicateUpdate } from "./database.
 import Message from "./message.mjs";
 
 
-export async function insertPlayerDamageWeaponStats(matchId, gametypeId, mapId, playerStats, playerManager){
+export function insertPlayerDamageWeaponStats(matchId, gametypeId, mapId, playerStats, playerManager){
 
     const insertVars = [];
 
@@ -22,20 +22,20 @@ export async function insertPlayerDamageWeaponStats(matchId, gametypeId, mapId, 
 
     const query = `INSERT INTO nstats_match_player_weapon_damage (match_id, playtime, gametype_id, map_id, player_id,weapon_id,damage) VALUES ?`;
 
-    await bulkInsert(query, insertVars);
+    bulkInsert(query, insertVars);
     
 }
 
 
-export async function getMatchWeaponDamage(matchId){
+export function getMatchWeaponDamage(matchId){
 
     const query = `SELECT * FROM nstats_match_player_weapon_damage WHERE match_id=?`;
 
-    return await simpleQuery(query, [matchId]);
+    return simpleQuery(query, [matchId]);
 }
 
 
-export async function getPlayerWeaponDamageTotals(playerId, seasonId){
+export function getPlayerWeaponDamageTotals(playerId, seasonId){
 
     const dT = `nstats_totals_player_weapon_damage`;
     const wT = `nstats_weapons`;
@@ -61,7 +61,7 @@ export async function getPlayerWeaponDamageTotals(playerId, seasonId){
     LEFT JOIN ${mT} on ${mT}.id = ${dT}.map_id
     WHERE ${dT}.player_id=? AND ${dT}.season_id=?`;
 
-    return await simpleQuery(query, [playerId, seasonId]);
+    return simpleQuery(query, [playerId, seasonId]);
 }
 
 class PlayerWeaponDamageTotals{
@@ -130,7 +130,7 @@ class PlayerWeaponDamageTotals{
 
     }
 
-    async calcAllTotals(){
+    calcAllTotals(){
 
 
         for(let i = 0; i < this.rawData.length; i++){
@@ -172,7 +172,7 @@ class PlayerWeaponDamageTotals{
         }
         //console.log(insertVars);
 
-        await sqlInsertOnDuplicateUpdate(
+        sqlInsertOnDuplicateUpdate(
         "nstats_totals_player_weapon_damage", 
         [   "player_id", "total_matches", "total_playtime", 
             "gametype_id", "map_id", "weapon_id", "damage", "max_damage", "avg_damage", "damage_per_minute",
@@ -182,16 +182,16 @@ class PlayerWeaponDamageTotals{
         
     }
 
-    async init(){
+    init(){
 
-        await this.getTotalsAlt();
+        this.getTotalsAlt();
 
-        await this.calcAllTotals();
+        this.calcAllTotals();
 
 
     }
 
-    async getTotalsAlt(){
+    getTotalsAlt(){
 
         const query = `SELECT 
         COUNT(*) as total_matches,
@@ -211,49 +211,23 @@ class PlayerWeaponDamageTotals{
         GROUP BY player_id, gametype_id, map_id, weapon_id`;
 
 
-        this.rawData = await simpleQuery(query, [this.playerIds, this.seasonId]);
+        this.rawData = simpleQuery(query, [this.playerIds, this.seasonId]);
 
 
     }
 }
 
 
-export async function updatePlayerWeaponDamageTotals(playerIds, seasonId, gametypeId, mapId){
+export function updatePlayerWeaponDamageTotals(playerIds, seasonId, gametypeId, mapId){
 
     //await altApproach(playerIds);
     const test = new PlayerWeaponDamageTotals(playerIds, seasonId, gametypeId, mapId);
 
-    await test.init();
-    return;
-
-   const start = performance.now();
-    const [allTime, gametypeTotals, mapTotals, gametypeMapTotals] = await Promise.all([
-        calculatePlayerWeaponDamageTotals(playerIds, 0, 0),
-        calculatePlayerWeaponDamageTotals(playerIds, gametypeId, 0),
-        calculatePlayerWeaponDamageTotals(playerIds, 0, mapId),
-        calculatePlayerWeaponDamageTotals(playerIds, gametypeId, mapId)
-    ]);
-
-    
-
-    //console.log(allTime);
-
-
-
-
-    const insertVars = [...allTime, ...gametypeTotals, ...mapTotals, ...gametypeMapTotals];
-
-    await sqlInsertOnDuplicateUpdate(
-        "nstats_totals_player_weapon_damage", 
-        ["player_id", "total_matches", "total_playtime", "gametype_id", "map_id", "weapon_id", "damage", "max_damage", "avg_damage", "damage_per_minute"]
-        , insertVars, "player_id,gametype_id,map_id,weapon_id")
-
-    const end = performance.now();
-
-    console.log((end - start) * 0.001)
+    test.init();
+   
 }
 
-export async function calculatePlayerWeaponDamageTotals(playerIds, gametypeId, mapId){
+export function calculatePlayerWeaponDamageTotals(playerIds, gametypeId, mapId){
 
 
     let where = ``;
@@ -285,23 +259,13 @@ export async function calculatePlayerWeaponDamageTotals(playerIds, gametypeId, m
     WHERE player_id IN(?) ${where}
     GROUP BY player_id, weapon_id`;
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
 
     return result.map((r) =>{
         return [r.player_id, r.total_matches, r.playtime, gametypeId, mapId, r.weapon_id, r.total_damage, r.max_damage, r.avg_damage, r.damage_per_minute]
     });
 
-
-    const insertVars = result.map((r) =>{
-        return [r.player_id, r.total_matches, r.playtime, r.gametype_id, r.map_id, r.weapon_id, r.total_damage, r.max_damage, r.avg_damage, r.damage_per_minute];
-    });
-
-
-    await sqlInsertOnDuplicateUpdate(
-        "nstats_totals_player_weapon_damage", 
-        ["player_id", "total_matches", "total_playtime", "gametype_id", "map_id", "weapon_id", "damage", "max_damage", "avg_damage", "damage_per_minute"]
-        , insertVars, "player_id,gametype_id,map_id,weapon_id")
 }
 
 
@@ -362,15 +326,15 @@ function updateCurrentTotals(totals, rowData, gametypeId, mapId){
     }
 }
 
-async function deletePlayerTotals(seasonId){
+function deletePlayerTotals(seasonId){
 
     const query = `DELETE FROM nstats_totals_player_weapon_damage WHERE season_id=?`;
 
-    return await simpleQuery(query, [seasonId]);
+    return simpleQuery(query, [seasonId]);
 }
 
 
-async function calculateTotals(seasonId){
+function calculateTotals(seasonId){
 
     const query = `SELECT
     COUNT(*) as total_matches,
@@ -392,7 +356,7 @@ async function calculateTotals(seasonId){
 
     const vars = [seasonId];
 
-    const gametypeMapTotals = await simpleQuery(query, vars);
+    const gametypeMapTotals = simpleQuery(query, vars);
 
     const totals = {};
 
@@ -414,14 +378,14 @@ async function calculateTotals(seasonId){
     return totals;
 }
 
-export async function playerWeaponDamageRecalculateSeasonTotals(seasonId){
+export function playerWeaponDamageRecalculateSeasonTotals(seasonId){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be valid integer`);
 
-    await deletePlayerTotals(seasonId);
+    deletePlayerTotals(seasonId);
 
-    const totals = await calculateTotals(seasonId);
+    const totals = calculateTotals(seasonId);
 
 
     const insertVars = [];
@@ -448,7 +412,7 @@ export async function playerWeaponDamageRecalculateSeasonTotals(seasonId){
 
 
 
-    await sqlInsertOnDuplicateUpdate(
+    sqlInsertOnDuplicateUpdate(
         "nstats_totals_player_weapon_damage", 
         [   "player_id", "total_matches", "total_playtime", 
             "gametype_id", "map_id", "weapon_id", "damage", "max_damage", "avg_damage", "damage_per_minute",

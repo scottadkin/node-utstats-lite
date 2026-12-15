@@ -51,20 +51,20 @@ export const DEFAULT_RANKING_SETTINGS = [
 const VALID_RANKING_TYPES = ["gametype", "map"];
 
 
-async function bRankingSettingExist(category, name){
+function bRankingSettingExist(category, name){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_ranking_settings WHERE category=? AND name=?`;
-    const result = await simpleQuery(query, [category, name]);
+    const result = simpleQuery(query, [category, name]);
 
     return result[0].total_rows > 0;
 }
 
 
-async function insertRankingSetting(data){
+function insertRankingSetting(data){
 
     const query = `INSERT INTO nstats_ranking_settings VALUES(NULL,?,?,?,?)`;
 
-    await simpleQuery(query,[
+    simpleQuery(query,[
         data.category,
         data.name,
         data.displayName,
@@ -73,15 +73,15 @@ async function insertRankingSetting(data){
 }
 
 
-export async function insertDefaultRankingSettings(){
+export function insertDefaultRankingSettings(){
 
 
     for(let i = 0; i < DEFAULT_RANKING_SETTINGS.length; i++){
 
         const s = DEFAULT_RANKING_SETTINGS[i];
 
-        if(!await bRankingSettingExist(s.category, s.name)){
-            await insertRankingSetting(s);
+        if(!bRankingSettingExist(s.category, s.name)){
+            insertRankingSetting(s);
         }
     }
 }
@@ -92,7 +92,7 @@ function bValidRankingType(type){
     return VALID_RANKING_TYPES.indexOf(type) !== -1;
 }
 
-async function rankingsGetPlayerTotals(seasonId, gametypeId, mapId, playerIds, minMatches, settings){
+function rankingsGetPlayerTotals(seasonId, gametypeId, mapId, playerIds, minMatches, settings){
 
     if(settings === undefined) throw new Error(`rankingSettings missing`);
     if(settings.general === undefined) throw new Error(`general ranking settings are missing`);
@@ -177,19 +177,19 @@ async function rankingsGetPlayerTotals(seasonId, gametypeId, mapId, playerIds, m
 
     `;
 
-    return await simpleQuery(query, vars);
+    return simpleQuery(query, vars);
 
 }
 
 
 
-export async function getRankingSettings(bIncDisplayName){
+export function getRankingSettings(bIncDisplayName){
 
     if(bIncDisplayName === undefined) bIncDisplayName = false;
 
     const query = `SELECT category,name,points${(bIncDisplayName) ? ",display_name" : ""} FROM nstats_ranking_settings`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     const data = {};
 
@@ -214,7 +214,7 @@ export async function getRankingSettings(bIncDisplayName){
 }
 
 
-async function bulkInsertRankings(data){
+function bulkInsertRankings(data){
 
 
     if(data.length === 0) return;
@@ -245,11 +245,11 @@ async function bulkInsertRankings(data){
         "player_id", "season_id", "gametype_id", "map_id", "matches", "playtime", "score", "last_active"
     ];
 
-    await sqlInsertOnDuplicateUpdate("nstats_rankings", columns, insertVars, conflicts);
+    sqlInsertOnDuplicateUpdate("nstats_rankings", columns, insertVars, conflicts);
 }
 
 
-export async function calculateRankings(seasonId, gametypeId, mapId, playerIds){
+export function calculateRankings(seasonId, gametypeId, mapId, playerIds){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`SeasonId must be a valid integer`);
@@ -257,7 +257,7 @@ export async function calculateRankings(seasonId, gametypeId, mapId, playerIds){
     if(playerIds.length === 0) return;
 
 
-    const settings = await getRankingSettings();
+    const settings = getRankingSettings();
 
     if(settings.penalty === undefined) throw new Error("Penalty settings are missing");
 
@@ -269,7 +269,7 @@ export async function calculateRankings(seasonId, gametypeId, mapId, playerIds){
 
     const minMatches = settings.penalty?.[minKey] ?? 0;
 
-    const totals = await rankingsGetPlayerTotals(seasonId, gametypeId, mapId, playerIds, minMatches, settings);
+    const totals = rankingsGetPlayerTotals(seasonId, gametypeId, mapId, playerIds, minMatches, settings);
 
     const penalty = settings.penalty;
 
@@ -304,17 +304,17 @@ export async function calculateRankings(seasonId, gametypeId, mapId, playerIds){
 
     }
 
-    await bulkInsertRankings(totals);
+    bulkInsertRankings(totals);
 
 }
 
 
 
-async function getRankingPlayerCount(seasonId, gametypeId, mapId, minDate){
+function getRankingPlayerCount(seasonId, gametypeId, mapId, minDate){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_rankings WHERE season_id=? AND gametype_id=? AND map_id=? AND last_active>=?`;
 
-    const result = await simpleQuery(query, [seasonId, gametypeId, mapId, minDate]);
+    const result = simpleQuery(query, [seasonId, gametypeId, mapId, minDate]);
 
     return result[0].total_rows;
 }
@@ -329,7 +329,7 @@ async function getRankingPlayerCount(seasonId, gametypeId, mapId, minDate){
  * @param {*} type if undefined will fetch gametype rankings
  * @returns 
  */
-export async function getRankings(seasonId, gametypeId, mapId, page, perPage, timeRange){
+export function getRankings(seasonId, gametypeId, mapId, page, perPage, timeRange){
 
     const day = 60 * 60 * 24;
 
@@ -351,26 +351,26 @@ export async function getRankings(seasonId, gametypeId, mapId, page, perPage, ti
     LEFT JOIN nstats_players as p ON p.id = rt.player_id
     WHERE rt.season_id=? AND  rt.gametype_id=? AND rt.map_id=? AND rt.last_active>=? ORDER by rt.score DESC LIMIT ?, ?`;
 
-    const data = await simpleQuery(query, vars);
-    const totalResults = await getRankingPlayerCount(seasonId, gametypeId, mapId, minDate);
+    const data = simpleQuery(query, vars);
+    const totalResults = getRankingPlayerCount(seasonId, gametypeId, mapId, minDate);
 
     return {data, totalResults};
 }
 
-export async function getAllSettings(){
+export function getAllSettings(){
 
-    return await simpleQuery(`SELECT * FROM nstats_ranking_settings`);
+    return simpleQuery(`SELECT * FROM nstats_ranking_settings`);
 }
 
 
-async function updateRankingSetting(id, value){
+function updateRankingSetting(id, value){
 
     const query = `UPDATE nstats_ranking_settings SET points=? WHERE id=?`;
 
-    return await simpleQuery(query, [value, id]);
+    return simpleQuery(query, [value, id]);
 }
 
-export async function updateRankingSettings(settings){
+export function updateRankingSettings(settings){
 
     const passed = [];
     const fails = [];
@@ -379,7 +379,7 @@ export async function updateRankingSettings(settings){
 
         const s = settings[i];
 
-        const result = await updateRankingSetting(s.id, s.value);
+        const result = updateRankingSetting(s.id, s.value);
 
         if(result.affectedRows > 0){
             passed.push(s.id);
@@ -391,70 +391,68 @@ export async function updateRankingSettings(settings){
     return {passed, fails};
 }
 
-async function deleteAllPlayerSeasonRankings(seasonId){
+function deleteAllPlayerSeasonRankings(seasonId){
 
     const query = `DELETE FROM nstats_rankings WHERE season_id=?`;
 
-    await simpleQuery(query, [seasonId]);
+    simpleQuery(query, [seasonId]);
 }
 
-async function deleteGametypeRankings(seasonId, id){
+function deleteGametypeRankings(seasonId, id){
 
     const query = `DELETE FROM nstats_rankings WHERE gametype_id=? AND season_id=?`;
 
-    await simpleQuery(query, [id, seasonId]);
+    simpleQuery(query, [id, seasonId]);
 
 }
 
 
-async function deleteMapRankings(seasonId, id){
+function deleteMapRankings(seasonId, id){
 
     const query = `DELETE FROM nstats_rankings WHERE map_id=? AND season_id=?`;
 
-    await simpleQuery(query, [id, seasonId]);
+    simpleQuery(query, [id, seasonId]);
 }
 
 
 
 
-export async function recalculateSeasonRankings(seasonId){
+export function recalculateSeasonRankings(seasonId){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be valid integer`);
 
-    await deleteAllPlayerSeasonRankings(seasonId);
+    deleteAllPlayerSeasonRankings(seasonId);
 
-    const [gametypeIds, mapIds] = await Promise.all([
+    const [gametypeIds, mapIds] = [
         seasonGetAllGametypeIds(seasonId), 
         seasonGetAllMapIds(seasonId)
-    ]);
+    ];
 
 
     if(gametypeIds.length === 0 && mapIds.length === 0) return;
 
-    const seasonPromises = [];
+
 
     for(let i = 0; i < gametypeIds.length; i++){
 
         const gId = gametypeIds[i];
 
-        seasonPromises.push(recalculateGametype(seasonId, gId));
+        recalculateGametype(seasonId, gId);
     }
 
 
     for(let i = 0; i < mapIds.length; i++){
 
         const mId = mapIds[i];
-        seasonPromises.push(recalculateMap(seasonId, mId));
+        recalculateMap(seasonId, mId);
     }
-
-    await Promise.all(seasonPromises);
 }
 
 
-export async function recalculateAllRankings(){
+export function recalculateAllRankings(){
 
-    const seasonIds = await getAllSeasonIds(false);
+    const seasonIds = getAllSeasonIds(false);
 
     let totalGametypesRecalculated = 0;
     let totalMapsRecalculated = 0;
@@ -466,11 +464,9 @@ export async function recalculateAllRankings(){
 
         new Message(`Recalculating rankings for season ${seasonId}`, "note");
 
-        const gametypeIds = (seasonId !== 0) ? await seasonGetAllGametypeIds(seasonId) : await getAllGametypeIds();
+        const gametypeIds = (seasonId !== 0) ? seasonGetAllGametypeIds(seasonId) : getAllGametypeIds();
         //await deleteAllPlayerSeasonRankings(seasonId); already done in recalculate gametype
         //await deleteAllMapSeasonRankings(seasonId);   already done in recalculate map
-        const seasonPromises = [];
-
 
         for(let x = 0; x < gametypeIds.length; x++){
 
@@ -479,26 +475,21 @@ export async function recalculateAllRankings(){
             totalGametypesRecalculated++;
 
             new Message(`Recalculating rankings for gametypeId ${gametypeId}(season ${seasonId})`, "note");
-            seasonPromises.push(recalculateGametype(seasonId, gametypeId));
+            recalculateGametype(seasonId, gametypeId);
         }
 
-        //await deleteAllPlayerSeasonRankings(seasonId);
-        await Promise.all(seasonPromises);
 
         
-        const mapIds = (seasonId !== 0) ? await seasonGetAllMapIds(seasonId) : await getAllMapIds();
+        const mapIds = (seasonId !== 0) ? seasonGetAllMapIds(seasonId) : getAllMapIds();
         
-        const mapPromises = [];
 
         for(let x = 0; x < mapIds.length; x++){
 
             totalMapsRecalculated++;
             new Message(`Recalculating rankings for mapId ${mapIds[x]}(season ${seasonId})`, "note");
-            mapPromises.push(recalculateMap(seasonId, mapIds[x]));
+            recalculateMap(seasonId, mapIds[x]);
         }
 
-        //await deleteAllMapSeasonRankings(seasonId);
-        await Promise.all(mapPromises);
 
     }
 
@@ -506,23 +497,23 @@ export async function recalculateAllRankings(){
 
 }
 
-export async function recalculateGametype(seasonId, id){
+export function recalculateGametype(seasonId, id){
 
    
 
     if(arguments.length === 1) throw new Error(`You need to add seasonId parameter`);
  
  
-    await deleteGametypeRankings(seasonId, id);
+    deleteGametypeRankings(seasonId, id);
 
     
-    const playerIds = await getAllPlayerGametypeIds(seasonId, id);
-    await calculateRankings(seasonId, id, 0, playerIds);
+    const playerIds = getAllPlayerGametypeIds(seasonId, id);
+    calculateRankings(seasonId, id, 0, playerIds);
   
 }
 
 
-export async function getPlayerRankings(playerId, minDate, seasonId){
+export function getPlayerRankings(playerId, minDate, seasonId){
 
     const query = `WITH rankings AS(SELECT nstats_rankings.score,
     nstats_rankings.player_id,
@@ -547,30 +538,30 @@ export async function getPlayerRankings(playerId, minDate, seasonId){
     WHERE player_id=?
     `;
 
-    return await simpleQuery(query, [minDate, seasonId, playerId])
+    return simpleQuery(query, [minDate, seasonId, playerId])
 
 }
 
 
-export async function recalculateMap(seasonId, id){
+export function recalculateMap(seasonId, id){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be valid integer`);
     if(arguments.length === 1) throw new Error(`seasonId is missing`);
-    await deleteMapRankings(seasonId, id);
+    deleteMapRankings(seasonId, id);
 
-    const playerIds = await getAllPlayerMapIds(seasonId, id);
+    const playerIds = getAllPlayerMapIds(seasonId, id);
 
-    await calculateRankings(seasonId, 0, id, playerIds, "map");
+    calculateRankings(seasonId, 0, id, playerIds, "map");
   
 }
 
 
-export async function getUniqueMaps(){
+export function getUniqueMaps(){
 
     const query = `SELECT DISTINCT map_id FROM nstats_rankings`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     return result.map((r) =>{
         return r.map_id;
@@ -578,11 +569,11 @@ export async function getUniqueMaps(){
 }
 
 
-export async function getUniqueGametypes(){
+export function getUniqueGametypes(){
 
     const query = `SELECT DISTINCT gametype_id FROM nstats_rankings`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     return result.map((r) =>{
         return r.gametype_id;
@@ -590,7 +581,7 @@ export async function getUniqueGametypes(){
 }
 
 //use for rankings main page instead of just using the latest
-export async function getMostActiveInTimeRange(seasonId, type, timeRange){
+export function getMostActiveInTimeRange(seasonId, type, timeRange){
 
 
     const column = (type === "gametype") ? "gametype_id" : "map_id";
@@ -600,7 +591,7 @@ export async function getMostActiveInTimeRange(seasonId, type, timeRange){
 
     const minDate = new Date(Date.now() - 60 * 60 * 24 * 1000 * timeRange);
 
-    const result = await simpleQuery(query, [minDate, seasonId]);
+    const result = simpleQuery(query, [minDate, seasonId]);
 
     if(result.length === 0) return 0;
     return result[0].id;
@@ -608,7 +599,7 @@ export async function getMostActiveInTimeRange(seasonId, type, timeRange){
 }
 
 
-export async function getMinMatchesSetting(type){
+export function getMinMatchesSetting(type){
 
     type = type.toLowerCase();
 
@@ -616,7 +607,7 @@ export async function getMinMatchesSetting(type){
 
     const query = `SELECT points FROM nstats_ranking_settings WHERE category='penalty' AND name=?`;
 
-    const result = await simpleQuery(query, [targetName]);
+    const result = simpleQuery(query, [targetName]);
 
     if(result.length === 0) return null;
 
@@ -624,7 +615,7 @@ export async function getMinMatchesSetting(type){
 }
 
 
-export async function sanitizeRankingsPageReq(req, pageSettings, seasonInfo){
+export function sanitizeRankingsPageReq(req, pageSettings, seasonInfo){
 
     let mode = req?.query?.mode ?? "gametype";
     mode = mode.toLowerCase();
@@ -662,10 +653,10 @@ export async function sanitizeRankingsPageReq(req, pageSettings, seasonInfo){
         timeRange = 0;
     }
 
-    const [gametypeNames, mapNames] = await Promise.all([
+    const [gametypeNames, mapNames] = [
         (mode === "gametype" || mode === "custom") ? seasonGetAllGametypeNames(seasonId) : {},
         (mode === "map" || mode === "custom") ? seasonGetAllMapNames(seasonId) : {}
-    ]);
+    ];
 
     const gametypeKeys = Object.keys(gametypeNames);
     const mapKeys = Object.keys(mapNames);
@@ -673,11 +664,11 @@ export async function sanitizeRankingsPageReq(req, pageSettings, seasonInfo){
     let targetId = 0;
 
     if(mode === "gametype" && gametypeId === 0){
-        targetId = await getMostActiveInTimeRange(seasonId, "gametype", timeRange);
+        targetId = getMostActiveInTimeRange(seasonId, "gametype", timeRange);
     }else if(mode === "map" && mapId === 0){
-        targetId = await getMostActiveInTimeRange(seasonId, "map", timeRange);
+        targetId = getMostActiveInTimeRange(seasonId, "map", timeRange);
     }else if(mode === "custom" && gametypeId === 0 && mapId === 0){
-        targetId = await getMostActiveInTimeRange(seasonId, "gametype", timeRange);
+        targetId = getMostActiveInTimeRange(seasonId, "gametype", timeRange);
     }
 
 
@@ -700,7 +691,7 @@ export async function sanitizeRankingsPageReq(req, pageSettings, seasonInfo){
 }
 
 
-async function getUniquePlayerMatchCombinations(playerIds){
+function getUniquePlayerMatchCombinations(playerIds){
 
     const query = `
     SELECT player_id,COUNT(*) as total_matches,gametype_id as id,'gametype' as type FROM nstats_match_players WHERE player_id IN(?) GROUP BY player_id,gametype_id
@@ -708,7 +699,7 @@ async function getUniquePlayerMatchCombinations(playerIds){
     SELECT player_id,COUNT(*) as total_matches,map_id as id,'map' as type FROM nstats_match_players WHERE player_id IN(?) GROUP BY player_id,map_id
     `;
 
-    const result = await simpleQuery(query, [playerIds, playerIds]);
+    const result = simpleQuery(query, [playerIds, playerIds]);
 
     const playerStats = {};
 
@@ -756,13 +747,13 @@ async function getUniquePlayerMatchCombinations(playerIds){
 }
 
 
-async function deletePlayerRankings(playerIds){
+function deletePlayerRankings(playerIds){
 
     if(playerIds.length === 0) return;
 
     const gametypeQuery = `DELETE FROM nstats_rankings WHERE player_id IN(?)`;
 
-    await simpleQuery(gametypeQuery, [playerIds]);
+    simpleQuery(gametypeQuery, [playerIds]);
 }
 
 /**
@@ -770,23 +761,23 @@ async function deletePlayerRankings(playerIds){
  * @param {Array<Number>} playerIds 
  * @returns 
  */
-export async function rankingsRecalculatePlayers(playerIds){
+export function rankingsRecalculatePlayers(playerIds){
 
     if(playerIds.length === 0) return;
 
-    const {gametypes, maps} = await getUniquePlayerMatchCombinations(playerIds);
+    const {gametypes, maps} = getUniquePlayerMatchCombinations(playerIds);
 
-    await deletePlayerRankings(playerIds);
+    deletePlayerRankings(playerIds);
 
     //lazy should only get ones players where involved with
-    const seasonIds = await getAllSeasonIds(false);
+    const seasonIds = getAllSeasonIds(false);
 
     for(const [gametypeId, gametypePlayerIds] of Object.entries(gametypes)){
 
         for(let i = 0; i < seasonIds.length; i++){
 
             new Message(`Recalculating gametype rankings for selected players for season ${seasonIds[i]} and gametype=${gametypeId}`,"note");
-            await calculateRankings(seasonIds[i], gametypeId, gametypePlayerIds, "gametype");
+            calculateRankings(seasonIds[i], gametypeId, gametypePlayerIds, "gametype");
         }
     }
 
@@ -794,7 +785,7 @@ export async function rankingsRecalculatePlayers(playerIds){
 
         for(let i = 0; i < seasonIds.length; i++){
             new Message(`Recalculating map rankings for selected players for season ${seasonIds[i]} and map=${mapId}`,"note");
-            await calculateRankings(seasonIds[i], mapId, mapPlayerIds, "map");
+            calculateRankings(seasonIds[i], mapId, mapPlayerIds, "map");
         }
     }
 

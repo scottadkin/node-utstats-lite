@@ -28,33 +28,33 @@ export const VALID_OBJECT_TYPES = {
 };
 
 
-async function bSettingExist(name){
+function bSettingExist(name){
 
     const query = `SELECT COUNT(*) as total_rows from nstats_seasons_settings WHERE name=?`;
 
-    const result = await simpleQuery(query, [name]);
+    const result = simpleQuery(query, [name]);
 
     return result[0].total_rows > 0;
 }
 
-export async function insertSeasonsSettings(){
+export function insertSeasonsSettings(){
 
     for(let i = 0; i < DEFAULT_SEASONS_SETTINGS.length; i++){
 
         const s = DEFAULT_SEASONS_SETTINGS[i];
 
-        if(!await bSettingExist(s.name)){
+        if(!bSettingExist(s.name)){
 
-            await simpleQuery(`INSERT INTO nstats_seasons_settings VALUES(NULL,?,?,?)`, [s.name, s.type, s.value]);
+            simpleQuery(`INSERT INTO nstats_seasons_settings VALUES(NULL,?,?,?)`, [s.name, s.type, s.value]);
         }
     }
 }
 
-export async function getSeasonsSettings(){
+export function getSeasonsSettings(){
 
     const query = `SELECT * FROM nstats_seasons_settings ORDER BY name ASC`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     const obj = {};
 
@@ -69,7 +69,7 @@ export async function getSeasonsSettings(){
 }
 
 
-export async function saveSeasonsSettings(changes){
+export function saveSeasonsSettings(changes){
 
     const query = `UPDATE nstats_seasons_settings SET value=? WHERE id=?`;
 
@@ -77,15 +77,15 @@ export async function saveSeasonsSettings(changes){
 
         const {value, id} = changes[i];
 
-        await simpleQuery(query, [value, id]);
+        simpleQuery(query, [value, id]);
     }
 }
 
-export async function getSeasonByMatchDate(matchDate){
+export function getSeasonByMatchDate(matchDate){
 
     const query = `SELECT * FROM nstats_seasons WHERE end_date >=? AND start_date <=? ORDER BY id ASC`;
 
-    const result = await simpleQuery(query, [matchDate, matchDate]);
+    const result = simpleQuery(query, [matchDate, matchDate]);
 
     if(result.length === 0) return null;
 
@@ -93,17 +93,17 @@ export async function getSeasonByMatchDate(matchDate){
 }
 
 
-async function getSeason0Stats(){
+function getSeason0Stats(){
 
     const query = `SELECT COUNT(*) as total_matches,SUM(playtime) as total_playtime,MIN(date) as first_match, MAX(date) as last_match FROM nstats_matches`;
     const playerQuery = `SELECT COUNT(*) as total_players FROM nstats_players`;
 
 
-    const [matchesResult, playerResult] = await Promise.all([
-        await simpleQuery(query),
+    const [matchesResult, playerResult] = [
+        simpleQuery(query),
         simpleQuery(playerQuery),
 
-    ]);
+    ];
 
 
     return {
@@ -123,7 +123,7 @@ async function getSeason0Stats(){
  * @param {Number} id 
  * @returns sql row, or null if no match found
  */
-export async function getSeasonById(id){
+export function getSeasonById(id){
 
     id = parseInt(id);
 
@@ -131,13 +131,13 @@ export async function getSeasonById(id){
 
     if(id === 0){
 
-        return await getSeason0Stats();
+        return getSeason0Stats();
 
     }
 
     const query = `SELECT * FROM nstats_seasons WHERE id=?`;
 
-    const result = await simpleQuery(query, [id]);
+    const result = simpleQuery(query, [id]);
 
     if(result.length === 0) return null;
 
@@ -149,18 +149,18 @@ export async function getSeasonById(id){
 }
 
 
-export async function getSeasonByName(name){
+export function getSeasonByName(name){
 
     const query = `SELECT * FROM nstats_seasons WHERE name=?`;
 
-    const result =  await simpleQuery(query, [name]);
+    const result =  simpleQuery(query, [name]);
 
     if(result.length === 0) return null;
 
     return result[0];
 }
 
-export async function getAllSeasons(){
+export function getAllSeasons(){
 
     const query = `SELECT s.id,
     s.start_date,
@@ -172,7 +172,7 @@ export async function getAllSeasons(){
     LEFT JOIN nstats_seasons_unique_match_combinations as uc ON uc.season_id=s.id AND uc.server_id=0 AND uc.gametype_id=0 AND uc.map_id=0 
     ORDER BY end_date DESC, start_date DESC`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
     
     return result;
 }
@@ -202,7 +202,7 @@ export async function seasonsGetMostPlayedMaps(seasonId, maxMaps){
     LEFT JOIN nstats_maps ON nstats_maps.id = ${mT}.map_id
      WHERE ${mT}.season_id=? GROUP BY ${mT}.map_id ORDER BY total_matches DESC LIMIT ?`;
 
-    const result = await simpleQuery(query, [seasonId, maxMaps]);
+    const result =  simpleQuery(query, [seasonId, maxMaps]);
 
     const mapNames = [];
 
@@ -226,7 +226,7 @@ export async function seasonsGetMostPlayedMaps(seasonId, maxMaps){
     return result;
 }
 
-export async function getAllSeasonsMostPlayedMaps(seasonIds, maxMaps){
+export function getAllSeasonsMostPlayedMaps(seasonIds, maxMaps){
 
     if(seasonIds.length === 0) return {};
 
@@ -236,7 +236,7 @@ export async function getAllSeasonsMostPlayedMaps(seasonIds, maxMaps){
 
         const seasonId = seasonIds[i];
 
-        data[seasonId] = await seasonsGetMostPlayedMaps(seasonId, maxMaps);
+        data[seasonId] = seasonsGetMostPlayedMaps(seasonId, maxMaps);
     }
 
     return data;
@@ -259,7 +259,7 @@ export function getAllSeasonIds(bSkip0){
     return ids;
 }
 
-export async function getSeasonConflicts(startDate, endDate, ignoreSeasonId){
+export function getSeasonConflicts(startDate, endDate, ignoreSeasonId){
 
 
     let query = `SELECT * FROM nstats_seasons WHERE `;
@@ -280,12 +280,12 @@ export async function getSeasonConflicts(startDate, endDate, ignoreSeasonId){
 
     vars.push(startDate, endDate, startDate, endDate);
 
-    return await simpleQuery(query, vars);
+    return simpleQuery(query, vars);
 }
 
 
 
-async function bSeasonNameExists(name, ignoreSeasonId){
+function bSeasonNameExists(name, ignoreSeasonId){
 
     let query = `SELECT COUNT(*) as total_rows FROM nstats_seasons WHERE name=?`;
     const vars = [name];
@@ -295,17 +295,17 @@ async function bSeasonNameExists(name, ignoreSeasonId){
         vars.push(ignoreSeasonId);
     }
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     return result[0].total_rows !== 0;
 }
 
-export async function createSeason(name, startDate, endDate){
+export function createSeason(name, startDate, endDate){
 
     if(name === "") throw new Error("Season name can't be an empty string.");
     if(startDate >= endDate) throw new Error(`StartDate is later than or equal to endDate.`);
     
-    const conficts = await getSeasonConflicts(startDate, endDate);
+    const conficts = getSeasonConflicts(startDate, endDate);
 
     if(conficts.length > 0){
 
@@ -316,25 +316,25 @@ export async function createSeason(name, startDate, endDate){
     }
 
 
-    const bNameAlreadyInUse = await bSeasonNameExists(name);
+    const bNameAlreadyInUse = bSeasonNameExists(name);
 
     if(bNameAlreadyInUse) return {"error": `There is already a season called ${name}`};
 
     const query = `INSERT INTO nstats_seasons VALUES(NULL,?,?,?,0)`;
 
-    await simpleQuery(query, [startDate, endDate, name]);
+    simpleQuery(query, [startDate, endDate, name]);
 
-    const seasonInfo = await getSeasonByName(name);
+    const seasonInfo = getSeasonByName(name);
     if(seasonInfo === null) throw new Error(`Failed to get season data`);
-    await recalculateSeason(seasonInfo.id);
+    recalculateSeason(seasonInfo.id);
     //2.10.0 preview 5
     //must be called as recalculate season itself doesnt calculate this
-    await updateUniqueMatchCominationsPlayerCount();
+    updateUniqueMatchCominationsPlayerCount();
 
     return {"message": "passed"}
 }
 
-export async function createAutomaticSeason(matchDate, seasonsSettings){
+export function createAutomaticSeason(matchDate, seasonsSettings){
 
     const year = matchDate.getFullYear();
   
@@ -389,23 +389,23 @@ export async function createAutomaticSeason(matchDate, seasonsSettings){
 
     const vars = [startDate, endDate, name];
 
-    await simpleQuery(query, vars);
+    simpleQuery(query, vars);
 
-    const seasonInfo = await getSeasonByName(name);
+    const seasonInfo = getSeasonByName(name);
 
     if(seasonInfo === null) throw new Error(`Failed to get newly created season`);
 
     return seasonInfo;
 }
 
-export async function editSeason(seasonId, name, startDate, endDate){
+export function editSeason(seasonId, name, startDate, endDate){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be valid integer`);
     if(name === "") throw new Error("Season name can't be an empty string.");
     if(startDate >= endDate) throw new Error(`StartDate is later than or equal to endDate.`);
     
-    const conficts = await getSeasonConflicts(startDate, endDate, seasonId);
+    const conficts = getSeasonConflicts(startDate, endDate, seasonId);
 
     if(conficts.length > 0){
 
@@ -417,30 +417,30 @@ export async function editSeason(seasonId, name, startDate, endDate){
     }
 
 
-    const bNameAlreadyInUse = await bSeasonNameExists(name, seasonId);
+    const bNameAlreadyInUse = bSeasonNameExists(name, seasonId);
 
     if(bNameAlreadyInUse) return {"error": `There is already a season called ${name}`};
 
     //const query = `INSERT INTO nstats_seasons VALUES(NULL,?,?,?,0,0,0)`;
     const query = `UPDATE nstats_seasons SET name=?,start_date=?,end_date=? WHERE id=?`;
 
-    await simpleQuery(query, [name, startDate, endDate, seasonId]);
+    simpleQuery(query, [name, startDate, endDate, seasonId]);
 
-    await recalculateSeason(seasonId);
+    recalculateSeason(seasonId);
 
     //2.10.0 preview 5
     //must be called as recalculate season itself doesnt calculate this
-    await updateUniqueMatchCominationsPlayerCount();
+    updateUniqueMatchCominationsPlayerCount();
 
     return {"message": "passed"}
 }
 
 
-export async function getSeasonMatchesData(seasonId){
+export function getSeasonMatchesData(seasonId){
 
     const query = `SELECT * FROM nstats_matches WHERE season_id=? ORDER BY date DESC, id DESC`;
 
-    return await simpleQuery(query,[seasonId]);
+    return simpleQuery(query,[seasonId]);
 }
 
 
@@ -527,11 +527,11 @@ function getTotalPlayersQuery(bGroupSeasons, bGroupServers, bGroupGametypes, bGr
 }
 
 
-export async function updateUniqueMatchCominationsPlayerCount(){
+export function updateUniqueMatchCominationsPlayerCount(){
 
     try{
 
-        await simpleQuery("BEGIN TRANSACTION");
+        simpleQuery("BEGIN TRANSACTION");
 
         const query = `
         WITH match_rows AS MATERIALIZED (
@@ -578,7 +578,7 @@ export async function updateUniqueMatchCominationsPlayerCount(){
         UNION ALL ${getTotalPlayersQuery(true,true,true,true)}
         `;
 
-        const result = await simpleQuery(query);
+        const result = simpleQuery(query);
     
 
         const updateQuery = `UPDATE nstats_seasons_unique_match_combinations SET total_players=? WHERE season_id=? AND server_id=? AND gametype_id=? AND map_id=?`;
@@ -593,19 +593,19 @@ export async function updateUniqueMatchCominationsPlayerCount(){
             ]);
         }
 
-        await bulkUpdate(updateQuery, insertVars, false);
+        bulkUpdate(updateQuery, insertVars, false);
 
-        await simpleQuery("COMMIT");
+        simpleQuery("COMMIT");
 
     }catch(err){
         console.trace(err);
-        await simpleQuery("ROLLBACK");
+        simpleQuery("ROLLBACK");
     }
 
 
 }
 
-async function calculateSeasonUniqueCombinations(seasonId){
+function calculateSeasonUniqueCombinations(seasonId){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`SeasonId must be a valid integer`);
@@ -639,12 +639,12 @@ async function calculateSeasonUniqueCombinations(seasonId){
     UNION ALL ${createTotalsQuery(seasonId, false, false, false)}    
     `;
 
-    return await simpleQuery(query, vars);
+    return simpleQuery(query, vars);
 }
 
-export async function updateSeasonUniqueCombinations(seasonId){
+export function updateSeasonUniqueCombinations(seasonId){
 
-    const totals = await calculateSeasonUniqueCombinations(seasonId);
+    const totals = calculateSeasonUniqueCombinations(seasonId);
 
     const insertVars = totals.map((t) =>{
 
@@ -665,7 +665,7 @@ export async function updateSeasonUniqueCombinations(seasonId){
     const columns = ["season_id", "server_id", "gametype_id", "map_id", "matches", "playtime", "first_match", "last_match", "total_players"];
     const conflicts = ["season_id","server_id","gametype_id", "map_id"];
 
-    await sqlInsertOnDuplicateUpdate("nstats_seasons_unique_match_combinations", columns, insertVars, conflicts);
+    sqlInsertOnDuplicateUpdate("nstats_seasons_unique_match_combinations", columns, insertVars, conflicts);
 }
 
 
@@ -674,14 +674,14 @@ export async function updateSeasonUniqueCombinations(seasonId){
  * @param {*} seasonId 
  * @returns 
  */
-export async function calculateSeasonStats(seasonId){
+export function calculateSeasonStats(seasonId){
 
-    await updateSeasonUniqueCombinations(seasonId);
+    updateSeasonUniqueCombinations(seasonId);
 
 }
 
 
-async function getSeasonObjectStats(seasonId, maxServers, maxGametypes, maxMaps){
+function getSeasonObjectStats(seasonId, maxServers, maxGametypes, maxMaps){
 
 
     const serversQuery = `SELECT * FROM(
@@ -737,7 +737,7 @@ async function getSeasonObjectStats(seasonId, maxServers, maxGametypes, maxMaps)
     `;
 
 
-    const result = await simpleQuery(serversQuery, [seasonId, maxServers, seasonId, maxGametypes, seasonId, maxMaps]);
+    const result = simpleQuery(serversQuery, [seasonId, maxServers, seasonId, maxGametypes, seasonId, maxMaps]);
 
 
     const servers = [];
@@ -764,13 +764,13 @@ async function getSeasonObjectStats(seasonId, maxServers, maxGametypes, maxMaps)
 }
 
 
-export async function getSeasonBasicObjectStats(seasonId, maxServers, maxGametypes, maxMaps){
+export function getSeasonBasicObjectStats(seasonId, maxServers, maxGametypes, maxMaps){
 
     seasonId = parseInt(seasonId);
 
     if(seasonId !== seasonId) throw new Error(`SeasonId must be a valid integer`);
 
-    const {servers, gametypes, maps} = await getSeasonObjectStats(seasonId, maxServers, maxGametypes, maxMaps);
+    const {servers, gametypes, maps} = getSeasonObjectStats(seasonId, maxServers, maxGametypes, maxMaps);
     
 
     const mapNames = [];
@@ -779,13 +779,13 @@ export async function getSeasonBasicObjectStats(seasonId, maxServers, maxGametyp
         mapNames.push(maps[i].name);
     }
 
-    await setMatchResultsMapImages(maps, "name");
+    setMatchResultsMapImages(maps, "name");
 
     return {servers, gametypes, maps}
 }
 
 
-export async function getSeasonUniqueMatchCombinations(seasonId, bIncludeAllTime){
+export function getSeasonUniqueMatchCombinations(seasonId, bIncludeAllTime){
 
     seasonId = parseInt(seasonId);
 
@@ -823,7 +823,7 @@ export async function getSeasonUniqueMatchCombinations(seasonId, bIncludeAllTime
     ${where} ORDER BY map_name ASC`;
 
    
-    return await simpleQuery(query, vars);
+    return simpleQuery(query, vars);
    
 }
 
@@ -853,7 +853,7 @@ function setSearchWhereAndVars(serverId, gametypeId, mapId){
     
 }
 
-async function getTotalPossibleMatches(seasonId, serverId, gametypeId, mapId){
+function getTotalPossibleMatches(seasonId, serverId, gametypeId, mapId){
 
     const {where, vars} = setSearchWhereAndVars(serverId, gametypeId, mapId);
 
@@ -861,14 +861,14 @@ async function getTotalPossibleMatches(seasonId, serverId, gametypeId, mapId){
     const query = `SELECT COUNT(*) as total_matches FROM nstats_matches WHERE season_id=?${where}`;
 
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
 
     return result[0].total_matches;
 
 }
 
-export async function searchSeasonMatches(seasonId, serverId, gametypeId, mapId, dirtyPage, dirtyPerPage){
+export function searchSeasonMatches(seasonId, serverId, gametypeId, mapId, dirtyPage, dirtyPerPage){
 
     serverId = parseInt(serverId);
     if(serverId !== serverId) throw new Error(`ServerId must be a valid integer`);
@@ -913,13 +913,13 @@ export async function searchSeasonMatches(seasonId, serverId, gametypeId, mapId,
     vars.push(start, perPage);
     
 
-    const [result, totalResults] = await  Promise.all([
+    const [result, totalResults] = [
         simpleQuery(query, vars), 
         getTotalPossibleMatches(seasonId, serverId, gametypeId, mapId)
-    ]);
+    ];
     
 
-    await setMatchResultsMapImages(result);
+    setMatchResultsMapImages(result);
 
 
 
@@ -927,22 +927,22 @@ export async function searchSeasonMatches(seasonId, serverId, gametypeId, mapId,
 }
 
 
-export async function seasonGetAllGametypeIds(seasonId){
+export function seasonGetAllGametypeIds(seasonId){
 
     const query = `SELECT DISTINCT gametype_id FROM nstats_seasons_unique_match_combinations WHERE season_id=?`;
 
-    const result = await simpleQuery(query, [seasonId]);
+    const result = simpleQuery(query, [seasonId]);
     
     return result.map((r) =>{
         return r.gametype_id
     });
 }
 
-export async function seasonGetAllMapIds(seasonId){
+export function seasonGetAllMapIds(seasonId){
 
     const query = `SELECT DISTINCT map_id FROM nstats_seasons_unique_match_combinations WHERE season_id=?`;
 
-    const result = await simpleQuery(query, [seasonId]);
+    const result = simpleQuery(query, [seasonId]);
     
     return result.map((r) =>{
         return r.map_id
@@ -950,7 +950,7 @@ export async function seasonGetAllMapIds(seasonId){
 }
 
 
-export async function seasonGetAllMapNames(seasonId){
+export function seasonGetAllMapNames(seasonId){
 
     seasonId = parseInt(seasonId);
 
@@ -967,7 +967,7 @@ export async function seasonGetAllMapNames(seasonId){
         vars.push(seasonId);
     }
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     const data = {};
     for(let i = 0; i < result.length; i++){
@@ -979,7 +979,7 @@ export async function seasonGetAllMapNames(seasonId){
     return data;
 }
 
-export async function seasonGetAllGametypeNames(seasonId){
+export function seasonGetAllGametypeNames(seasonId){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be valid integer`);
@@ -995,7 +995,7 @@ export async function seasonGetAllGametypeNames(seasonId){
         vars.push(seasonId);
     }
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     const data = {};
     
@@ -1010,7 +1010,7 @@ export async function seasonGetAllGametypeNames(seasonId){
 }
 
 
-async function deleteAllPlayerSeasonData(seasonId){
+function deleteAllPlayerSeasonData(seasonId){
 
     const tables = [
         
@@ -1030,50 +1030,50 @@ async function deleteAllPlayerSeasonData(seasonId){
     
         const query = `DELETE FROM ${t} WHERE season_id=?`;
 
-        await simpleQuery(query, [seasonId]);
+        simpleQuery(query, [seasonId]);
     }
 }
 
 
-async function deleteSeasonUniqueMatchCombinations(seasonId){
+function deleteSeasonUniqueMatchCombinations(seasonId){
 
     const query = `DELETE FROM nstats_seasons_unique_match_combinations WHERE season_id=?`;
 
-    return await simpleQuery(query, [seasonId]);
+    return simpleQuery(query, [seasonId]);
 }
 
 
-async function replaceMatchesSeasonId(find, replace){
+function replaceMatchesSeasonId(find, replace){
 
     const query = `UPDATE nstats_matches SET season_id=? WHERE season_id=?`;
 
-    return await simpleQuery(query, [replace, find]);
+    return simpleQuery(query, [replace, find]);
 }
 
-export async function deleteSeason(seasonId){
+export function deleteSeason(seasonId){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be a valid integer.`);
     if(seasonId === 0) throw new Error(`You can not delete season 0.`);
 
-    await deleteAllPlayerSeasonData(seasonId);
-    await deleteSeasonUniqueMatchCombinations(seasonId);
-    await deleteAllMapWeaponsTotals(seasonId);
-    await replaceMatchesSeasonId(seasonId, 0);
+    deleteAllPlayerSeasonData(seasonId);
+    deleteSeasonUniqueMatchCombinations(seasonId);
+    deleteAllMapWeaponsTotals(seasonId);
+    replaceMatchesSeasonId(seasonId, 0);
 
-    await simpleQuery(`DELETE FROM nstats_seasons WHERE id=?`, [seasonId]);
+    simpleQuery(`DELETE FROM nstats_seasons WHERE id=?`, [seasonId]);
 
     return {"message": "passed"};
 }
 
 
-async function recalculateSeasonPlayerTotals(seasonId){
+function recalculateSeasonPlayerTotals(seasonId){
 
-    await updateAllPlayerTotalsSingleSeason(seasonId);
+    updateAllPlayerTotalsSingleSeason(seasonId);
     //await ctfRecalculatePlayerTotals(seasonId);
-    await weaponsUpdatePlayerTotals(null, seasonId)
+    weaponsUpdatePlayerTotals(null, seasonId)
 
-    await playerWeaponDamageRecalculateSeasonTotals(seasonId);
+    playerWeaponDamageRecalculateSeasonTotals(seasonId);
     /*
     TODO:
     X nstats_player_totals
@@ -1093,21 +1093,21 @@ async function recalculateSeasonPlayerTotals(seasonId){
 }
 
 
-async function assignSeasonIdToMatchesInRange(seasonId, startDate, endDate){
+function assignSeasonIdToMatchesInRange(seasonId, startDate, endDate){
 
     const query = `UPDATE nstats_matches SET season_id=? WHERE date>=? AND date<=?`;
 
-    return await simpleQuery(query, [seasonId, startDate, endDate]);  
+    return simpleQuery(query, [seasonId, startDate, endDate]);  
 }
 
-async function removeSeasonIdFromMatches(seasonId){
+function removeSeasonIdFromMatches(seasonId){
 
     const query = `UPDATE nstats_matches SET season_id=0 WHERE season_id=?`;
 
-    return await simpleQuery(query, [seasonId]);
+    return simpleQuery(query, [seasonId]);
 }
 
-export async function recalculateSeason(seasonId){
+export function recalculateSeason(seasonId){
 
     new Message(`Recalculate season with id of ${seasonId}`,"note");
 
@@ -1115,64 +1115,64 @@ export async function recalculateSeason(seasonId){
     if(seasonId !== seasonId) throw new Error(`seasonId must be a valid integer.`);
     if(seasonId === 0){
 
-        await calculateSeasonStats(seasonId);
+        calculateSeasonStats(seasonId);
         return;
         //throw new Error(`You can not delete season 0.`);
 
     }
 
-    const seasonInfo = await getSeasonById(seasonId);
+    const seasonInfo = getSeasonById(seasonId);
     if(seasonInfo === null) throw new Error(`season doesn't exist`);
 
     new Message(`recalculateSeasons ${seasonInfo.name}`,"note");
 
 
     //just incase season start and or end date have been modified to avoid stragglers
-    await removeSeasonIdFromMatches(seasonId);
-    await assignSeasonIdToMatchesInRange(seasonId, seasonInfo.start_date, seasonInfo.end_date);
+    removeSeasonIdFromMatches(seasonId);
+    assignSeasonIdToMatchesInRange(seasonId, seasonInfo.start_date, seasonInfo.end_date);
 
-    await deleteSeasonUniqueMatchCombinations(seasonId);
-    await calculateSeasonStats(seasonId);
+    deleteSeasonUniqueMatchCombinations(seasonId);
+    calculateSeasonStats(seasonId);
 
-    await deleteAllPlayerSeasonData(seasonId);
+    deleteAllPlayerSeasonData(seasonId);
     
-    await deleteAllMapWeaponsTotals(seasonId);
+    deleteAllMapWeaponsTotals(seasonId);
 
 
-    await recalculateSeasonPlayerTotals(seasonId);
+    recalculateSeasonPlayerTotals(seasonId);
 
-    const ctfLeagueSettings = await getLeagueSiteSettings();
-    await ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings);
+    const ctfLeagueSettings = getLeagueSiteSettings();
+    ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings);
  
-    await recalculateSeasonRankings(seasonId);
+    recalculateSeasonRankings(seasonId);
 
     new Message(`Finished recalculating season data for ${seasonInfo.name}`,"pass");
 
     
 }
 
-export async function seasonsDeleteGametypeStats(gametypeId){
+export function seasonsDeleteGametypeStats(gametypeId){
 
     const vars = [gametypeId];
 
     const comboQuery = `DELETE FROM nstats_seasons_unique_match_combinations WHERE gametype_id=?`;
 
-    await simpleQuery(comboQuery, vars);
+    simpleQuery(comboQuery, vars);
     
 }
 
-export async function seasonsDeleteMapStats(mapId){
+export function seasonsDeleteMapStats(mapId){
 
     const vars = [mapId];
 
     const comboQuery = `DELETE FROM nstats_seasons_unique_match_combinations WHERE map_id=?`;
 
-    await simpleQuery(comboQuery, vars);
+    simpleQuery(comboQuery, vars);
 
 }
 
 
-export async function debugCheckForOrphanedData(){
+export function debugCheckForOrphanedData(){
 
 
     const tables = [
@@ -1196,24 +1196,24 @@ export async function debugCheckForOrphanedData(){
         const table = tables[i];
         const query = `SELECT COUNT(*) as total_rows FROM ${table} WHERE season_id !=0 AND season_id NOT IN(SELECT id FROM nstats_seasons)`;
 
-        console.log(await simpleQuery(query));
+        console.log(simpleQuery(query));
     }
 }
 
-export async function getPlayerActiveSeasons(playerId){
+export function getPlayerActiveSeasons(playerId){
 
     const query = `SELECT DISTINCT season_id FROM nstats_player_totals WHERE player_id=? AND season_id!=0`;
 
-    const result = await simpleQuery(query, [playerId]);
+    const result = simpleQuery(query, [playerId]);
 
     return result.map((r) =>{ return r.season_id});
 }
 
-async function mergeServersGetAffectedSeasons(oldId){
+function mergeServersGetAffectedSeasons(oldId){
 
     const query = `SELECT DISTINCT season_id FROM nstats_seasons_unique_match_combinations WHERE server_id=?`;
 
-    const result = await simpleQuery(query, [oldId]);
+    const result = simpleQuery(query, [oldId]);
 
     return result.map((r) =>{
         return r.season_id;
@@ -1225,35 +1225,35 @@ async function mergeServersGetAffectedSeasons(oldId){
  * @param {*} oldId 
  * @param {*} newId 
  */
-export async function seasonsMergeServers(oldId, newId){
+export function seasonsMergeServers(oldId, newId){
 
     const tables = [
         `nstats_seasons_unique_match_combinations`,
     ];
 
-    const seasonIds = await mergeServersGetAffectedSeasons(oldId);
+    const seasonIds = mergeServersGetAffectedSeasons(oldId);
 
     for(let i = 0; i < tables.length; i++){
 
         const t = tables[i];
 
-        await simpleQuery(`DELETE FROM ${t} WHERE server_id=?`, [oldId]);
+        simpleQuery(`DELETE FROM ${t} WHERE server_id=?`, [oldId]);
     }
 
 
     for(let i = 0; i < seasonIds.length; i++){
 
-        await calculateSeasonStats(seasonIds[i]);
+        calculateSeasonStats(seasonIds[i]);
     }
 }
 
-export async function seasonsGetMatchesSeasonIds(matchIds){
+export function seasonsGetMatchesSeasonIds(matchIds){
 
     if(matchIds.length === 0) return {};
 
     const query = `SELECT id,season_id FROM nstats_match WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [matchIds]);
+    const result = simpleQuery(query, [matchIds]);
 
     const data = {};
 
@@ -1314,7 +1314,7 @@ export function seasonGetYearStartAndEndDate(year){
     return {startDate, endDate}
 }
 
-async function createAutoSeasonFromExistingData(seasonsSettings){
+function createAutoSeasonFromExistingData(seasonsSettings){
 
 
     const mode = seasonsSettings["Automatic Seasons Timeframe"].value;
@@ -1326,19 +1326,19 @@ async function createAutoSeasonFromExistingData(seasonsSettings){
 
     if(mode === "month"){
 
-        found = await simpleQuery(`SELECT DISTINCT strftime('%m', date) as month, strftime('%Y', date) as year FROM nstats_matches`);
+        found = simpleQuery(`SELECT DISTINCT strftime('%m', date) as month, strftime('%Y', date) as year FROM nstats_matches`);
         
         for(let i = 0; i < found.length; i++){
 
             const monthIndex = parseInt(found[i].month) - 1;
             const {startDate, endDate} = seasonGetMonthStartAndEndDate(found[i].year, monthIndex);
 
-            await simpleQuery(query, [startDate, endDate, `${getMonthName(monthIndex, true)} ${found[i].year}`]);
+            simpleQuery(query, [startDate, endDate, `${getMonthName(monthIndex, true)} ${found[i].year}`]);
         }
 
     }else if(mode === "week"){
         
-        found = await simpleQuery(`SELECT DISTINCT CEIL(strftime('%j', date) / 7) as week, strftime('%Y', date) as year FROM nstats_matches`);
+        found = simpleQuery(`SELECT DISTINCT CEIL(strftime('%j', date) / 7) as week, strftime('%Y', date) as year FROM nstats_matches`);
 
         for(let i = 0; i < found.length; i++){
 
@@ -1350,19 +1350,19 @@ async function createAutoSeasonFromExistingData(seasonsSettings){
 
             if(f.week > 51) f.week = 51;
 
-            await simpleQuery(query, [startDate, endDate, `Week ${f.week + 1} of ${f.year}`]);
+            simpleQuery(query, [startDate, endDate, `Week ${f.week + 1} of ${f.year}`]);
         }
 
     }else if(mode === "year"){
 
-        found = await simpleQuery(`SELECT DISTINCT strftime('%Y', date) as year FROM nstats_matches`);
+        found = simpleQuery(`SELECT DISTINCT strftime('%Y', date) as year FROM nstats_matches`);
 
         for(let i = 0; i < found.length; i++){
 
             const f = found[i];
 
             const {startDate, endDate} = seasonGetYearStartAndEndDate(f.year);
-            await simpleQuery(query, [startDate, endDate, f.year]);
+            simpleQuery(query, [startDate, endDate, f.year]);
         }
 
     }else{
@@ -1370,12 +1370,12 @@ async function createAutoSeasonFromExistingData(seasonsSettings){
         throw new Error("Unknown mode passed to createAutoSeasonFromExistingData");
     }
     //console.log(found);
-    //console.log(await simpleQuery(`SELECT date(date) as fart_flaps,strftime('%j') as day_of_year,strftime('%j') / 7 as week_of_year FROM nstats_matches`));
+    //console.log(simpleQuery(`SELECT date(date) as fart_flaps,strftime('%j') as day_of_year,strftime('%j') / 7 as week_of_year FROM nstats_matches`));
 }
 
-export async function seasonGetAutoSeasonTimeFrame(){
+export function seasonGetAutoSeasonTimeFrame(){
 
-    const result = await simpleQuery(`SELECT value FROM nstats_seasons_settings WHERE name = 'Automatic Seasons Timeframe'`);
+    const result = simpleQuery(`SELECT value FROM nstats_seasons_settings WHERE name = 'Automatic Seasons Timeframe'`);
 
     if(result.length === 0) throw new Error(`Missing Automatic Seasons Timeframe setting`);
 
@@ -1386,7 +1386,7 @@ export async function seasonGetAutoSeasonTimeFrame(){
 /**
  * Set all match season_ids to 0
  */
-async function resetAllMatchSeasonIds(){
+function resetAllMatchSeasonIds(){
 
 
     try{
@@ -1411,7 +1411,7 @@ async function resetAllMatchSeasonIds(){
 
 
 
-    //await simpleQuery(`UPDATE nstats_matches SET season_id=0`);
+    // simpleQuery(`UPDATE nstats_matches SET season_id=0`);
 
     /*const promises = [];
 
@@ -1424,9 +1424,9 @@ async function resetAllMatchSeasonIds(){
     await Promise.all(promises);*/
 }
 
-export async function seasonsDeleteAllCreateAuto(){
+export function seasonsDeleteAllCreateAuto(){
 
-    await simpleQuery(`BEGIN TRANSACTION`);
+    simpleQuery(`BEGIN TRANSACTION`);
 
     try{
 
@@ -1434,14 +1434,14 @@ export async function seasonsDeleteAllCreateAuto(){
 
         //new
 
-        await resetAllMatchSeasonIds();
-        await simpleQuery("COMMIT");
+        resetAllMatchSeasonIds();
+        simpleQuery("COMMIT");
         
         return;
 
         //old
 
-        const seasonIds = await getAllSeasonIds(true);
+        const seasonIds = getAllSeasonIds(true);
 
         const deletePromises = [];
 
@@ -1450,35 +1450,35 @@ export async function seasonsDeleteAllCreateAuto(){
             deletePromises.push(deleteSeason(seasonIds[i]));
         }
 
-        await Promise.all(deletePromises);
+        Promise.all(deletePromises);
 
-        const seasonsSettings = await getSeasonsSettings();
+        const seasonsSettings = getSeasonsSettings();
 
-        await createAutoSeasonFromExistingData(seasonsSettings);
+        createAutoSeasonFromExistingData(seasonsSettings);
 
-        const newSeasons = await getAllSeasonIds(true);
+        const newSeasons = getAllSeasonIds(true);
 
         for(let i = 0; i < newSeasons.length; i++){
             
-            await recalculateSeason(newSeasons[i]);
+            recalculateSeason(newSeasons[i]);
         }
 
-        await simpleQuery("COMMIT");
+        simpleQuery("COMMIT");
 
 
         //must be called as recalculate season itself doesnt calculate this
-        await updateUniqueMatchCominationsPlayerCount();
+        updateUniqueMatchCominationsPlayerCount();
 
         
 
     }catch(err){
 
-        await simpleQuery("ROLLBACK");
+        simpleQuery("ROLLBACK");
     }
 }
 
 
-export async function getSeasonDateStats(seasonId){
+export function getSeasonDateStats(seasonId){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be an interger`);
@@ -1507,46 +1507,5 @@ export async function getSeasonDateStats(seasonId){
     UNION ALL SELECT 0 as year,hour,'hour',COUNT(*),SUM(playtime) FROM date_info GROUP BY hour
     `;
 
-    return await simpleQuery(query, vars);
+    return simpleQuery(query, vars);
 }
-
-/*
-export async function getSeasonDateStats(seasonId){
-
-    //probably be faster to use a CTE of nstats_matches and generate the different stats, and the SUM(x) of cte rows instead of scanning m,atches table 4 times
-    const query = `SELECT COUNT(*) as total_matches,SUM(playtime) as playtime, strftime('%m', date) as value, 'month' as type FROM nstats_matches GROUP BY value
-    UNION ALL SELECT COUNT(*) as total_matches, SUM(playtime) as playtime,strftime('%e', date) as value, 'day_of_month' as type FROM nstats_matches GROUP BY value
-    UNION ALL SELECT COUNT(*) as total_matches, SUM(playtime) as playtime,strftime('%w', date) as value, 'day_of_week' as type FROM nstats_matches GROUP BY value
-    UNION ALL SELECT COUNT(*) as total_matches, SUM(playtime) as playtime,strftime('%k', date) as value, 'hour' as type FROM nstats_matches GROUP BY value
-    `;
-
-
-    const result = await simpleQuery(query);
-
-    const data = {
-        "month": {},
-        "dayOfWeek": {},
-        "dayOfMonth": {}
-    };
-
-    for(let i = 0; i < result.length; i++){
-
-        const r = result[i];
-
-        const t = r.type;
-
-        const {value,type, ...cleanData} = r;
-
-        if(t === "day_of_month"){
-            data.dayOfMonth[parseInt(r.value)] = cleanData
-        }else if(t === "day_of_week"){
-            data.dayOfWeek[parseInt(r.value)] = cleanData;
-        }else if(t === "month"){
-            data.month[parseInt(r.value)] = cleanData;
-        }
-    }
-
-
-    return data;
-
-}*/

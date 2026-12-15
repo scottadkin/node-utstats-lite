@@ -15,7 +15,7 @@ export const DEFAULT_SETTINGS = [
 ];
 
 
-async function bCTFSettingExist(name){
+function bCTFSettingExist(name){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_ctf_league_settings WHERE name=?`;
 
@@ -24,7 +24,7 @@ async function bCTFSettingExist(name){
     return result[0].total_rows > 0;
 }
 
-export async function insertDefaultCTFLeagueSettings(){
+export function insertDefaultCTFLeagueSettings(){
 
     const query = `INSERT INTO nstats_ctf_league_settings VALUES(NULL,?,?,?)`;
 
@@ -32,7 +32,7 @@ export async function insertDefaultCTFLeagueSettings(){
 
         const s = DEFAULT_SETTINGS[i];
 
-        if(!await bCTFSettingExist(s.name)){
+        if(!bCTFSettingExist(s.name)){
             
             simpleQuery(query, [s.name, s.type, s.value]);
         }
@@ -40,7 +40,7 @@ export async function insertDefaultCTFLeagueSettings(){
 }
 
 
-async function getMapTotalPossibleResults(mapId, gametypeId, minDate, seasonId){
+function getMapTotalPossibleResults(mapId, gametypeId, minDate, seasonId){
 
     const query = `SELECT COUNT(*) as total_players FROM nstats_player_ctf_league WHERE map_id=? 
     AND gametype_id=? AND last_match>=? AND season_id=? ORDER BY points DESC, wins DESC, draws DESC, losses ASC, cap_offset ASC`;
@@ -50,7 +50,7 @@ async function getMapTotalPossibleResults(mapId, gametypeId, minDate, seasonId){
     return result[0].total_players;
 }
 
-export async function getMapCTFTable(mapId, gametypeId, page, perPage, timeRange, seasonId){
+export function getMapCTFTable(mapId, gametypeId, page, perPage, timeRange, seasonId){
 
     page--;
     if(page < 0) page = 0;
@@ -64,7 +64,7 @@ export async function getMapCTFTable(mapId, gametypeId, page, perPage, timeRange
     const now = new Date();
     const minDate = new Date(now - 60 * 60 * 24 * 1000 * timeRange);
 
-    const totalMatches = await getMapTotalPossibleResults(mapId, gametypeId, minDate, seasonId);
+    const totalMatches = getMapTotalPossibleResults(mapId, gametypeId, minDate, seasonId);
 
     if(totalMatches === 0) return {"data": [], "totalResults": 0};
 
@@ -106,7 +106,7 @@ export async function getMapCTFTable(mapId, gametypeId, page, perPage, timeRange
     return {"data": result, "totalResults": totalMatches};
 }
 
-export async function getLeagueSiteSettings(){
+export function getLeagueSiteSettings(){
 
     const query = `SELECT name,type,value FROM nstats_ctf_league_settings`;
 
@@ -136,7 +136,7 @@ export async function getLeagueSiteSettings(){
 
 
 
-export async function updateSettings(data){
+export function updateSettings(data){
 
     const query = `UPDATE nstats_ctf_league_settings SET value=? WHERE name=?`;
 
@@ -150,20 +150,20 @@ export async function updateSettings(data){
     }
 }
 
-export async function ctfLeagueRefreshAllLeagueTables(){
+export function ctfLeagueRefreshAllLeagueTables(){
 
-    const [settings, seasonIds] = await Promise.all([getLeagueSiteSettings(), getAllSeasonIds(false)]);
+    const [settings, seasonIds] = [getLeagueSiteSettings(), getAllSeasonIds(false)];
 
     for(let i = 0; i < seasonIds.length; i++){
 
         const sId = seasonIds[i];
-        await ctfLeagueRecalculateSeasonAllTables(sId, settings);
+        ctfLeagueRecalculateSeasonAllTables(sId, settings);
 
     }
     
 }
 
-export async function getPlayerMapsLeagueData(playerId, seasonId){
+export function getPlayerMapsLeagueData(playerId, seasonId){
 
     const pT = "nstats_player_ctf_league";
     const mT = "nstats_maps";
@@ -192,7 +192,7 @@ export async function getPlayerMapsLeagueData(playerId, seasonId){
 /**
 * Only return gametypes with mapId=0
 */
-export async function getUniqueGametypeLeagues(seasonId){
+export function getUniqueGametypeLeagues(seasonId){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be a valid integer`);
@@ -218,7 +218,7 @@ export async function getUniqueGametypeLeagues(seasonId){
     return {"gametypeIds": ids, names};
 }
 
-export async function getUniqueMapLeagues(seasonId, gametypeId){
+export function getUniqueMapLeagues(seasonId, gametypeId){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be a valid integer`);
@@ -256,7 +256,7 @@ export async function getUniqueMapLeagues(seasonId, gametypeId){
 }
 
 
-export async function ctfLeagueGetLatestMapGametypePlayed(seasonId){
+export function ctfLeagueGetLatestMapGametypePlayed(seasonId){
 
     const query = `SELECT gametype_id,map_id FROM nstats_player_ctf_league WHERE map_id!=0 AND gametype_id!=0 AND season_id=? ORDER by id DESC LIMIT 1`;
 
@@ -267,7 +267,7 @@ export async function ctfLeagueGetLatestMapGametypePlayed(seasonId){
     return null;
 }
 
-export async function getTotalEntries(seasonId, gametypeId, mapId){
+export function getTotalEntries(seasonId, gametypeId, mapId){
 
     const query = `SELECT COUNT(*) as total_matches FROM nstats_player_ctf_league WHERE gametype_id=? AND map_id=? AND season_id=?`;
 
@@ -278,7 +278,7 @@ export async function getTotalEntries(seasonId, gametypeId, mapId){
     return 0;
 }
 
-export async function getSingleCTFLeague(seasonId, gametypeId, mapId, dirtyPage, dirtyPerPage){
+export function getSingleCTFLeague(seasonId, gametypeId, mapId, dirtyPage, dirtyPerPage){
 
     const [page, perPage, start] = sanitizePagePerPage(dirtyPage, dirtyPerPage);
 
@@ -291,7 +291,7 @@ export async function getSingleCTFLeague(seasonId, gametypeId, mapId, dirtyPage,
         return p.player_id;
     }))];
 
-    const playerNames = await getBasicPlayerInfo(playerIds);
+    const playerNames = getBasicPlayerInfo(playerIds);
 
     for(let i = 0; i < result.length; i++){
 
@@ -299,13 +299,13 @@ export async function getSingleCTFLeague(seasonId, gametypeId, mapId, dirtyPage,
         r.player = getPlayer(playerNames, r.player_id);
     }
 
-    const totalRows = await getTotalEntries(seasonId, gametypeId, mapId);
+    const totalRows = getTotalEntries(seasonId, gametypeId, mapId);
 
     return {"data": result, totalRows};
 }
 
 
-export async function getMapUniqueGametypeLeagues(mapId, timeframe, seasonId){
+export function getMapUniqueGametypeLeagues(mapId, timeframe, seasonId){
 
     timeframe = parseInt(timeframe);
     if(timeframe !== timeframe) throw new Error("Timeframe must be an integer");
@@ -331,7 +331,7 @@ export async function getMapUniqueGametypeLeagues(mapId, timeframe, seasonId){
 
 }
 
-export async function adminGetAllCTFLeagueSettings(){
+export function adminGetAllCTFLeagueSettings(){
 
     const query = `SELECT * FROM nstats_ctf_league_settings`;
 
@@ -343,7 +343,7 @@ export async function adminGetAllCTFLeagueSettings(){
  * update by id
  * @param {*} changes array of changes id => value
  */
-export async function adminUpdateCTFLeagueSettings(changes){
+export function adminUpdateCTFLeagueSettings(changes){
 
     if(changes.length === 0) return;
 
@@ -388,11 +388,11 @@ function getCTFLeagueRestrictions(seasonInfo, settings){
     return {maxMatches, cutOffDate, seasonEndDate, maxDays}
 }
 
-export async function ctfLeagueDeleteMatch(seasonId){
+export function ctfLeagueDeleteMatch(seasonId){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be a valid integer`);
-    const settings = await getLeagueSiteSettings();
+    const settings = getLeagueSiteSettings();
 
     if(settings["Maximum Match Age In Days"] === undefined){
         throw new Error(`CTF League Missing Setting, Maximum Match Age In Days`);
@@ -400,21 +400,19 @@ export async function ctfLeagueDeleteMatch(seasonId){
 
     if(settings["Enable League"].value){
 
-        const recalPromises = [
-            ctfLeagueRecalculateSeasonAllTables(0, settings)
-        ];
+ 
+        ctfLeagueRecalculateSeasonAllTables(0, settings)
+    
 
         if(seasonId !== 0){
-            recalPromises.push(ctfLeagueRecalculateSeasonAllTables(seasonId, settings));
+            ctfLeagueRecalculateSeasonAllTables(seasonId, settings);
         }
     }
 
-
-    await Promise.all(recalPromises);
 }
 
 
-export async function sanitizeCTFLeaguePageReq(req, seasonId, pageSettings){
+export function sanitizeCTFLeaguePageReq(req, seasonId, pageSettings){
 
     const mode = req.query?.mode ?? pageSettings["Default Mode"] ?? "gametypes";
     let id = req.query?.id ?? "";
@@ -423,7 +421,7 @@ export async function sanitizeCTFLeaguePageReq(req, seasonId, pageSettings){
 
     if(id === "" && gId === ""){
 
-        const latestIds = await ctfLeagueGetLatestMapGametypePlayed(seasonId);
+        const latestIds = ctfLeagueGetLatestMapGametypePlayed(seasonId);
 
         if(latestIds !== null){
 
@@ -442,7 +440,7 @@ export async function sanitizeCTFLeaguePageReq(req, seasonId, pageSettings){
 
     if(perPage !== perPage) perPage = 25;
 
-    const leagueSettings = await getLeagueSiteSettings();
+    const leagueSettings = getLeagueSiteSettings();
 
     let maxMatchesPerPlayer = 0;
     let maxMatchAge = 0;
@@ -461,7 +459,7 @@ export async function sanitizeCTFLeaguePageReq(req, seasonId, pageSettings){
 }
 
 
-export async function setCTFLeaguePageMetaData(mode, gametypeNames, mapNames, id, gId, seasonInfo){
+export function setCTFLeaguePageMetaData(mode, gametypeNames, mapNames, id, gId, seasonInfo){
 
     let gametypeName = "Gametypes";
     let mapName = "Maps";
@@ -500,7 +498,7 @@ export async function setCTFLeaguePageMetaData(mode, gametypeNames, mapNames, id
 
     title += ` - CTF League`;
 
-    const brandingSettings = await getCategorySettings("Branding");
+    const brandingSettings = getCategorySettings("Branding");
     title = `${title} - ${brandingSettings?.["Site Name"] ?? "Node UTStats Lite"}`;
 
     return {title, subHeader}
@@ -579,12 +577,12 @@ function createCalculateTotalQuery(bGroupSeasons, bGroupGametypes, bGroupMaps, m
  * @param {Number} seasonId 
  * @param {Object} ctfLeagueSettings 
  */
-export async function ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings){
+export function ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be an integer`);
 
-    const seasonInfo = await getSeasonById(seasonId);
+    const seasonInfo = getSeasonById(seasonId);
     if(seasonInfo === null) throw new Error(`seasonInfo is null`);
 
     const restrictions = getCTFLeagueRestrictions(seasonInfo, ctfLeagueSettings);

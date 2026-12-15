@@ -329,9 +329,9 @@ async function main(ctfLeagueSettings, seasonsSettings){
 
     const start = performance.now();
 
-    const bAutoAssignHWIDToName = await bAutoForceNameToHWID();
+    const bAutoAssignHWIDToName = bAutoForceNameToHWID();
 
-    const logsFolderSettings = await getLogsFolderSettings();
+    const logsFolderSettings = getLogsFolderSettings();
 
     if(logsFolderSettings === null){
         new Message(`logsFolderSettings is null`,"error");
@@ -442,39 +442,38 @@ async function emptyPendingUpdates(){
 }
 
 
-async function calculateTotalsFromPendingUpdates(){
+function calculateTotalsFromPendingUpdates(){
 
     simpleQuery("BEGIN TRANSACTION");
 
     try{
  
 
-        const {seasons} = await getAllPendingUpdates();
+        const {seasons} = getAllPendingUpdates();
 
         const seasonStatPromises = [];
 
-        const leagueSettings = await getLeagueSiteSettings();
+        const leagueSettings = getLeagueSiteSettings();
 
         for(let i = 0; i < seasons.length; i++){
 
             const sId = seasons[i];
 
-            seasonStatPromises.push(calculateSeasonStats(sId));
+            calculateSeasonStats(sId);
         // seasonStatPromises.push(ctfLeagueRecalculateSeason(sId));
-            seasonStatPromises.push(recalculateSeasonRankings(sId));
-            seasonStatPromises.push(updatePlayerWeaponTotals(null, sId));
-            seasonStatPromises.push(ctfLeagueRecalculateSeasonAllTables(sId, leagueSettings))
+            recalculateSeasonRankings(sId);
+            updatePlayerWeaponTotals(null, sId);
+            ctfLeagueRecalculateSeasonAllTables(sId, leagueSettings);
         }
         
 
-        await Promise.all(seasonStatPromises);
-        await setAllMapWeaponTotals();
+        setAllMapWeaponTotals();
 
-        await recalculateAllPlayerTotals();
-        await ctfRecalculateAllPlayerTotals();
-        await classicWeaponStatsRecalculateAll();
+        recalculateAllPlayerTotals();
+        ctfRecalculateAllPlayerTotals();
+        classicWeaponStatsRecalculateAll();
 
-        await emptyPendingUpdates();
+        emptyPendingUpdates();
 
         simpleQuery("COMMIT");
 
@@ -489,17 +488,17 @@ async function calculateTotalsFromPendingUpdates(){
 
 async function startImport(){
 
-    const ctfLeagueSettings = await getLeagueSiteSettings();
-    const seasonsSettings = await getSeasonsSettings();
+    const ctfLeagueSettings = getLeagueSiteSettings();
+    const seasonsSettings = getSeasonsSettings();
 
     const importTotals = await main(ctfLeagueSettings, seasonsSettings);
 
-    const seasonIds = await getAllSeasonIds(false);
+    const seasonIds = getAllSeasonIds(false);
     
 
     if(bBatchUpdateLogs){
       
-        await calculateTotalsFromPendingUpdates();
+        calculateTotalsFromPendingUpdates();
     }
 
     //2.10.0 preview 5 update total unique players for every combinations for all time and every season
@@ -508,7 +507,7 @@ async function startImport(){
     if(importTotals.passed > 0){
         new Message(`Updating unique match combinations player count`,"note")
         const a = performance.now();
-        await updateUniqueMatchCominationsPlayerCount();
+        updateUniqueMatchCominationsPlayerCount();
         const b = performance.now();
         new Message(`UMCP took ${(b - a) * 0.001 }`,"note");
    
@@ -533,7 +532,7 @@ async function startImport(){
 
             new Message(`Refreshing CTFLeague tables for season ${seasonId}`,"note");
 
-            await ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings)
+            ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings)
 
         }
 
@@ -551,7 +550,7 @@ async function startImport(){
         "value": new Date(Date.now()).toISOString()
     }};
 
-    await updateSettings(newData);
+    updateSettings(newData);
 }
 
 

@@ -111,22 +111,22 @@ const DEFAULT_PAGE_SETTINGS = [
 ];
 
 
-export async function getAllSettings(){
+export function getAllSettings(){
 
     const query = `SELECT * FROM nstats_site_settings`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
 }
 
 
-async function updateSetting(id, value){
+function updateSetting(id, value){
 
     const query = `UPDATE nstats_site_settings SET setting_value=? WHERE id=?`;
 
-    return await simpleQuery(query, [value, id]);
+    return simpleQuery(query, [value, id]);
 }
 
-export async function updateSiteSettings(changes){
+export function updateSiteSettings(changes){
 
     if(changes.length === 0) return;
 
@@ -139,7 +139,7 @@ export async function updateSiteSettings(changes){
         if(c.value === undefined) continue;
 
         try{
-            const result = await updateSetting(c.id, c.value);
+            const result = updateSetting(c.id, c.value);
             passed++;
         }catch(err){
             failed++;
@@ -152,29 +152,29 @@ export async function updateSiteSettings(changes){
 }
 
 
-export async function bSettingExist(category, name){
+export function bSettingExist(category, name){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_site_settings WHERE category=? AND setting_name=?`;
 
-    const result = await simpleQuery(query, [category, name]);
+    const result = simpleQuery(query, [category, name]);
 
     return result[0].total_rows > 0;
 }
 
 
-export async function insertSetting(category, type, name, value){
+export function insertSetting(category, type, name, value){
 
     const query = `INSERT INTO nstats_site_settings VALUES(NULL,?,?,?,?)`;
 
-    await simpleQuery(query, [category, type, name, value]);
+    simpleQuery(query, [category, type, name, value]);
 }
 
 
-export async function getCategorySettings(category){
+export function getCategorySettings(category){
 
     const query = `SELECT setting_name,setting_value,setting_type FROM nstats_site_settings WHERE category=?`;
 
-    const result = await simpleQuery(query, [category]);
+    const result = simpleQuery(query, [category]);
 
     const data = {};
 
@@ -212,17 +212,17 @@ function bValidSetting(cat, name){
     return false;
 }
 
-async function deleteSettingById(id){
+function deleteSettingById(id){
 
-    return await simpleQuery(`DELETE FROM nstats_site_settings WHERE id=?`, [id]);
+    return simpleQuery(`DELETE FROM nstats_site_settings WHERE id=?`, [id]);
 }
 /**
  * 
  */
-async function deleteDeprecatedSettings(){
+function deleteDeprecatedSettings(){
 
 
-    const rawSettings = await getAllSettings();
+    const rawSettings = getAllSettings();
 
 
     for(let i = 0; i < rawSettings.length; i++){
@@ -231,7 +231,7 @@ async function deleteDeprecatedSettings(){
 
         if(!bValidSetting(s.category, s.setting_name)){
             new Message(`Found site setting that no longer exists(${s.category}.${s.setting_name}) Deleting`, "note");
-            await deleteSettingById(s.id);
+            deleteSettingById(s.id);
         }
     }
 }
@@ -239,7 +239,7 @@ async function deleteDeprecatedSettings(){
 /**
  * Adds missing page settings and deletes ones that no longer exist.
  */
-export async function cleanPageSettings(){
+export function cleanPageSettings(){
     
 
 
@@ -247,34 +247,34 @@ export async function cleanPageSettings(){
 
         const s = DEFAULT_PAGE_SETTINGS[i];
 
-        if(!await bSettingExist(s.category, s.name)){
-            await insertSetting(s.category, s.type, s.name, s.value);
+        if(!bSettingExist(s.category, s.name)){
+            insertSetting(s.category, s.type, s.name, s.value);
         }
     }
 
-    await deleteDeprecatedSettings();
+    deleteDeprecatedSettings();
 }
 
-async function deletePageSettings(page){
+function deletePageSettings(page){
 
     const query = `DELETE FROM nstats_site_settings WHERE category=?`;
 
-    await simpleQuery(query, [page]);
+    simpleQuery(query, [page]);
 }
 
-async function deleteAllPageSettings(){
+function deleteAllPageSettings(){
     const query = `DELETE FROM nstats_site_settings WHERE id>=0`;
 
-    await simpleQuery(query);
+    simpleQuery(query);
 }
 
-export async function restorePageSettings(page){
+export function restorePageSettings(page){
 
     page = page.toLowerCase();
 
     const pending = [];
 
-    await deletePageSettings(page);
+    deletePageSettings(page);
 
     for(let i = 0; i < DEFAULT_PAGE_SETTINGS.length; i++){
 
@@ -292,14 +292,14 @@ export async function restorePageSettings(page){
 
         const p = pending[i];
 
-        await insertSetting(p.category, p.type, p.name, p.value);
+        insertSetting(p.category, p.type, p.name, p.value);
     }
 }
 
 
-export async function restoreAllPageSettings(){
+export function restoreAllPageSettings(){
 
-    await deleteAllPageSettings();
+    deleteAllPageSettings();
 
     const insertVars = [];
 
@@ -312,15 +312,15 @@ export async function restoreAllPageSettings(){
         ]);
     }
 
-    await bulkInsert(`INSERT INTO nstats_site_settings (category, setting_type, setting_name, setting_value) VALUES ?`, insertVars);
+    bulkInsert(`INSERT INTO nstats_site_settings (category, setting_type, setting_name, setting_value) VALUES ?`, insertVars);
 }
 
 
-export async function getSiteWideTimeZone(){
+export function getSiteWideTimeZone(){
 
     const query = `SELECT setting_value FROM nstats_site_settings WHERE category='Date & Time' AND setting_name='Sitewide Time Zone'`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     if(result.length === 0) return null
 

@@ -3,11 +3,11 @@ import Message from "./message.mjs";
 import { seasonsMergeServers, updateUniqueMatchCominationsPlayerCount } from "./seasons.mjs";
 
 
-async function bServerExist(name){
+function bServerExist(name){
 
     const query = `SELECT COUNT(*) as total_servers FROM nstats_servers WHERE name=?`;
 
-    const result = await simpleQuery(query, [name]);
+    const result = simpleQuery(query, [name]);
 
     if(result[0].total_servers > 0) return true;
 
@@ -15,38 +15,38 @@ async function bServerExist(name){
 }
 
 
-async function createServer(name, ip, port){
+function createServer(name, ip, port){
 
     const query = `INSERT INTO nstats_servers VALUES(NULL,?,?,?)`;
 
-    const result = await sqlInsertReturnRowId(query, [name, ip, port]);
+    const result = sqlInsertReturnRowId(query, [name, ip, port]);
 
     return result;
 }
 
-async function getServerId(name){
+function getServerId(name){
 
     const query = `SELECT id FROM nstats_servers WHERE name=?`;
 
-    const result = await simpleQuery(query, [name]);
+    const result = simpleQuery(query, [name]);
 
     if(result.length === 0) return null;
 
     return result[0].id;
 }
 
-export async function updateServer(name, ip, port){
+export function updateServer(name, ip, port){
 
     let serverId = -1;
 
-    if(!await bServerExist(name)){
+    if(!bServerExist(name)){
 
         new Message(`Server does not exist`,"note");
-        serverId = await createServer(name, ip, port);
+        serverId = createServer(name, ip, port);
 
     }else{
 
-        serverId = await getServerId(name);
+        serverId = getServerId(name);
     }
 
     if(serverId === null) throw new Error("Failed to get server id");
@@ -55,13 +55,13 @@ export async function updateServer(name, ip, port){
 }
 
 
-export async function getServerNames(ids){
+export function getServerNames(ids){
 
     if(ids.length === 0) return {};
 
     const query = `SELECT id,name FROM nstats_servers WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [ids]);
+    const result = simpleQuery(query, [ids]);
 
     const data = {};
 
@@ -75,20 +75,7 @@ export async function getServerNames(ids){
     return data;
 }
 
-
-async function createServerTotals(serverId){
-
-    const query = `SELECT COUNT(*) as total_matches, MIN(date) as first_match, MAX(date) as last_match, SUM(playtime) as playtime
-    FROM nstats_matches WHERE server_id=?`;
-
-    const result = await simpleQuery(query, [serverId]);
-
-    if(result.length === 0) return null;
-
-    return result[0];
-}
-
-export async function getBasicList(){
+export function getBasicList(){
 
     const query = `SELECT s.id,s.name,s.port,s.ip,
     uc.first_match,uc.last_match,uc.playtime,uc.matches FROM nstats_servers AS s 
@@ -96,17 +83,17 @@ export async function getBasicList(){
     uc.server_id=s.id AND uc.season_id=0 AND uc.gametype_id=0 AND uc.map_id=0
     ORDER by s.name ASC`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
 }
 
 
-export async function getAllNames(bReturnArray){
+export function getAllNames(bReturnArray){
 
     if(bReturnArray === undefined) bReturnArray = false;
 
     const query = `SELECT id,name FROM nstats_servers`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     if(bReturnArray){
         result.unshift({"id": 0, "name": "All"});
@@ -127,15 +114,15 @@ export async function getAllNames(bReturnArray){
     return data;
 }
 
-export async function deleteServer(id){
+export function deleteServer(id){
 
     const query = `DELETE FROM nstats_servers WHERE id=?`;
 
-    return await simpleQuery(query, [id]);
+    return simpleQuery(query, [id]);
 }
 
 
-export async function mergeServers(oldId, newId){
+export function mergeServers(oldId, newId){
 
     oldId = parseInt(oldId);
     newId = parseInt(newId);
@@ -146,31 +133,31 @@ export async function mergeServers(oldId, newId){
     const query = `UPDATE nstats_matches SET server_id=? WHERE server_id=?`;
 
 
-    const result = await simpleQuery(query, [newId, oldId]);
+    const result = simpleQuery(query, [newId, oldId]);
 
     const rowsChanged = result.changedRows;
 
-    await seasonsMergeServers(oldId, newId);
+    seasonsMergeServers(oldId, newId);
 
-    await deleteServer(oldId);
+    deleteServer(oldId);
     //2.10.0 preview 5
-    await updateUniqueMatchCominationsPlayerCount();
+    updateUniqueMatchCominationsPlayerCount();
     
     return {rowsChanged}
 }
 
-async function bNameInUse(newName, ignoreId){
+function bNameInUse(newName, ignoreId){
 
     const query = `SELECT COUNT(*) as total_servers FROM nstats_servers WHERE name=? AND id!=?`;
 
-    const result = await simpleQuery(query, [newName, ignoreId]);
+    const result = simpleQuery(query, [newName, ignoreId]);
 
     return result[0].total_servers > 0;
 }
 
-export async function renameServer(targetId, newName){
+export function renameServer(targetId, newName){
 
-    if(await bNameInUse(newName, targetId)){
+    if(bNameInUse(newName, targetId)){
         return {"error": "Name already in use by another server"};
     }
 
@@ -184,7 +171,7 @@ export async function renameServer(targetId, newName){
 
     const query = `UPDATE nstats_servers SET name=? WHERE id=?`;
 
-    await simpleQuery(query,[newName, targetId]);
+    simpleQuery(query,[newName, targetId]);
 
     return {"message": "passed"};
 }

@@ -165,7 +165,7 @@ function getMaxTableQuery(seasonId, recordType, cleanStart, cleanPerPage, gamety
 }
 
 
-async function getTotalEntries(cleanMode, recordInfo, cleanGametypeId, cleanMapId, cleanMinimumMatchesPlayed, seasonId){
+function getTotalEntries(cleanMode, recordInfo, cleanGametypeId, cleanMapId, cleanMinimumMatchesPlayed, seasonId){
 
     if(recordInfo === null){
         throw new Error(`recordInfo is null getTotalEntries`);
@@ -208,27 +208,27 @@ async function getTotalEntries(cleanMode, recordInfo, cleanGametypeId, cleanMapI
 
     const vars = [seasonId, cleanGametypeId, cleanMapId, cleanMinimumMatchesPlayed];
     
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     return result[0].total_rows;
 
 }
 
-async function getPlayerMatchRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
+function getPlayerMatchRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
 
 
     if(recordInfo.group === "CTF"){
-        return await getPlayerMatchCTFRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId);
+        return getPlayerMatchCTFRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId);
     }
 
     const {query, vars} = getMaxTableQuery(seasonId, recordInfo.value, cleanStart, cleanPerPage, gametypeId, mapId, cleanMinimumMatchesPlayed);
 
 
 
-   const [data, totalResults] = await Promise.all([
+   const [data, totalResults] = [
         simpleQuery(query, vars), 
         getTotalEntries("player-match", recordInfo, gametypeId, mapId, cleanMinimumMatchesPlayed, seasonId)
-    ]);
+    ];
 
 
     return {data, totalResults};
@@ -243,7 +243,7 @@ function uniqueCombosSetsToArrays(data){
     }
 }
 
-export async function getUniqueGametypeMapCombinations(seasonId){
+export function getUniqueGametypeMapCombinations(seasonId){
 
     const query = `SELECT DISTINCT
     uc.server_id, 
@@ -262,7 +262,7 @@ export async function getUniqueGametypeMapCombinations(seasonId){
     LEFT JOIN nstats_maps as m ON uc.map_id = m.id
     WHERE uc.season_id=? AND uc.server_id!=0 AND uc.gametype_id!=0 AND uc.map_id!=0`;
 
-    const result = await simpleQuery(query, [seasonId]);
+    const result = simpleQuery(query, [seasonId]);
 
     const usedGametypes = new Set();
     const gametypes = [];
@@ -323,99 +323,99 @@ export async function getUniqueGametypeMapCombinations(seasonId){
         "domMaps": [...domMaps]};
 }
 
-async function getPlayerLifetimeCTFRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
+function getPlayerLifetimeCTFRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
 
 
     const {query, vars} = getTotalsCTFTableQuery(seasonId, recordInfo.value, gametypeId, mapId, cleanMinimumMatchesPlayed, cleanStart, cleanPerPage);
 
-    const [data, totalResults] = await Promise.all([
+    const [data, totalResults] = [
         simpleQuery(query, vars), 
         getTotalEntries("player-lifetime", recordInfo, gametypeId, mapId, cleanMinimumMatchesPlayed, seasonId)
-    ]);
+    ];
 
     return {data, totalResults}
 }
 
-async function getPlayerLifetimeRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
+function getPlayerLifetimeRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
 
     if(recordInfo.group === "CTF"){
-        return await getPlayerLifetimeCTFRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId);
+        return getPlayerLifetimeCTFRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId);
     }
     
     const {query, vars} = getTotalsTableQuery(seasonId, recordInfo.value, gametypeId, mapId, cleanMinimumMatchesPlayed, cleanStart, cleanPerPage);
 
-    const [data, totalResults] = await Promise.all([
+    const [data, totalResults] = [
         simpleQuery(query, vars), 
         getTotalEntries("player-lifetime", recordInfo, gametypeId, mapId, cleanMinimumMatchesPlayed, seasonId)
-    ]);
+    ];
 
     return {data, totalResults};
 }
 
 
-async function getPlayerEPMCTFRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
+function getPlayerEPMCTFRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
 
     const {query,vars} = getTotalsCTFTableQuery(seasonId, recordInfo.value, gametypeId, mapId, cleanMinimumMatchesPlayed, cleanStart, cleanPerPage);
 
-    const [data, totalResults] = await Promise.all([
+    const [data, totalResults] = [
         simpleQuery(query, vars), 
         getTotalEntries("player-epm",recordInfo, gametypeId, mapId,cleanMinimumMatchesPlayed, seasonId)
-    ]);
+    ];
 
     return {data, totalResults}
 }
 
-async function getPlayerEPMRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
+function getPlayerEPMRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
 
     if(recordInfo.group === "CTF"){
 
-        return await getPlayerEPMCTFRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId);
+        return getPlayerEPMCTFRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId);
     }
 
     const {query, vars} = getTotalsTableQuery(seasonId, recordInfo.value, gametypeId, mapId, cleanMinimumMatchesPlayed, cleanStart, cleanPerPage);
 
-    const [data, totalResults] = await Promise.all([
+    const [data, totalResults] = [
         simpleQuery(query, vars), 
         getTotalEntries("player-epm", recordInfo, gametypeId, mapId, cleanMinimumMatchesPlayed, seasonId)
-    ]);
+    ];
 
     return {data, totalResults};
 
 }
 
 
-async function getPlayerAVGCTFRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
+function getPlayerAVGCTFRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
 
     const {query,vars} = getTotalsCTFTableQuery(seasonId, recordInfo.value, gametypeId, mapId, cleanMinimumMatchesPlayed, cleanStart, cleanPerPage);
 
-    const [data, totalResults] = await Promise.all([
+    const [data, totalResults] = [
         simpleQuery(query, vars), 
         getTotalEntries("player-epm",recordInfo, gametypeId, mapId, cleanMinimumMatchesPlayed, seasonId)
-    ]);
+    ];
 
     return {data, totalResults}
 }
 
 
-async function getPlayerAVGRecords(recordInfo, gametypeId, mapId, cleanStartOffset, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
+function getPlayerAVGRecords(recordInfo, gametypeId, mapId, cleanStartOffset, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
 
     if(recordInfo.group === "CTF"){
-        return await getPlayerAVGCTFRecords(recordInfo, gametypeId, mapId, cleanStartOffset, cleanPerPage, cleanMinimumMatchesPlayed, seasonId);
+        return getPlayerAVGCTFRecords(recordInfo, gametypeId, mapId, cleanStartOffset, cleanPerPage, cleanMinimumMatchesPlayed, seasonId);
     }
 
     const {query, vars} = getTotalsTableQuery(seasonId, recordInfo.value, gametypeId, mapId, cleanMinimumMatchesPlayed, cleanStartOffset, cleanPerPage);
 
-    const [data, totalResults] = await Promise.all([
+    const [data, totalResults] = [
         simpleQuery(query, vars), 
         getTotalEntries("player-avg", recordInfo, gametypeId, mapId, cleanMinimumMatchesPlayed, seasonId)
-    ]);
+    ];
 
     return {data, totalResults};
 
 }
 
 
-export async function getRecords(mode, recordType, gametypeId, mapId, dirtyPage, dirtyPerPage, dirtyMinimumMatchesPlayed, seasonId){
+export function getRecords(mode, recordType, gametypeId, mapId, dirtyPage, dirtyPerPage, dirtyMinimumMatchesPlayed, seasonId){
 
     if(!bValidRecordMode(mode)) throw new Error(`Not a valid record mode`);
 
@@ -434,13 +434,13 @@ export async function getRecords(mode, recordType, gametypeId, mapId, dirtyPage,
     let result = null;
 
     if(mode === "player-avg"){
-        result = await getPlayerAVGRecords(recordInfo, gametypeId, mapId, start, perPage, cleanMinimumMatchesPlayed, seasonId);
+        result = getPlayerAVGRecords(recordInfo, gametypeId, mapId, start, perPage, cleanMinimumMatchesPlayed, seasonId);
     }else if(mode === "player-match"){
-        result = await getPlayerMatchRecords(recordInfo, gametypeId, mapId, start, perPage, cleanMinimumMatchesPlayed, seasonId);
+        result = getPlayerMatchRecords(recordInfo, gametypeId, mapId, start, perPage, cleanMinimumMatchesPlayed, seasonId);
     }else if(mode === "player-lifetime"){
-        result = await getPlayerLifetimeRecords(recordInfo, gametypeId, mapId, start, perPage, cleanMinimumMatchesPlayed, seasonId);
+        result = getPlayerLifetimeRecords(recordInfo, gametypeId, mapId, start, perPage, cleanMinimumMatchesPlayed, seasonId);
     }else if(mode === "player-epm"){
-        result = await getPlayerEPMRecords(recordInfo, gametypeId, mapId, start, perPage, cleanMinimumMatchesPlayed, seasonId);
+        result = getPlayerEPMRecords(recordInfo, gametypeId, mapId, start, perPage, cleanMinimumMatchesPlayed, seasonId);
     }
 
     if(result === null){
