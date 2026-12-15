@@ -522,3 +522,31 @@ export async function sqliteGetTableForeignKeys(table){
 
     return await simpleQuery(query);
 }
+
+
+export async function sqliteBTableHaveColumn(tableName, columnName){
+
+    const result = await simpleQuery(`SELECT COUNT(*) as matches FROM pragma_table_info(?) WHERE name=?`, [tableName, columnName]);
+
+    return result[0].matches > 0;
+}
+
+export async function sqliteGetAllTableNamesWithColumnNames(targetName){
+
+
+    const result = await simpleQuery(`SELECT name FROM pragma_table_list WHERE type='table' AND name LIKE 'nstats_%'`);
+
+    const names = result.map((r) => r.name);
+
+    const found = [];
+
+    for(let i = 0; i < names.length; i++){
+
+        if(await sqliteBTableHaveColumn(names[i], targetName)){
+            found.push(names[i]);
+        }
+    }
+
+    return found;
+
+}
