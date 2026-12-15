@@ -53,18 +53,18 @@ const DELETE_TABLES = [
     "force_name_history"
 ];
 
-export async function clearAllDataTables(){
+export function clearAllDataTables(){
 
     for(let i = 0; i < DELETE_TABLES.length; i++){
 
         const t = DELETE_TABLES[i];
     
-        await simpleQuery(`DELETE FROM nstats_${t}`);
-        await simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_${t}'`);
+        simpleQuery(`DELETE FROM nstats_${t}`);
+        simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_${t}'`);
         
     }   
 
-    await simpleQuery(`UPDATE nstats_ctf_league_settings SET value=? WHERE name='Last Whole League Refresh'`, [DEFAULT_DATE]);
+    simpleQuery(`UPDATE nstats_ctf_league_settings SET value=? WHERE name='Last Whole League Refresh'`, [DEFAULT_DATE]);
 }
 
 export async function getAllBackupsInfo(){
@@ -149,7 +149,7 @@ export async function getSQLiteStats(){
 
     const dbStats = await stat("./data/main.db");
 
-    const tableNames = await simpleQuery(`SELECT name FROM sqlite_schema 
+    const tableNames = simpleQuery(`SELECT name FROM sqlite_schema 
     WHERE type='table' AND name LIKE 'nstats_%'
     ORDER BY name;`);
 
@@ -157,7 +157,7 @@ export async function getSQLiteStats(){
 
     for(let i = 0; i < tableNames.length; i++){
 
-        const result = await simpleQuery(`SELECT COUNT(id) as total_rows FROM ${tableNames[i].name}`);
+        const result = simpleQuery(`SELECT COUNT(id) as total_rows FROM ${tableNames[i].name}`);
         totalRows.push({"table": tableNames[i].name, "rows": result[0].total_rows});
 
     }

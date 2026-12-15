@@ -124,7 +124,7 @@ export async function getMatchData(matchId, bReturnJSON){
     flag_return_save,flag_carry_time,flag_carry_time_min,flag_carry_time_max
     FROM nstats_match_ctf WHERE match_id=?`;
 
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     if(result.length === 0){
 
@@ -398,7 +398,7 @@ export async function updatePlayerTotals(playerIds, seasonId){
     `;
 
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     await insertPlayerTotals(result);
 }
@@ -413,7 +413,7 @@ export async function getPlayerCTFTotals(playerId, seasonId){
     LEFT JOIN nstats_maps ON nstats_maps.id = nstats_player_totals_ctf.map_id
     WHERE nstats_player_totals_ctf.player_id=? AND nstats_player_totals_ctf.season_id=?`;
 
-    return await simpleQuery(query, [playerId, seasonId]);
+    return simpleQuery(query, [playerId, seasonId]);
 }
 
 async function changeCapPlayerIds(oldIds, newId){
@@ -451,7 +451,7 @@ async function changeCapPlayerIds(oldIds, newId){
 
         const v = vars[i];
 
-        await simpleQuery(q, v);
+        simpleQuery(q, v);
     }
 }
 
@@ -663,7 +663,7 @@ async function getMatchCovers(matchId){
 
     const query = `SELECT * FROM nstats_ctf_covers WHERE match_id=? ORDER by timestamp ASC`;
     
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     const data = {};
 
@@ -689,7 +689,7 @@ async function getMatchCarryTimes(matchId){
 
     const query = `SELECT cap_id,player_id,start_timestamp,end_timestamp,carry_time FROM nstats_ctf_carry_times WHERE match_id=? ORDER BY start_timestamp ASC`;
 
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     const data = {};
 
@@ -714,7 +714,7 @@ async function getMatchCapKills(matchId){
 
     const query = `SELECT cap_id,timestamp,killer_id,killer_team FROM nstats_ctf_cap_kills WHERE match_id=?`;
 
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     const data = {};
 
@@ -738,7 +738,7 @@ async function getMatchCapSuicides(matchId){
 
     const query = `SELECT timestamp,cap_id,player_id,player_team FROM nstats_ctf_cap_suicides WHERE match_id=? ORDER BY timestamp ASC`;
 
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     const data = {};
 
@@ -763,7 +763,7 @@ export async function getMatchCaps(matchId){
 
     const query = `SELECT * FROM nstats_ctf_caps WHERE match_id=? ORDER BY cap_timestamp ASC`;
 
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     if(result.length === 0) return [];
 
@@ -819,7 +819,7 @@ export async function getPlayerMapTotals(playerIds, mapId){
     SUM(flag_return_save) as flag_return_save 
     FROM nstats_match_ctf WHERE player_id IN (?) AND map_id=? GROUP BY player_id`;
 
-    const result = await simpleQuery(query, [playerIds, mapId]);
+    const result = simpleQuery(query, [playerIds, mapId]);
 
 
     const data = {};
@@ -844,7 +844,7 @@ async function recalculateTotals(seasonId, playerIds){
 async function getPlayerIdsInMatch(matchId){
 
     const query = `SELECT DISTINCT player_id FROM nstats_match_ctf WHERE match_id=?`;
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     return result.map((r) =>{
         return r.player_id;
@@ -861,7 +861,7 @@ export async function deleteMatch(seasonId, matchId){
         "nstats_ctf_carry_times","nstats_ctf_covers", "nstats_match_ctf"
     ];
 
-    const bAnyData = await simpleQuery(`SELECT id FROM nstats_match_ctf WHERE match_id=? LIMIT 1`, [matchId]);
+    const bAnyData = simpleQuery(`SELECT id FROM nstats_match_ctf WHERE match_id=? LIMIT 1`, [matchId]);
 
     if(bAnyData.length === 0){
         return;
@@ -873,7 +873,7 @@ export async function deleteMatch(seasonId, matchId){
 
         const t = deleteFromTables[i];
 
-        await simpleQuery(`DELETE FROM ${t} WHERE match_id=?`, [matchId]);
+        simpleQuery(`DELETE FROM ${t} WHERE match_id=?`, [matchId]);
     }
 
     await recalculateTotals(seasonId, playerIds);
@@ -896,7 +896,7 @@ export async function getMatchesTeamResults(matchIds){
 
     const query = `SELECT id,date,playtime,team_0_score,team_1_score FROM nstats_matches WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [matchIds]);
+    const result = simpleQuery(query, [matchIds]);
 
     const data = {};
 
@@ -929,7 +929,7 @@ export async function getCTFGametypes(){
 
     const query = `SELECT DISTINCT gametype_id FROM nstats_match_ctf`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     return result.map((r) => r.gametype_id);
 }
@@ -948,7 +948,7 @@ export async function getCTFGametypesInSeason(seasonId){
     )`
     }
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     return result.map((r) => r.gametype_id);
 }
@@ -1040,7 +1040,7 @@ async function getCapAssistPlayers(matchId){
 
     const query = `SELECT cap_id,player_id,carry_time FROM nstats_ctf_carry_times WHERE match_id=? ORDER BY cap_id ASC, start_timestamp ASC`;
 
-    const  result = await simpleQuery(query, [matchId]);
+    const  result = simpleQuery(query, [matchId]);
 
     console.log(result);
 }
@@ -1082,7 +1082,7 @@ async function getMatchCTFCapsJSON(id, players){
     FROM nstats_ctf_caps
     WHERE match_id=? ORDER BY cap_timestamp ASC`;
 
-    const result = await simpleQuery(query, [id]);
+    const result = simpleQuery(query, [id]);
 
     const covers = await getMatchCovers(id);
     const carryTimes = await getMatchCarryTimes(id);
@@ -1187,7 +1187,7 @@ export async function getMatchCTFJSON(id){
     LEFT JOIN nstats_match_players ON nstats_match_players.player_id = nstats_match_ctf.player_id AND nstats_match_players.match_id=?
     WHERE ${table}.match_id=?`;
 
-    const result = await simpleQuery(query, [id, id]);
+    const result = simpleQuery(query, [id, id]);
 
     if(result.length === 0){
         return {"error": "Not a CTF Match."};
@@ -1282,7 +1282,7 @@ export async function getMatchLadderJSON(id){
     LEFT JOIN nstats_players ON nstats_players.id = ${mt}.player_id
     WHERE ${mt}.match_id=? AND ${pmt}.bot=0 AND ${pmt}.spectator=0`;
 
-    const result = await simpleQuery(query, [id, id]);
+    const result = simpleQuery(query, [id, id]);
 
     const players = [];
 
@@ -1354,7 +1354,7 @@ export async function getCTFPlayersAverages(playerIds, gametypeId, mapId, season
 
     query += ` FROM nstats_player_totals_ctf WHERE player_id IN (?) AND gametype_id=? AND map_id=? AND season_id=?`;
 
-    const result = await simpleQuery(query, [playerIds, gametypeId, mapId, seasonId]);
+    const result = simpleQuery(query, [playerIds, gametypeId, mapId, seasonId]);
 
     
 
@@ -1397,13 +1397,13 @@ export async function ctfSetGametypesMapsAsBCTF(){
     if(gametypes.length > 0){
         const gametypeQuery = "UPDATE nstats_gametypes SET b_ctf=1 WHERE id IN(?)";
 
-        await simpleQuery(gametypeQuery, [gametypes]);
+        simpleQuery(gametypeQuery, [gametypes]);
     }
 
     if(maps.length > 0){
         const mapQuery = "UPDATE nstats_maps SET b_ctf=1 WHERE id IN(?)";
 
-        await simpleQuery(mapQuery, [maps]);
+        simpleQuery(mapQuery, [maps]);
     }
 }
 
@@ -1416,7 +1416,7 @@ export async function ctfGetAllPlayerIdsInSeason(seasonId){
     const query = `SELECT DISTINCT player_id FROM nstats_match_ctf WHERE EXISTS(
     SELECT 1 FROM nstats_matches WHERE nstats_matches.id = nstats_match_ctf.match_id AND nstats_matches.season_id=?)`;
 
-    const result = await simpleQuery(query, [seasonId]);
+    const result = simpleQuery(query, [seasonId]);
 
     return result.map((r) => r.player_id);
 }
@@ -1434,7 +1434,7 @@ export async function ctfRecalculatePlayerTotals(seasonId){
 
 export async function ctfRecalculateAllPlayerTotals(){
 
-    await simpleQuery("BEGIN TRANSACTION");
+    simpleQuery("BEGIN TRANSACTION");
     try{
 
         const sumString = createSumQueryString("totals");
@@ -1473,14 +1473,14 @@ export async function ctfRecalculateAllPlayerTotals(){
         UNION ALL ${createTotalsForPTQuery(true, true, true)}`;
 
 
-        const result = await simpleQuery(query);
+        const result = simpleQuery(query);
 
 
         await insertPlayerTotals(result);
-        await simpleQuery("COMMIT");
+        simpleQuery("COMMIT");
     }catch(err){
 
-        await simpleQuery("ROLLBACK");
+        simpleQuery("ROLLBACK");
     }
 
 }

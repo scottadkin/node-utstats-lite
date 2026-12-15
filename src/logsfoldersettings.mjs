@@ -1,10 +1,10 @@
 import { simpleQuery } from "./database.mjs";
 
-export async function updateLogsFolderSettings(settings){
+export function updateLogsFolderSettings(settings){
 
     const query = `UPDATE nstats_logs_folder SET ignore_bots=?,ignore_duplicates=?,min_players=?,min_playtime=?,append_team_sizes=?`;
 
-    await simpleQuery(query, [
+    simpleQuery(query, [
         parseInt(settings.ignore_bots), 
         parseInt(settings.ignore_duplicates), 
         parseInt(settings.min_players), 
@@ -14,11 +14,11 @@ export async function updateLogsFolderSettings(settings){
 }
 
 
-export async function getSettings(){
+export function getSettings(){
 
     const query = `SELECT * FROM nstats_logs_folder ORDER BY id ASC`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     if(result.length > 0) return result[0];
 
@@ -26,22 +26,22 @@ export async function getSettings(){
 }
 
 
-async function bLogsSettingsExist(){
+function bLogsSettingsExist(){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_logs_folder`;
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     if(result[0].total_rows > 0) return true;
 
     return false;
 }
 
-export async function createDefaultLogsFolderSettings(){
+export function createDefaultLogsFolderSettings(){
 
-    if(await bLogsSettingsExist()) return;
+    if(bLogsSettingsExist()) return;
 
     const dummyDate = new Date(Date.now());
     
-    return await simpleQuery(`INSERT INTO nstats_logs_folder VALUES(NULL, ?, ?,0,0,0,0,0,0,0)`, [dummyDate, dummyDate]);
+    return simpleQuery(`INSERT INTO nstats_logs_folder VALUES(NULL, ?, ?,0,0,0,0,0,0,0)`, [dummyDate, dummyDate]);
     
 }

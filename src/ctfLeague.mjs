@@ -19,7 +19,7 @@ async function bCTFSettingExist(name){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_ctf_league_settings WHERE name=?`;
 
-    const result = await simpleQuery(query, [name]);
+    const result = simpleQuery(query, [name]);
 
     return result[0].total_rows > 0;
 }
@@ -34,7 +34,7 @@ export async function insertDefaultCTFLeagueSettings(){
 
         if(!await bCTFSettingExist(s.name)){
             
-            await simpleQuery(query, [s.name, s.type, s.value]);
+            simpleQuery(query, [s.name, s.type, s.value]);
         }
     }
 }
@@ -45,7 +45,7 @@ async function getMapTotalPossibleResults(mapId, gametypeId, minDate, seasonId){
     const query = `SELECT COUNT(*) as total_players FROM nstats_player_ctf_league WHERE map_id=? 
     AND gametype_id=? AND last_match>=? AND season_id=? ORDER BY points DESC, wins DESC, draws DESC, losses ASC, cap_offset ASC`;
 
-    const result = await simpleQuery(query, [mapId, gametypeId, minDate, seasonId]);
+    const result = simpleQuery(query, [mapId, gametypeId, minDate, seasonId]);
 
     return result[0].total_players;
 }
@@ -101,7 +101,7 @@ export async function getMapCTFTable(mapId, gametypeId, page, perPage, timeRange
     
 
     const start = page * perPage;
-    const result = await simpleQuery(query, [mapId, gametypeId, minDate, seasonId, start, perPage]);
+    const result = simpleQuery(query, [mapId, gametypeId, minDate, seasonId, start, perPage]);
     
     return {"data": result, "totalResults": totalMatches};
 }
@@ -110,7 +110,7 @@ export async function getLeagueSiteSettings(){
 
     const query = `SELECT name,type,value FROM nstats_ctf_league_settings`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     const settings = {};
 
@@ -146,7 +146,7 @@ export async function updateSettings(data){
 
         const vars = [v, key];
 
-        await simpleQuery(query, vars);
+        simpleQuery(query, vars);
     }
 }
 
@@ -186,7 +186,7 @@ export async function getPlayerMapsLeagueData(playerId, seasonId){
      SELECT * FROM rankings WHERE player_id=?
      `;
 
-    return await simpleQuery(query, [seasonId, playerId]);
+    return simpleQuery(query, [seasonId, playerId]);
 }
 
 /**
@@ -202,7 +202,7 @@ export async function getUniqueGametypeLeagues(seasonId){
     INNER JOIN nstats_gametypes ON nstats_gametypes.id=nstats_player_ctf_league.gametype_id
     WHERE nstats_player_ctf_league.map_id=0 AND nstats_player_ctf_league.season_id=?`;
 
-    const result = await simpleQuery(query, [seasonId]);
+    const result = simpleQuery(query, [seasonId]);
 
     const ids = [];
     const names = {};
@@ -238,7 +238,7 @@ export async function getUniqueMapLeagues(seasonId, gametypeId){
         vars.push(gametypeId);
     }
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     const names = {};
     const ids = [];
@@ -260,7 +260,7 @@ export async function ctfLeagueGetLatestMapGametypePlayed(seasonId){
 
     const query = `SELECT gametype_id,map_id FROM nstats_player_ctf_league WHERE map_id!=0 AND gametype_id!=0 AND season_id=? ORDER by id DESC LIMIT 1`;
 
-    const result = await simpleQuery(query, [seasonId]);
+    const result = simpleQuery(query, [seasonId]);
 
     if(result.length > 0) return result[0];
 
@@ -271,7 +271,7 @@ export async function getTotalEntries(seasonId, gametypeId, mapId){
 
     const query = `SELECT COUNT(*) as total_matches FROM nstats_player_ctf_league WHERE gametype_id=? AND map_id=? AND season_id=?`;
 
-    const result = await simpleQuery(query, [gametypeId, mapId, seasonId]);
+    const result = simpleQuery(query, [gametypeId, mapId, seasonId]);
 
     if(result.length > 0) return result[0].total_matches;
 
@@ -285,7 +285,7 @@ export async function getSingleCTFLeague(seasonId, gametypeId, mapId, dirtyPage,
     const query = `SELECT * FROM nstats_player_ctf_league 
     WHERE map_id=? AND gametype_id=? AND season_id=? ORDER BY points DESC, wins DESC, draws DESC, losses ASC, cap_offset DESC LIMIT ?, ?`;
 
-    const result = await simpleQuery(query, [mapId, gametypeId, seasonId, start, perPage]);
+    const result = simpleQuery(query, [mapId, gametypeId, seasonId, start, perPage]);
 
     const playerIds = [...new Set(result.map((p) =>{
         return p.player_id;
@@ -327,7 +327,7 @@ export async function getMapUniqueGametypeLeagues(mapId, timeframe, seasonId){
     AND nstats_player_ctf_league.last_match>=? AND nstats_player_ctf_league.season_id=?  ORDER BY name ASC`;
 
 
-    return await simpleQuery(query, vars);
+    return simpleQuery(query, vars);
 
 }
 
@@ -335,7 +335,7 @@ export async function adminGetAllCTFLeagueSettings(){
 
     const query = `SELECT * FROM nstats_ctf_league_settings`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
 
 }
 
@@ -353,7 +353,7 @@ export async function adminUpdateCTFLeagueSettings(changes){
 
         const {id, value} = changes[i];
 
-        await simpleQuery(query, [value, id]);
+        simpleQuery(query, [value, id]);
     }
 }
 
@@ -684,7 +684,7 @@ export async function ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSet
     UNION ALL ${createCalculateTotalQuery(seasonId !== 0, true, true, restrictions.maxMatches)}`;
 
 
-    await simpleQuery(`DELETE FROM nstats_player_ctf_league WHERE season_id=?`, [seasonId]);
+    simpleQuery(`DELETE FROM nstats_player_ctf_league WHERE season_id=?`, [seasonId]);
 
-    await simpleQuery(query, vars);
+    simpleQuery(query, vars);
 }

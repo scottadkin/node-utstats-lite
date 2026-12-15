@@ -1,38 +1,38 @@
 import { simpleQuery, sqlInsertReturnRowId } from "./database.mjs";
 
-export async function getLogsFolderSettings(){
+export function getLogsFolderSettings(){
 
     const query = `SELECT * FROM nstats_logs_folder`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     if(result.length > 0) return result[0];
 
     return null;
 }
 
-export async function getAllFTPSettings(){
+export function getAllFTPSettings(){
 
     const query = `SELECT * FROM nstats_ftp ORDER BY name ASC`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
-    const logsFolder = await getLogsFolderSettings();
+    const logsFolder = getLogsFolderSettings();
 
     return {"ftp": result, "logsFolder": logsFolder}
 }
 
-async function bServerExist(host, port){
+function bServerExist(host, port){
 
     const query = `SELECT COUNT(*) as total_servers FROM nstats_ftp WHERE host=? AND port=?`;
-    const result = await simpleQuery(query, [host, port]);
+    const result = simpleQuery(query, [host, port]);
 
     if(result[0].total_servers > 0) return true;
 
     return false;
 }
 
-export async function addFTPServer(settings){
+export function addFTPServer(settings){
 
     if(settings["server-name"] === "") throw new Error(`Name can not be a blank string`);
     if(settings["server-host"] === "") throw new Error(`Host can not be a blank string`);
@@ -68,10 +68,10 @@ export async function addFTPServer(settings){
         settings["server-teams"],//settings.appendTeamSizes
     ];
 
-    return await sqlInsertReturnRowId(query, vars);
+    return sqlInsertReturnRowId(query, vars);
 }
 
-export async function editFTPServer(settings){
+export function editFTPServer(settings){
 
     if(settings["server-id"] === undefined) throw new Error(`ServerId is undefined`);
 
@@ -125,11 +125,11 @@ export async function editFTPServer(settings){
         settings["server-id"]
     ];
 
-    await simpleQuery(query, vars);
+    simpleQuery(query, vars);
 }
 
 
-export async function deleteFTPServer(serverId){
+export function deleteFTPServer(serverId){
 
     if(serverId === undefined) throw new Error(`ServerId is undefined`);
 
@@ -139,7 +139,7 @@ export async function deleteFTPServer(serverId){
 
     const query = `DELETE FROM nstats_ftp WHERE id=?`;
 
-    return await simpleQuery(query, [serverId]);
+    return simpleQuery(query, [serverId]);
 }
 
 
@@ -148,13 +148,13 @@ export async function deleteFTPServer(serverId){
  * @param {Array<Number>} targetIds 
  * @returns {Promise}
  */
-export async function getMultipleFTPServerSettings(targetIds){
+export function getMultipleFTPServerSettings(targetIds){
 
     if(targetIds.length === 0) return {};
 
     const query = `SELECT id,name,ignore_bots,ignore_duplicates,min_players,min_playtime,append_team_sizes FROM nstats_ftp WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [targetIds]);
+    const result = simpleQuery(query, [targetIds]);
 
     const data = {};
 

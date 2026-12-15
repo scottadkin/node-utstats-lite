@@ -21,27 +21,27 @@ new Message('Node UTStats Lite Importer module started.','note');
 
 
 
-async function InsertLogHistory(fileName, matchId){
+function InsertLogHistory(fileName, matchId){
 
     fileName = fileName.toLowerCase();
 
     const date = new Date();
 
     const query = `INSERT INTO nstats_logs VALUES(NULL,?,?,?)`;
-    return await simpleQuery(query, [fileName, date, matchId]);
+    return simpleQuery(query, [fileName, date, matchId]);
 }
 
-async function insertRejectedHistory(fileName, reason){
+function insertRejectedHistory(fileName, reason){
 
     fileName = fileName.toLowerCase();
 
     const query = `INSERT INTO nstats_logs_rejected VALUES(NULL,?,?,?)`;
     const date = new Date();
 
-    return await simpleQuery(query, [fileName, date, reason]);
+    return simpleQuery(query, [fileName, date, reason]);
 }
 
-async function updateFTPStats(serverId, totalImports){
+function updateFTPStats(serverId, totalImports){
 
     const date = new Date();
 
@@ -56,11 +56,11 @@ async function updateFTPStats(serverId, totalImports){
         date, date, totalImports, serverId
     ];
 
-    await simpleQuery(query, vars);
+    simpleQuery(query, vars);
 
 }
 
-async function updateLogsFolderStats(totalImports){
+function updateLogsFolderStats(totalImports){
 
     const date = new Date();
 
@@ -74,30 +74,20 @@ async function updateLogsFolderStats(totalImports){
         date, date, totalImports
     ];
 
-    await simpleQuery(query, vars);
+    simpleQuery(query, vars);
 
 }
 
 
-async function insertImporterHistory(serverId, logsFound, passed, failed, totalTime){
+function insertImporterHistory(serverId, logsFound, passed, failed, totalTime){
 
     const date = new Date();
 
     const query = `INSERT INTO nstats_importer_history VALUES(NULL,?,?,?,?,?,?)`;
 
-    await simpleQuery(query, [serverId, date, logsFound, passed, failed, totalTime]);
+    simpleQuery(query, [serverId, date, logsFound, passed, failed, totalTime]);
 }
 
-async function updateCTFLeague(matchData, ctfLeagueSettings){
-
-    const seasonInfo = matchData.seasonInfo;
-
-    const a = performance.now();
-    await ctfLeagueRecalculateSeasonAllTables(seasonInfo.id, ctfLeagueSettings);
-    const b = performance.now();
-
-    console.log((b - a) * 0.001);
-}
 
 async function parseLog(file, bIgnoreBots, bIgnoreDuplicates, minPlayers, minPlaytime, 
     bAppendTeamSizes, ctfLeagueSettings, bAutoAssignHWIDToName, seasonsSettings){
@@ -110,14 +100,14 @@ async function parseLog(file, bIgnoreBots, bIgnoreDuplicates, minPlayers, minPla
 
         if(bIgnoreDuplicates){
 
-            if(await bLogAlreadyImported(file)){
+            if(bLogAlreadyImported(file)){
                 await rename(`./Logs/${file}`, `./Logs/imported/${file}`);
                 new Message(`The match log ${file} has already been imported, skipping(bIgnore Duplicates is set to true).`,"note");
                 return;
             }
         }
 
-        await simpleQuery("BEGIN TRANSACTION");
+        simpleQuery("BEGIN TRANSACTION");
 
         const url = `${importedLogsFolder}/${file}`;
 
@@ -153,12 +143,12 @@ async function parseLog(file, bIgnoreBots, bIgnoreDuplicates, minPlayers, minPla
         new Message(`MatchId: ${m.matchId}, Server: ${m.server.name}, Gametype: ${m.gametype.name}, Map: ${m.map.name}`,"note");
 
 
-        await InsertLogHistory(file, m.matchId);
+        InsertLogHistory(file, m.matchId);
 
 
         await rename(`./Logs/${file}`, `./Logs/imported/${file}`);
         
-        await simpleQuery("COMMIT");
+        simpleQuery("COMMIT");
         const end = performance.now();
 
         new Message(`Finished parsing log ${file}`,"pass");
@@ -168,9 +158,9 @@ async function parseLog(file, bIgnoreBots, bIgnoreDuplicates, minPlayers, minPla
 
     }catch(err){
 
-        await simpleQuery("ROLLBACK");
+        simpleQuery("ROLLBACK");
         await rename(`./Logs/${file}`, `./Logs/rejected/${file}`);
-        await insertRejectedHistory(file, err.toString());
+        insertRejectedHistory(file, err.toString());
 
         const ignoreMessages = [
             "MIN PLAYERS", "MIN PLAYTIME", "NO START", "NO END", "MAP CHANGE END"
@@ -183,11 +173,11 @@ async function parseLog(file, bIgnoreBots, bIgnoreDuplicates, minPlayers, minPla
     }
 }
 
-async function getDownloadedFrom(fileName){
+function getDownloadedFrom(fileName){
 
     const query = `SELECT importer_id,ftp_ip FROM nstats_logs_downloads WHERE file_name=? ORDER BY id DESC LIMIT 1`;
 
-    const result = await simpleQuery(query, [fileName]);
+    const result = simpleQuery(query, [fileName]);
 
     if(result.length === 0) return null;
 
@@ -195,13 +185,13 @@ async function getDownloadedFrom(fileName){
 }
 
 
-async function getMultipleDownloadedFrom(fileNames){
+function getMultipleDownloadedFrom(fileNames){
 
     if(fileNames.length === 0) return {"logs": {}, "uniqueImporterIds": []};
 
     const query = `SELECT file_name,importer_id,ftp_ip FROM nstats_logs_downloads WHERE file_name IN (?)`;
 
-    const result = await simpleQuery(query, [fileNames]);
+    const result = simpleQuery(query, [fileNames]);
 
     const data = {};
     const uniqueIds = new Set();
@@ -235,8 +225,8 @@ async function parseLogs(serverId, bIgnoreBots, bIgnoreDuplicates, minPlayers,
     let settings = null;
 
     if(serverId !== -1){
-        downloadHistory = await getMultipleDownloadedFrom(logs);
-        settings = await getMultipleFTPServerSettings(downloadHistory.uniqueImporterIds);
+        downloadHistory = getMultipleDownloadedFrom(logs);
+        settings = getMultipleFTPServerSettings(downloadHistory.uniqueImporterIds);
     }
 
     let imported = 0;
@@ -319,14 +309,14 @@ async function parseLogs(serverId, bIgnoreBots, bIgnoreDuplicates, minPlayers,
 
     const importTime = (end - start) * 0.001;
 
-    await insertImporterHistory(serverId, imported + failed, imported, failed, importTime);
+    insertImporterHistory(serverId, imported + failed, imported, failed, importTime);
     
     if(serverId !== -1){
 
-        await updateFTPStats(serverId, imported);
+        updateFTPStats(serverId, imported);
     }else{
 
-        await updateLogsFolderStats(imported);
+        updateLogsFolderStats(imported);
     }  
 
 
@@ -372,7 +362,7 @@ async function main(ctfLeagueSettings, seasonsSettings){
     new Message(leftOverString ,"progress");
   
     const query = "SELECT * FROM nstats_ftp ORDER BY id ASC";
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
 
     for(let i = 0; i < result.length; i++){
@@ -448,13 +438,13 @@ async function main(ctfLeagueSettings, seasonsSettings){
 
 async function emptyPendingUpdates(){
 
-    await simpleQuery(`DELETE FROM nstats_pending_updates`);
+    simpleQuery(`DELETE FROM nstats_pending_updates`);
 }
 
 
 async function calculateTotalsFromPendingUpdates(){
 
-    await simpleQuery("BEGIN TRANSACTION");
+    simpleQuery("BEGIN TRANSACTION");
 
     try{
  
@@ -486,12 +476,12 @@ async function calculateTotalsFromPendingUpdates(){
 
         await emptyPendingUpdates();
 
-        await simpleQuery("COMMIT");
+        simpleQuery("COMMIT");
 
   
     }catch(err){
         console.trace(err);
-        await simpleQuery("ROLLBACK");
+        simpleQuery("ROLLBACK");
     }
 
 }
@@ -533,7 +523,7 @@ async function startImport(){
     }*/
 
 
-    await simpleQuery("BEGIN TRANSACTION");
+    simpleQuery("BEGIN TRANSACTION");
 
     try{
         
@@ -547,11 +537,11 @@ async function startImport(){
 
         }
 
-        await simpleQuery("COMMIT");
+        simpleQuery("COMMIT");
 
     }catch(err){
 
-        await simpleQuery("ROLLBACK");
+        simpleQuery("ROLLBACK");
         console.trace(err);
     }
 

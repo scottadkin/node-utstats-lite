@@ -130,7 +130,7 @@ export async function loadAllJSONSettings(){
 
     const query = `SELECT * FROM nstats_json_api ORDER BY category ASC, setting_name ASC`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
 
     const settings = {};
 
@@ -158,7 +158,7 @@ export async function saveJSONAPIChanges(changes){
     for(let i = 0; i < changes.length; i++){
 
         const {id, value} = changes[i];
-        queries.push(await simpleQuery(query, [value, id]));     
+        queries.push(simpleQuery(query, [value, id]));     
     }
 
     try{
@@ -176,7 +176,7 @@ export async function bJSONApiEnabled(category){
 
     const query = `SELECT setting_value FROM nstats_json_api WHERE setting_name='Enable JSON API' AND category=?`;
 
-    const result = await simpleQuery(query, [category]);
+    const result = simpleQuery(query, [category]);
 
     if(result.length === 0){
         throw new Error(`You are missing a setting for the JSON api, JSON api is disabled until that setting is restored.`);
@@ -190,7 +190,7 @@ async function bJSONSettingExist(name, category){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_json_api WHERE setting_name=? AND category=?`;
 
-    const result = await simpleQuery(query, [name, category]);
+    const result = simpleQuery(query, [name, category]);
 
     return result[0].total_rows > 0;
 }
@@ -211,7 +211,7 @@ export async function updateJSONApiSettings(){
 
         if(!await bJSONSettingExist(name, category)){
 
-            await simpleQuery(query, [category, name, type, value]);
+            simpleQuery(query, [category, name, type, value]);
         }
     }
 }
@@ -222,7 +222,7 @@ export async function bIncludeMostUsedNameByHWID(category){
 
     const query = `SELECT setting_value FROM nstats_json_api WHERE category=? AND setting_name='Include Most Used Name By HWID To CTF Ladder Response'`;
 
-    const result = await simpleQuery(query, [category]);
+    const result = simpleQuery(query, [category]);
 
     if(result.length === 0){
         new Message(`You are missing JSON API setting 'Include Most Used Name By HWID To CTF Ladder Response'`,"warning");

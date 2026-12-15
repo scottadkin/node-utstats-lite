@@ -120,11 +120,11 @@ export const VALID_PLAYER_TOTALS = [
     {"value": "multi_best", "display": "Best Multi Kill", "group": "Special Events"},
 ];
 
-async function getMapId(name){
+function getMapId(name){
 
     const query = `SELECT id FROM nstats_maps WHERE name=?`;
 
-    const result = await simpleQuery(query, [name]);
+    const result = simpleQuery(query, [name]);
 
     if(result.length > 0) return result[0].id;
 
@@ -132,17 +132,15 @@ async function getMapId(name){
 }
 
 
-async function createMap(name){
+function createMap(name){
 
     const query = `INSERT INTO nstats_maps VALUES(NULL,?, 0, 0, 0 ,0)`;
 
-    const result = await sqlInsertReturnRowId(query, [name]);
+    return sqlInsertReturnRowId(query, [name]);
 
- 
-    return result;
 }
 
-export async function mapSetBGametype(type, mapId, value){
+export function mapSetBGametype(type, mapId, value){
 
     type = type.toLowerCase();
 
@@ -152,16 +150,16 @@ export async function mapSetBGametype(type, mapId, value){
 
     const query = `UPDATE nstats_maps SET b_${type}=? WHERE id=?`;
 
-    return await simpleQuery(query, [(value) ? 1 : 0, mapId]);
+    return simpleQuery(query, [(value) ? 1 : 0, mapId]);
 
 }
 
-export async function updateMap(name){
+export function updateMap(name){
 
-    let mapId = await getMapId(name);
+    let mapId = getMapId(name);
 
     if(mapId === null){
-        mapId = await createMap(name);
+        mapId = createMap(name);
     }
 
     if(mapId === null) throw new Error(`Failed to get map id.`);
@@ -170,13 +168,13 @@ export async function updateMap(name){
 }
 
 
-export async function getMapNames(names){
+export function getMapNames(names){
 
     if(names.length === 0) return [];
 
     const query = `SELECT id,name FROM nstats_maps WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [names]);
+    const result = simpleQuery(query, [names]);
 
     const data = {};
 
@@ -285,11 +283,11 @@ export async function getMapImages(names){
     return images;
 }
 
-export async function deleteMap(mapId){
+export function deleteMap(mapId){
 
     const query = `DELETE FROM nstats_maps WHERE id=?`;
 
-    return await simpleQuery(query, [mapId]);
+    return simpleQuery(query, [mapId]);
 }
 
 
@@ -301,7 +299,7 @@ export async function getMostPlayedMaps(limit){
 
     const query = `SELECT * FROM nstats_maps ORDER by playtime DESC LIMIT ?`;
 
-    const result = await simpleQuery(query, [limit]);
+    const result = simpleQuery(query, [limit]);
 
     const images = await getMapImages(result.map(r => r.name.toLowerCase()));
 
@@ -315,12 +313,12 @@ export async function getMostPlayedMaps(limit){
 }
 
 
-export async function getAllNames(bReturnArray, bIgnoreAny){
+export function getAllNames(bReturnArray, bIgnoreAny){
 
     if(bReturnArray === undefined) bReturnArray = false;
     if(bIgnoreAny === undefined) bIgnoreAny = false;
 
-    const result = await simpleQuery(`SELECT id,name FROM nstats_maps ORDER BY name ASC`);
+    const result = simpleQuery(`SELECT id,name FROM nstats_maps ORDER BY name ASC`);
 
     if(bReturnArray){
         result.unshift({"id": 0, "name": "All"});
@@ -371,18 +369,18 @@ export async function getAllMapImages(){
     return {"fullSize": validFullSize, "thumbs": validThumbs};
 }
 
-async function getLatestMatchId(mapId){
+function getLatestMatchId(mapId){
 
     const query = `SELECT id from nstats_matches WHERE map_id=? ORDER BY date DESC LIMIT 1`;
 
-    const result = await simpleQuery(query, [mapId]);
+    const result = simpleQuery(query, [mapId]);
 
     if(result.length > 0) return result[0].id;
 
     return null;
 }
 
-async function getLatestMatches(mapIds){
+function getLatestMatches(mapIds){
 
     if(mapIds.length === 0) return {};
 
@@ -392,24 +390,24 @@ async function getLatestMatches(mapIds){
 
         const m = mapIds[i];
 
-        data[m] = await getLatestMatchId(m);
+        data[m] = getLatestMatchId(m);
     }
 
     return data;
 }
 
-async function getFirstMatch(mapId){
+function getFirstMatch(mapId){
 
     const query = `SELECT id from nstats_matches WHERE map_id=? ORDER BY date ASC LIMIT 1`;
 
-    const result = await simpleQuery(query, [mapId]);
+    const result = simpleQuery(query, [mapId]);
 
     if(result.length > 0) return result[0].id;
 
     return null;
 }
 
-async function getFirstMatches(mapIds){
+function getFirstMatches(mapIds){
 
     if(mapIds.length === 0) return {};
 
@@ -419,7 +417,7 @@ async function getFirstMatches(mapIds){
 
         const m = mapIds[i];
 
-        data[m] = await getFirstMatch(m);
+        data[m] = getFirstMatch(m);
     }
 
     return data;
@@ -429,7 +427,7 @@ export async function getFullImageList(){
 
     const query = `SELECT name FROM nstats_maps ORDER BY name ASC`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     const names = result.map((r) =>{
         return r.name;
@@ -447,8 +445,8 @@ export async function getAllStats(){
         return r.id;
     });
 
-    const first = await getFirstMatches(mapIds);
-    const latest = await getLatestMatches(mapIds);
+    const first = getFirstMatches(mapIds);
+    const latest = getLatestMatches(mapIds);
 
     return {"maps": result, "earliest": first, "latest": latest, images};
 }
@@ -458,7 +456,7 @@ export async function getAllBasicAndImages(){
 
     const query = `SELECT * FROM nstats_maps ORDER BY name ASC`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     const images = await getFullImageList();
 
@@ -481,7 +479,7 @@ export async function getMapInfo(mapId, seasonId){
 
     const vars = [seasonId, mapId];
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     if(result.length === 0) return null;
 
@@ -496,7 +494,7 @@ export async function getMapInfo(mapId, seasonId){
 }
 
 
-export async function getRecentMatches(mapId, page, perPage, seasonId){
+export function getRecentMatches(mapId, page, perPage, seasonId){
 
     page = parseInt(page);
     perPage = parseInt(perPage);
@@ -549,21 +547,21 @@ export async function getRecentMatches(mapId, page, perPage, seasonId){
     LEFT JOIN nstats_gametypes ON nstats_gametypes.id = nstats_matches.gametype_id
     WHERE nstats_matches.map_id=?${where} ORDER BY nstats_matches.date DESC, nstats_matches.id DESC LIMIT ?, ?`;
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     return result;
 }
 
 
-export async function getTotalMatches(id){
+export function getTotalMatches(id){
 
     const query = `SELECT COUNT(*) as total_matches FROM nstats_matches WHERE map_id=?`;
 
-    const result = await simpleQuery(query, [id]);
+    const result = simpleQuery(query, [id]);
     return result[0].total_matches;
 }
 
-export async function getTotalPlaytimeAndMatches(seasonId, id, gametypeId){
+export function getTotalPlaytimeAndMatches(seasonId, id, gametypeId){
 
     if(arguments.length === 2) throw new Error(`need to add seasonId`);
 
@@ -584,17 +582,17 @@ export async function getTotalPlaytimeAndMatches(seasonId, id, gametypeId){
 
     const query = `SELECT COUNT(*) as total_matches, SUM(playtime) as total_playtime FROM nstats_matches WHERE ${where}`;
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     return {"playtime": result[0].total_playtime, "matches": result[0].total_matches};
 }
 
 
-export async function getAllMatchIds(id){
+export function getAllMatchIds(id){
 
     const query = `SELECT id FROM nstats_matches WHERE map_id=?`;
 
-    const result = await simpleQuery(query, [id]);
+    const result = simpleQuery(query, [id]);
 
     return result.map((r) =>{
         return r.id;
@@ -602,7 +600,7 @@ export async function getAllMatchIds(id){
 }
 
 
-export async function getPlayerMapTotals(playerIds, mapId, bCTF, bDom){
+export function getPlayerMapTotals(playerIds, mapId, bCTF, bDom){
 
     if(playerIds.length === 0) return [];
 
@@ -648,7 +646,7 @@ export async function getPlayerMapTotals(playerIds, mapId, bCTF, bDom){
     WHERE ${playerT}.player_id IN (?) AND ${playerT}.map_id=? GROUP BY ${playerT}.player_id`;
 
 
-    return await simpleQuery(query, [playerIds, mapId]);
+    return simpleQuery(query, [playerIds, mapId]);
 
 }
 
@@ -665,11 +663,11 @@ export function bValidMinuteCategory(type){
     return false;
 } 
 
-export async function getMapPlayerAveragesTotalCount(mapId, gametypeId, seasonId){
+export function getMapPlayerAveragesTotalCount(mapId, gametypeId, seasonId){
 
     const query = `SELECT COUNT(*) as total_values FROM nstats_player_totals WHERE map_id=? AND gametype_id=? AND season_id=?`;
 
-    const result = await simpleQuery(query, [mapId, gametypeId, seasonId]);
+    const result = simpleQuery(query, [mapId, gametypeId, seasonId]);
 
     return result[0].total_values;
 }
@@ -687,7 +685,7 @@ function getMapAverageType(averageType, target){
     return null;
 }
 
-export async function getMapPlayerAverages(averageType, mapId, gametypeId, category, initialPage, initialPerPage, seasonId){
+export function getMapPlayerAverages(averageType, mapId, gametypeId, category, initialPage, initialPerPage, seasonId){
 
     averageType = averageType.toLowerCase();
 
@@ -757,39 +755,39 @@ export async function getMapPlayerAverages(averageType, mapId, gametypeId, categ
     WHERE ${pTotals}.map_id=?${where} AND ${pTotals}.gametype_id=? ORDER BY target_value DESC LIMIT ?, ?`;
     
 
-    const data = await simpleQuery(query, vars);
+    const data = simpleQuery(query, vars);
 
-    const totalEntries = await getMapPlayerAveragesTotalCount(mapId, gametypeId, seasonId);
+    const totalEntries = getMapPlayerAveragesTotalCount(mapId, gametypeId, seasonId);
 
     return {data, title, totalEntries}
 }
 
 
-export async function getUniquePlayerIdsOnMap(mapId){
+export function getUniquePlayerIdsOnMap(mapId){
 
     const query = `SELECT DISTINCT player_id FROM nstats_match_players WHERE map_id=?`;
 
-    const result = await simpleQuery(query, [mapId]);
+    const result = simpleQuery(query, [mapId]);
 
     return result.map((r) => r.player_id);
 }
 
-export async function getAllMapIds(){
+export function getAllMapIds(){
 
     const query = `SELECT DISTINCT id FROM nstats_maps`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     return result.map((r) => r.id);
 }
 
 
 
-export async function getAllPlayedMatchIds(mapId){
+export function getAllPlayedMatchIds(mapId){
 
     const query = `SELECT DISTINCT id FROM nstats_matches WHERE map_id=?`;
 
-    const result = await simpleQuery(query,[mapId]);
+    const result = simpleQuery(query,[mapId]);
 
 
     return result.map((r) =>{   
@@ -797,7 +795,7 @@ export async function getAllPlayedMatchIds(mapId){
     });
 }
 
-export async function getAllUniquePlayedGametypes(mapId, bReturnName, seasonId){
+export function getAllUniquePlayedGametypes(mapId, bReturnName, seasonId){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`SeasonId must be a valid integer`);
@@ -822,7 +820,7 @@ export async function getAllUniquePlayedGametypes(mapId, bReturnName, seasonId){
             WHERE nstats_matches.map_id=?${where}`;
     }
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     if(!bReturnName){
         return result.map((r) =>{
@@ -835,10 +833,10 @@ export async function getAllUniquePlayedGametypes(mapId, bReturnName, seasonId){
 
 
 
-export async function getNameById(mapId){
+export function getNameById(mapId){
 
     const query = `SELECT name FROM nstats_maps WHERE id=?`;
-    const result = await simpleQuery(query, [mapId]);
+    const result = simpleQuery(query, [mapId]);
 
     if(result.length === 0){
         return null;
@@ -847,13 +845,13 @@ export async function getNameById(mapId){
     return result[0].name;
 }
 
-export async function getNamesByIds(mapIds){
+export function getNamesByIds(mapIds){
 
     if(mapIds.length === 0) return {};
 
     const query = `SELECT id,name FROM nstats_maps WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [mapIds]);
+    const result = simpleQuery(query, [mapIds]);
 
     const data = {};
 
@@ -868,44 +866,44 @@ export async function getNamesByIds(mapIds){
 }
 
 
-export async function getMatchesPlayedCountBetween(mapId, start, end){
+export function getMatchesPlayedCountBetween(mapId, start, end){
 
     const query = `SELECT id,date,playtime FROM nstats_matches WHERE map_id=? AND date>=? AND date<=? ORDER BY date DESC`;
 
-    const result = await simpleQuery(query, [mapId, start, end]);
+    const result = simpleQuery(query, [mapId, start, end]);
 
     return mysqlSetTotalsByDate(result, "date", ["playtime"]);
 
 }
 
 
-export async function getLastPlayedMapId(){
+export function getLastPlayedMapId(){
 
     const query = `SELECT map_id FROM nstats_matches ORDER BY date DESC LIMIT 1`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     if(result.length > 0) return result[0].map_id;
 
     return null;
 }
 
-export async function getLastPlayedGametypeId(mapId){
+export function getLastPlayedGametypeId(mapId){
 
     const query = `SELECT gametype_id FROM nstats_matches WHERE map_id=? ORDER BY date DESC LIMIT 1`;
 
-    const result = await simpleQuery(query, [mapId]);
+    const result = simpleQuery(query, [mapId]);
 
     if(result.length === 0) return null;
 
     return result[0].gametype_id;
 }
 
-export async function getPlayedGametypes(mapId){
+export function getPlayedGametypes(mapId){
 
     const query = `SELECT DISTINCT gametype_id FROM nstats_matches WHERE map_id=?`;
 
-    const result = await simpleQuery(query, [mapId]);
+    const result = simpleQuery(query, [mapId]);
 
     return result.map((r) =>{
         return r.gametype_id;
@@ -913,7 +911,7 @@ export async function getPlayedGametypes(mapId){
 }
 
 
-async function getTotalPossibleMatches(nameSearch, seasonId){
+function getTotalPossibleMatches(nameSearch, seasonId){
 
     seasonId = parseInt(seasonId);
 
@@ -923,7 +921,7 @@ async function getTotalPossibleMatches(nameSearch, seasonId){
 
         const query = `SELECT COUNT(*) as total_rows FROM nstats_maps WHERE name LIKE ?`;
 
-        const result = await simpleQuery(query, [`%${nameSearch}%`]);
+        const result = simpleQuery(query, [`%${nameSearch}%`]);
 
         return result[0].total_rows;
 
@@ -932,14 +930,14 @@ async function getTotalPossibleMatches(nameSearch, seasonId){
         const query = `SELECT COUNT(*) as total_rows 
         FROM nstats_seasons_unique_match_combinations WHERE EXISTS (SELECT 1 FROM nstats_maps WHERE name LIKE ?) AND season_id=?`;
 
-        const result = await simpleQuery(query, [`%${nameSearch}%`, seasonId]);
+        const result = simpleQuery(query, [`%${nameSearch}%`, seasonId]);
 
         return result[0].total_rows;
     }
   
 }
 
-async function seasonMapsSearch(seasonId, name, cleanStart, cleanPerPage, cleanSortBy, cleanOrder){
+function seasonMapsSearch(seasonId, name, cleanStart, cleanPerPage, cleanSortBy, cleanOrder){
 
 
     const query = `SELECT nstats_maps.id,uc.map_id,
@@ -955,7 +953,7 @@ async function seasonMapsSearch(seasonId, name, cleanStart, cleanPerPage, cleanS
     ORDER BY ${(cleanSortBy !== "name") ? "uc" : "nstats_maps"}.${cleanSortBy} ${cleanOrder}
     LIMIT ?, ?`;
 
-    return await simpleQuery(query, [`%${name}%`, seasonId, cleanStart, cleanPerPage]);
+    return simpleQuery(query, [`%${name}%`, seasonId, cleanStart, cleanPerPage]);
 }
 
 
@@ -977,7 +975,7 @@ export async function searchMaps(name, dirtyPage, dirtyPerPage, sortBy, order, s
     let result = [];
     
 
-    result = await seasonMapsSearch(seasonId, name, start, perPage, sortBy, order);
+    result = seasonMapsSearch(seasonId, name, start, perPage, sortBy, order);
   
 
     const images = new Set();
@@ -998,13 +996,13 @@ export async function searchMaps(name, dirtyPage, dirtyPerPage, sortBy, order, s
         r.image = mapImages?.[r.name.toLowerCase()] ?? "default.jpg";
     }
 
-    const totalMatches = await getTotalPossibleMatches(name, seasonId);
+    const totalMatches = getTotalPossibleMatches(name, seasonId);
 
     return {totalMatches, "maps": result};
 }
 
 
-export async function getAllMaps(){
+export function getAllMaps(){
 
     const query = `SELECT m.id,m.name,m.b_ctf,m.b_dom,m.b_as,m.b_mh,
     uc.last_match,uc.playtime 
@@ -1013,7 +1011,7 @@ export async function getAllMaps(){
     ON uc.map_id = m.id AND uc.season_id=0 AND uc.gametype_id=0 AND uc.map_id!=0 AND uc.server_id=0
     ORDER BY m.name ASC`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
 }
 
 export function bValidMapPlayerTotalType(type){
@@ -1051,11 +1049,11 @@ function getMapPlayerTotalInfo(type){
 }
 
 
-export async function getMapPlayerTotals(mapId, gametypeId, category, dirtyPage, dirtyPerPage, seasonId){
+export function getMapPlayerTotals(mapId, gametypeId, category, dirtyPage, dirtyPerPage, seasonId){
 
     const dirtyMinimumMatchesPlayed = 0;
 
-    const {page, perPage, data, totalResults } = await getRecords(
+    const {page, perPage, data, totalResults } = getRecords(
         "player-lifetime", 
         category, 
         gametypeId, 
@@ -1070,11 +1068,11 @@ export async function getMapPlayerTotals(mapId, gametypeId, category, dirtyPage,
 }
 
 
-export async function getMapThumbnailSettings(){
+export function getMapThumbnailSettings(){
 
     const query = `SELECT name,value FROM nstats_map_thumbnail_settings`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     const obj = {};
 
@@ -1092,7 +1090,7 @@ export async function getMapThumbnailSettings(){
 }
 
 
-export async function saveThumbnailSettings(settings){
+export function saveThumbnailSettings(settings){
 
     const query = `UPDATE nstats_map_thumbnail_settings SET value=? WHERE name=?`;
 
@@ -1100,16 +1098,16 @@ export async function saveThumbnailSettings(settings){
 
         const {name, value} = settings[i];
 
-        await simpleQuery(query, [value, name]);
+        simpleQuery(query, [value, name]);
     }
 }
 
 
-export async function getAllMapNamesWithBGametype(bReturnArray){
+export function getAllMapNamesWithBGametype(bReturnArray){
 
     const query = `SELECT id,name,b_ctf,b_dom,b_as,b_mh FROM nstats_maps ORDER BY name ASC`;
     
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     if(bReturnArray) return result;
 

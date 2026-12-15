@@ -1,6 +1,6 @@
 
 import { ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings} from "./ctfLeague.mjs";
-import { bulkUpdate, simpleQuery, sqlInsertOnDuplicateUpdate } from "./database.mjs";
+import { bulkUpdate, simpleQuery, sqlInsertOnDuplicateUpdate, sqliteGetAllTableNamesWithColumnName } from "./database.mjs";
 import {  getMonthName, sanitizePagePerPage } from "./generic.mjs";
 import { getMapImages, setMatchResultsMapImages } from "./maps.mjs";
 import { updateAllPlayerTotalsSingleSeason } from "./players.mjs";
@@ -246,11 +246,11 @@ export async function getAllSeasonsMostPlayedMaps(seasonIds, maxMaps){
  * 
  * @param {Boolean} bSkip0 ignore season 0(no season)
  */
-export async function getAllSeasonIds(bSkip0){
+export function getAllSeasonIds(bSkip0){
 
     const query = `SELECT id FROM nstats_seasons`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     const ids = result.map((r) => r.id);
 
@@ -1382,11 +1382,64 @@ export async function seasonGetAutoSeasonTimeFrame(){
     return result[0].value;
 }
 
+
+/**
+ * Set all match season_ids to 0
+ */
+async function resetAllMatchSeasonIds(){
+
+
+    try{
+        const tablesNames = sqliteGetAllTableNamesWithColumnName("season_id");
+
+        console.log(tablesNames);
+        console.log(tablesNames.length);
+
+        const promises = [];
+
+        for(let i = 0; i < tablesNames.length; i++){
+            console.log(i);
+
+            const t = tablesNames[i];
+            console.log(`UPDATE ${t} SET season_id=0`);
+            simpleQuery(`UPDATE ${t} SET season_id=0`);
+        // promises.push(simpleQuery(`UPDATE ${tablesNames[i]} SET season_id=0`));
+        }
+    }catch(err){
+        console.trace(err);
+    }
+
+
+
+    //await simpleQuery(`UPDATE nstats_matches SET season_id=0`);
+
+    /*const promises = [];
+
+    for(let i = 0; i < tablesNames.length; i++){
+        console.log(i);
+        console.log(`UPDATE ${tablesNames[i]} SET season_id=0`);
+        promises.push(simpleQuery(`UPDATE ${tablesNames[i]} SET season_id=0`));
+    }
+
+    await Promise.all(promises);*/
+}
+
 export async function seasonsDeleteAllCreateAuto(){
 
     await simpleQuery(`BEGIN TRANSACTION`);
 
     try{
+
+
+
+        //new
+
+        await resetAllMatchSeasonIds();
+        await simpleQuery("COMMIT");
+        
+        return;
+
+        //old
 
         const seasonIds = await getAllSeasonIds(true);
 

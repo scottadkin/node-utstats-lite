@@ -17,7 +17,7 @@ export async function getMatchDamage(matchId){
     cannon_damage as cannonDamage
     FROM nstats_damage_match WHERE match_id=?`;
 
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     const data = {};
 
@@ -37,7 +37,7 @@ export async function changePlayerMatchIds(oldIds, newId){
 
     const query = `UPDATE nstats_damage_match SET player_id=? WHERE player_id IN (?)`;
 
-    return await simpleQuery(query, [newId, oldIds]);
+    return simpleQuery(query, [newId, oldIds]);
 }
 
 
@@ -99,7 +99,7 @@ export async function updatePlayerTotals(players, gametypeId){
 
     if(playersToUpdate.length === 0) return;
 
-    await simpleQuery(`DELETE FROM nstats_player_totals_damage WHERE player_id IN (?)`, [playersToUpdate]);
+    simpleQuery(`DELETE FROM nstats_player_totals_damage WHERE player_id IN (?)`, [playersToUpdate]);
 
     const query = `WITH player_totals AS MATERIALIZED(
         SELECT NULL as id,d.player_id,match.season_id,d.gametype_id,d.map_id,
@@ -132,7 +132,7 @@ export async function updatePlayerTotals(players, gametypeId){
 
     const vars = [playersToUpdate];
 
-    await simpleQuery(query, vars);
+    simpleQuery(query, vars);
 }
 
 
@@ -203,7 +203,7 @@ export async function calculatePlayerTotals(){
         INNER JOIN nstats_match_players ON nstats_match_players.player_id = nstats_damage_match.player_id AND nstats_match_players.match_id = nstats_damage_match.match_id 
         GROUP BY nstats_damage_match.player_id,nstats_damage_match.gametype_id`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
 }
 
 
@@ -213,7 +213,7 @@ async function deleteAllTotals(){
 
     const query = `DELETE FROM nstats_player_totals_damage`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
 }
 
 export async function bulkInsertPlayerTotals(data){
@@ -266,7 +266,7 @@ export async function deleteMatch(seasonId, id){
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be valid integer`);
   
-    await simpleQuery(`DELETE FROM nstats_damage_match WHERE match_id=?`, [id]);
+    simpleQuery(`DELETE FROM nstats_damage_match WHERE match_id=?`, [id]);
 
     await recalculatePlayerTotals();
 
@@ -285,7 +285,7 @@ export async function setMatchMapGametypeIds(){
 
     const query = `SELECT DISTINCT match_id FROM nstats_damage_match WHERE map_id=0 OR gametype_id=0`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     if(result.length === 0){
         new Message(`nstats_damage_match data already exists, skipping.`,"note");
@@ -311,7 +311,7 @@ export async function setMatchMapGametypeIds(){
             continue;
         }
 
-        await simpleQuery(updateQuery, [info.map, info.gametype, id]);
+        simpleQuery(updateQuery, [info.map, info.gametype, id]);
     }
     
 }
@@ -348,5 +348,5 @@ export async function damageGetPlayerProfile(id, seasonId){
     LEFT JOIN nstats_maps as m ON d.map_id = m.id
     WHERE player_id=?${where}`;
 
-    return await simpleQuery(query, vars); 
+    return simpleQuery(query, vars); 
 }

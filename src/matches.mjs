@@ -183,7 +183,7 @@ export async function getTotalMatches(server, gametype, map, seasonId){
     const {where, vars} = createSearchWhere(server, gametype, map, seasonId);
     const query = `SELECT COUNT(*) as total_matches FROM nstats_matches ${where}`;
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     if(result.length > 0) return result[0].total_matches;
     return 0;
@@ -246,7 +246,7 @@ export async function getRecentMatches(dirtyPage, dirtyPerPage, server, gametype
     LEFT JOIN nstats_players ON nstats_players.id = nstats_matches.solo_winner
     ${where} ORDER BY nstats_matches.date DESC, nstats_matches.id DESC LIMIT ?, ?`;
 
-    const result = await simpleQuery(query, [...vars, start, perPage]);
+    const result = simpleQuery(query, [...vars, start, perPage]);
 
     await setMatchResultsMapImages(result);
     
@@ -272,7 +272,7 @@ export async function getMatch(id){
     LEFT JOIN nstats_players ON nstats_players.id = nstats_matches.solo_winner
      WHERE nstats_matches.id=?`;
 
-    const result = await simpleQuery(query, [id]);
+    const result = simpleQuery(query, [id]);
 
     if(result.length === 0) return null;
 
@@ -338,7 +338,7 @@ async function getPlayerMatchData(id){
 
     const damageData = await getMatchDamage(id);
 
-    const result = await simpleQuery(query, [id]);
+    const result = simpleQuery(query, [id]);
 
     for(let i = 0; i < result.length; i++){
 
@@ -356,7 +356,7 @@ async function getPlayerMatchScores(id){
 
     const query = `SELECT player_id,team,score,frags,kills,deaths,spectator FROM nstats_match_players WHERE match_id=? ORDER BY score DESC`;
 
-    return await simpleQuery(query, [id]);
+    return simpleQuery(query, [id]);
 
 }
 
@@ -365,7 +365,7 @@ export async function getMatchIdFromHash(hash){
 
     const query = `SELECT id FROM nstats_matches WHERE hash=? ORDER BY id DESC LIMIT 1`;
 
-    const result = await simpleQuery(query, [hash]);
+    const result = simpleQuery(query, [hash]);
 
     if(result.length > 0) return result[0].id;
 
@@ -382,7 +382,7 @@ export async function bMatchExists(id){
     }
 
     const query = `SELECT COUNT(*) as total_matches FROM nstats_matches WHERE id=?`;
-    const result = await simpleQuery(query, [id]);
+    const result = simpleQuery(query, [id]);
 
     if(result[0].total_matches > 0) return true;
     return false;
@@ -474,7 +474,7 @@ export async function getMultipleMatchDetails(matchIds){
 
     const query = `SELECT id,gametype_id,map_id,date,total_teams,team_0_score,team_1_score,team_2_score,team_3_score,solo_winner 
     FROM nstats_matches WHERE id IN(?)`;
-    const result = await simpleQuery(query, [matchIds]);
+    const result = simpleQuery(query, [matchIds]);
 
     const data = {};
 
@@ -508,7 +508,7 @@ export async function getMatchesGametype(matchIds){
 
     const query = `SELECT id,gametype_id FROM nstats_matches WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [matchIds]);
+    const result = simpleQuery(query, [matchIds]);
 
     const data = {};
 
@@ -529,7 +529,7 @@ export async function getMatchesResultByIds(ids){
     id,server_id,gametype_id,map_id,total_teams,team_0_score,team_1_score,
     team_2_score,team_3_score,solo_winner,solo_winner_score FROM nstats_matches WHERE id IN (?)`;
 
-    const result = await simpleQuery(query, [ids]);
+    const result = simpleQuery(query, [ids]);
 
     const data = {};
 
@@ -549,7 +549,7 @@ export async function setMatchHash(id, hash){
 
     hash = md5(hash);
 
-    return await simpleQuery(query, [hash, id]);
+    return simpleQuery(query, [hash, id]);
 }
 
 
@@ -578,7 +578,7 @@ export async function getMatchBasicTeamGame(id){
     LEFT JOIN nstats_maps ON nstats_maps.id = nstats_matches.map_id    
     WHERE nstats_matches.id=?`;
 
-    const result = await simpleQuery(query, [id]);
+    const result = simpleQuery(query, [id]);
 
     if(result.length === 0) return null;
 
@@ -596,7 +596,7 @@ export async function getBasicMatchesInfo(matchIds){
 
     const query = `SELECT id,server_id,gametype_id,map_id,season_id FROM nstats_matches WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [matchIds]);
+    const result = simpleQuery(query, [matchIds]);
 
     const {mapIds, gametypeIds, serverIds} = _getUniqueTypeIds(result);
 
@@ -1040,7 +1040,7 @@ export async function getDetailedMatchJSON(id){
     WHERE nstats_matches.id=?    
     `;
 
-    const result = await simpleQuery(query, [id]);
+    const result = simpleQuery(query, [id]);
 
     if(result.length === 0) return {"error": "Match doesn't exist"};
 
@@ -1445,7 +1445,7 @@ export async function getMatchBasicPlayersJSON(matchId){
     WHERE nstats_match_players.match_id = ? ORDER BY nstats_match_players.score DESC
     `;
 
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     for(let i = 0; i < result.length; i++){
 
@@ -1573,7 +1573,7 @@ export async function getPlayersWeaponStatsJSON(id){
 }
 
 
-export async function getMatchesByHashes(hashes){
+export function getMatchesByHashes(hashes){
 
     if(hashes.length === 0) return {"matches":[], "missing": []};
     if(hashes.length > 1000) throw new Error(`getMatchesByHashes has a limit of 1000 hashes at a time`);
@@ -1593,7 +1593,7 @@ export async function getMatchesByHashes(hashes){
     WHERE nstats_matches.hash IN(?)
     ORDER BY nstats_matches.date DESC`;
 
-    const result = await simpleQuery(query, [hashes]);
+    const result = simpleQuery(query, [hashes]);
 
     const missing = [...hashes];
 
@@ -1608,13 +1608,13 @@ export async function getMatchesByHashes(hashes){
 }
 
 
-export async function getMapAndGametypeIds(matchIds){
+export function getMapAndGametypeIds(matchIds){
 
     if(matchIds.length === 0) return [];
 
     const query = `SELECT id,gametype_id,map_id FROM nstats_matches WHERE id IN (?)`;
 
-    const result = await simpleQuery(query, [matchIds]);
+    const result = simpleQuery(query, [matchIds]);
 
     const data = {};
 
@@ -1635,7 +1635,7 @@ export async function getMatchesPlaytime(matchIds){
 
     const query = `SELECT id,playtime FROM nstats_matches WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [matchIds]);
+    const result = simpleQuery(query, [matchIds]);
 
     const data = {};
 
@@ -1655,7 +1655,7 @@ export async function getMatchesGametypes(matchIds){
 
     const query = `SELECT id,gametype_id FROM nstats_matches WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [matchIds]);
+    const result = simpleQuery(query, [matchIds]);
 
     const data = {};
 
@@ -1672,6 +1672,8 @@ export async function getMatchesGametypes(matchIds){
 
 
 export async function deleteMatch(id, bUpdateUniqueCombos){
+
+    const start = performance.now();
     
     const basicInfo = await getBasicMatchesInfo([id]);
     const playerIds = await getPlayerIdsInMatch(id);
@@ -1684,11 +1686,11 @@ export async function deleteMatch(id, bUpdateUniqueCombos){
     const basic = basicInfo[id];
     
 
-    await simpleQuery(`DELETE FROM nstats_logs WHERE match_id=?`, [id]);
-    await simpleQuery(`DELETE FROM nstats_matches WHERE id=?`, [id]);
-    await simpleQuery(`DELETE FROM nstats_match_dom WHERE match_id=?`, [id]);
-    await simpleQuery(`DELETE FROM nstats_match_players WHERE match_id=?`, [id]);
-    await simpleQuery(`DELETE FROM nstats_match_weapon_stats WHERE match_id=?`, [id]);
+    simpleQuery(`DELETE FROM nstats_logs WHERE match_id=?`, [id]);
+    simpleQuery(`DELETE FROM nstats_matches WHERE id=?`, [id]);
+    simpleQuery(`DELETE FROM nstats_match_dom WHERE match_id=?`, [id]);
+    simpleQuery(`DELETE FROM nstats_match_players WHERE match_id=?`, [id]);
+    simpleQuery(`DELETE FROM nstats_match_weapon_stats WHERE match_id=?`, [id]);
 
     await deleteMatchKills(id);
     await deleteMatchDamage(basic.season_id, id);
@@ -1733,6 +1735,11 @@ export async function deleteMatch(id, bUpdateUniqueCombos){
         await updateUniqueMatchCominationsPlayerCount();
     }
 
+
+    const end = performance.now();
+
+    console.log(`Delete took ${(end - start) * 0.001}`);
+
 }
 
 function _generateAdminGetMatchesWhere(map, gametype, server){
@@ -1775,7 +1782,7 @@ async function adminGetMatchesTotalMatches(whereString, whereVars){
     
     const query = `SELECT COUNT(*) as total_matches FROM nstats_matches ${whereString}`;
 
-    const result = await simpleQuery(query, whereVars);
+    const result = simpleQuery(query, whereVars);
 
     return result[0].total_matches;
 }
@@ -1791,7 +1798,7 @@ export async function adminGetMatches(page, perPage, map, gametype, server){
     const [cleanPage, cleanPerPage, start] = sanitizePagePerPage(page, perPage);
 
 
-    const result = await simpleQuery(query, [...whereVars,start, cleanPerPage]);
+    const result = simpleQuery(query, [...whereVars,start, cleanPerPage]);
 
     const totalMatches = await adminGetMatchesTotalMatches(whereString, whereVars)
 
@@ -1836,7 +1843,7 @@ export async function adminGetMatches(page, perPage, map, gametype, server){
 export async function adminGetMatchLogDetails(id){
 
     const logQuery = `SELECT file_name,date FROM nstats_logs WHERE match_id=?`;
-    const logInfo = await simpleQuery(logQuery, [id]);
+    const logInfo = simpleQuery(logQuery, [id]);
 
     if(logInfo.length > 0) return {"fileName": logInfo[0].file_name, "date": logInfo[0].date};
 
@@ -1849,7 +1856,7 @@ export async function getMatchesPlayedCountBetween(startDate, endDate){
 
     const query = `SELECT id,date,playtime FROM nstats_matches WHERE date>=? AND date<=? ORDER BY date DESC`;
 
-    const result = await simpleQuery(query, [startDate, endDate]);
+    const result = simpleQuery(query, [startDate, endDate]);
 
     return mysqlSetTotalsByDate(result, "date", ["playtime"]);
 
@@ -1860,7 +1867,7 @@ export async function getMatchMapName(matchId){
 
     const query = `SELECT map_id FROM nstats_matches WHERE id=?`;
 
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     if(result.length === 0) return null;
 
@@ -1909,7 +1916,7 @@ export async function getAllMatchesGametypesPlayersTotalTeams(){
 
     const query = `SELECT id,gametype_id,players,total_teams FROM nstats_matches`;
     
-    return await simpleQuery(query);
+    return simpleQuery(query);
 }
 
 
@@ -1917,7 +1924,7 @@ export async function changeMatchGametype(matchId, gametypeId){
 
     const query = `UPDATE nstats_matches SET gametype_id=? WHERE id=?`;
 
-    await simpleQuery(query, [gametypeId, matchId]);
+    simpleQuery(query, [gametypeId, matchId]);
 
     const tables = [
         "ctf_caps",
@@ -1933,7 +1940,7 @@ export async function changeMatchGametype(matchId, gametypeId){
 
         const t = tables[x];
 
-        await simpleQuery(`UPDATE nstats_${t} SET gametype_id=? WHERE match_id=?`, [gametypeId, matchId]);
+        simpleQuery(`UPDATE nstats_${t} SET gametype_id=? WHERE match_id=?`, [gametypeId, matchId]);
 
     }
 }
@@ -1953,14 +1960,14 @@ export async function getBasicMatchesInfoInPastDays(daysLimit){
     const now = Date.now();
     const minDate = new Date(now - daysLimit * DAY);
 
-    return await simpleQuery(query, [minDate]);
+    return simpleQuery(query, [minDate]);
 }
 
 
 export async function getLatestMatchGametypeMapIds(){
 
     const query = `SELECT gametype_id,map_id FROM nstats_matches ORDER BY date DESC LIMIT 1`;
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     if(result.length === 0) return null;
 
@@ -2000,7 +2007,7 @@ export async function getActivtyHeatMapData(gametypeId, mapId, year, month, seas
     CAST(strftime('%d', date) AS INTEGER) as day_of_month FROM nstats_matches 
     WHERE date>=? AND date<?${where} GROUP BY day_of_month ORDER BY date DESC`;
 
-    const result = await simpleQuery(query, [start, end, ...vars]);
+    const result = simpleQuery(query, [start, end, ...vars]);
 
     const data = {};
 
@@ -2038,7 +2045,7 @@ export async function getAllDuplicateMatches(bSkipNames){
     WHERE hash!=''
     GROUP BY hash HAVING total_matches>1 ORDER BY total_matches DESC`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     if(bSkipNames) return result;
 
@@ -2076,7 +2083,7 @@ async function getDuplicateNonLatestIds(hash, id){
 
     const query = `SELECT id FROM nstats_matches WHERE hash=? AND id !=?`;
 
-    const result = await simpleQuery(query, [hash, id]);
+    const result = simpleQuery(query, [hash, id]);
 
     return result.map((r) =>{
         return r.id;
@@ -2109,7 +2116,7 @@ export async function deleteAllDuplicateMatches(){
 
 export async function getMatchStartTimestamp(id){
 
-    const result = await simpleQuery(`SELECT match_start FROM nstats_matches WHERE id=?`, [id]);
+    const result = simpleQuery(`SELECT match_start FROM nstats_matches WHERE id=?`, [id]);
 
     if(result.length === 0){
         return 0;
@@ -2140,7 +2147,7 @@ export async function getRecentActivityByDay(){
     ORDER BY ${mT}.date DESC`;
 
     //WHERE date > '2025-%'
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     const byDate = {};
 
@@ -2226,7 +2233,7 @@ export async function getAllUniqueGametypeMapCombinations(){
 
     const query = `SELECT DISTINCT gametype_id,map_id FROM nstats_matches ORDER BY gametype_id ASC, map_id ASC`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
 
     const data = {};

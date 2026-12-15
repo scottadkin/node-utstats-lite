@@ -1,7 +1,7 @@
 import { bulkInsert, simpleQuery } from "./database.mjs";
 import { getAllSeasonIds } from "./seasons.mjs";
 
-export async function bulkInsertMatchStats(matchId, mapId, gametypeId, players, weaponsManager){
+export function bulkInsertMatchStats(matchId, mapId, gametypeId, players, weaponsManager){
 
     const insertVars = [];
 
@@ -33,15 +33,15 @@ export async function bulkInsertMatchStats(matchId, mapId, gametypeId, players, 
 
     const query = `INSERT INTO nstats_classic_weapon_match_stats (match_id,gametype_id,map_id,player_id,weapon_id,kills,deaths,shots,hits,accuracy,damage) VALUES ?`;
 
-    await bulkInsert(query, insertVars);
+    bulkInsert(query, insertVars);
 }
 
 
-export async function getMatchData(matchId){
+export function getMatchData(matchId){
 
     const query = `SELECT player_id,weapon_id,kills,deaths,shots,hits,accuracy,damage FROM nstats_classic_weapon_match_stats WHERE match_id=?`;
 
-    return await simpleQuery(query, [matchId]);
+    return simpleQuery(query, [matchId]);
 }
 
 
@@ -106,9 +106,9 @@ function createTotalsUnionQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
     `;
 }
 
-export async function classicWeaponStatsDeleteAllTotals(){
+export function classicWeaponStatsDeleteAllTotals(){
 
-    await simpleQuery(`DELETE FROM nstats_classic_player_totals_weapon_stats`);
+    simpleQuery(`DELETE FROM nstats_classic_player_totals_weapon_stats`);
 }
 
 function createTotalsQuery(playerIds){
@@ -146,11 +146,11 @@ function createTotalsQuery(playerIds){
 
 }
 
-export async function classicWeaponStatsRecalculateAll(){
+export function classicWeaponStatsRecalculateAll(){
 
-    await classicWeaponStatsDeleteAllTotals();
+    classicWeaponStatsDeleteAllTotals();
 
-    const seasons = await getAllSeasonIds();
+    const seasons = getAllSeasonIds();
 
     let seasonsUnions = ``;
 
@@ -176,16 +176,16 @@ export async function classicWeaponStatsRecalculateAll(){
     ${seasonsUnions}
     `;
 
-    await simpleQuery(query);
+    simpleQuery(query);
 }
 
-export async function classicWeaponsUpdatePlayerTotals(playerIds){
+export function classicWeaponsUpdatePlayerTotals(playerIds){
 
     if(playerIds.length === 0) return;
 
-    await simpleQuery(`DELETE FROM nstats_classic_player_totals_weapon_stats WHERE player_id IN(?)`, [playerIds]);
+    simpleQuery(`DELETE FROM nstats_classic_player_totals_weapon_stats WHERE player_id IN(?)`, [playerIds]);
 
-    const seasons = await getAllSeasonIds();
+    const seasons = getAllSeasonIds();
 
     let seasonsUnions = ``;
 
@@ -219,10 +219,10 @@ export async function classicWeaponsUpdatePlayerTotals(playerIds){
     ${seasonsUnions}
     `;
 
-    await simpleQuery(query, vars);
+    simpleQuery(query, vars);
 }
 
-export async function classicWeaponsGetPlayerProfile(playerId, seasonId){
+export function classicWeaponsGetPlayerProfile(playerId, seasonId){
 
 
     const vars = [playerId, seasonId];
@@ -266,7 +266,7 @@ export async function classicWeaponsGetPlayerProfile(playerId, seasonId){
 
     
 
-    return await simpleQuery(query, vars);
+    return simpleQuery(query, vars);
 
 
 }

@@ -94,13 +94,13 @@ function getNextAvailableIndex(usedIndexes, targetIndex){
 
 }
 
-export async function getPageLayout(pageName){
+export function getPageLayout(pageName){
 
     pageName = pageName.toLowerCase();
 
     const query = `SELECT item,page_order FROM nstats_page_layout WHERE page=? ORDER BY page_order ASC`;
 
-    const result = await simpleQuery(query, [pageName]);
+    const result = simpleQuery(query, [pageName]);
 
     if(result.length === 0) return null;
 
@@ -117,45 +117,45 @@ export async function getPageLayout(pageName){
 }
 
 
-async function bPageIndexInUse(page, index){
+function bPageIndexInUse(page, index){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_page_layout WHERE page=? AND page_order=?`;
 
-    const result = await simpleQuery(query, [page, index]);
+    const result = simpleQuery(query, [page, index]);
   
     return result[0].total_rows > 0;
 }
 
-async function getLastIndex(page){
+function getLastIndex(page){
 
     const query = `SELECT page_order FROM nstats_page_layout WHERE page=? ORDER BY page_order DESC LIMIT 1`;
-    const result = await simpleQuery(query, [page]);
+    const result = simpleQuery(query, [page]);
 
     if(result.length > 0) return result[0].page_order;
     return 0;
 
 }
 
-export async function addPageLayout(page, item, pageOrder){
+export function addPageLayout(page, item, pageOrder){
 
     page = page.toLowerCase();
 
-    if(await bPageOrderItemExists(page, item)){
+    if(bPageOrderItemExists(page, item)){
         new Message(`Page Layout for page ${page} with item ${item} already exists, skipping`, "warning");
         return;
     }
     
     const query = `INSERT INTO nstats_page_layout VALUES(NULL,?,?,?)`;
 
-    return await simpleQuery(query, [page, item, pageOrder]);
+    return simpleQuery(query, [page, item, pageOrder]);
 }
 
-export async function getAllPagesLayout(bReturnArray){
+export function getAllPagesLayout(bReturnArray){
 
     if(bReturnArray === undefined) bReturnArray = false;
 
     const query = `SELECT * FROM nstats_page_layout ORDER BY page ASC, page_order ASC`;
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     if(bReturnArray) return result;
 
@@ -174,49 +174,49 @@ export async function getAllPagesLayout(bReturnArray){
 }
 
 
-async function deleteAllPageLayouts(){
+function deleteAllPageLayouts(){
 
-    return await simpleQuery("DELETE FROM nstats_page_layout");
+    return simpleQuery("DELETE FROM nstats_page_layout");
 }
 
-export async function saveChanges(changes){
+export function saveChanges(changes){
 
-    await deleteAllPageLayouts();
+    deleteAllPageLayouts();
 
     for(let i = 0; i < changes.length; i++){
 
         const c = changes[i];
 
-        await addPageLayout(c.page, c.item, c.page_order);
+        addPageLayout(c.page, c.item, c.page_order);
     }
 }
 
-async function bPageOrderItemExists(page, itemName){
+function bPageOrderItemExists(page, itemName){
 
     page = page.toLowerCase();
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_page_layout WHERE page=? AND item=?`;
 
-    const result = await simpleQuery(query, [page, itemName]);
+    const result = simpleQuery(query, [page, itemName]);
 
     return result[0].total_rows > 0;
 }
 
-async function insertPageLayout(page, itemName, pageOrder){
+function insertPageLayout(page, itemName, pageOrder){
 
     page = page.toLowerCase();
 
-    if(await bPageOrderItemExists(page, itemName)) return;
+    if(bPageOrderItemExists(page, itemName)) return;
 
-    const bIndexInUse = await bPageIndexInUse(page, pageOrder);
+    const bIndexInUse = bPageIndexInUse(page, pageOrder);
 
     if(bIndexInUse){
-        pageOrder = await getLastIndex(page) + 1;
+        pageOrder = getLastIndex(page) + 1;
     }
 
     const query = `INSERT INTO nstats_page_layout VALUES(NULL,?,?,?)`;
 
-    await simpleQuery(query, [page, itemName, pageOrder]);
+    simpleQuery(query, [page, itemName, pageOrder]);
 }
 
 function bValidSetting(page, item){
@@ -230,21 +230,21 @@ function bValidSetting(page, item){
     return false;
 }
 
-async function deleteById(id){
+function deleteById(id){
 
-    return await simpleQuery(`DELETE FROM nstats_page_layout WHERE id=?`, [id]);
+    return simpleQuery(`DELETE FROM nstats_page_layout WHERE id=?`, [id]);
 }
 
-async function deleteDeprecatedSettings(){
+function deleteDeprecatedSettings(){
 
-    const currentSettings = await getAllPagesLayout(true);
+    const currentSettings = getAllPagesLayout(true);
 
     for(let i = 0; i < currentSettings.length; i++){
 
         const s = currentSettings[i];
         if(!bValidSetting(s.page, s.item)){
             new Message(`Found old page layout setting that the site no longer uses(${s.page}.${s.item}), deleting.`,"Note");
-            await deleteById(s.id);
+            deleteById(s.id);
         }
     }
 }
@@ -252,7 +252,7 @@ async function deleteDeprecatedSettings(){
 /**
  * add any missing page layout settings and deletes any old ones
  */
-export async function cleanDefaultPageLayouts(){
+export function cleanDefaultPageLayouts(){
 
     for(const [page, data] of Object.entries(DEFAULT_PAGE_LAYOUTS)){
 
@@ -260,16 +260,16 @@ export async function cleanDefaultPageLayouts(){
 
             const d = data[i];
 
-            await insertPageLayout(page, d, i + 1);
+            insertPageLayout(page, d, i + 1);
         }
     }
 
-    await deleteDeprecatedSettings();
+    deleteDeprecatedSettings();
 }
 
-export async function restoreAllPageLayouts(){
+export function restoreAllPageLayouts(){
 
-    await deleteAllPageLayouts();
+    deleteAllPageLayouts();
 
     const insertVars = [];
 
@@ -281,18 +281,17 @@ export async function restoreAllPageLayouts(){
         }
     }
 
-    console.log(insertVars);
 
-    await bulkInsert(`INSERT INTO nstats_page_layout (page,item,page_order) VALUES ?`, insertVars);
+    bulkInsert(`INSERT INTO nstats_page_layout (page,item,page_order) VALUES ?`, insertVars);
 }
 
 
-async function deletePageLayout(page){
+function deletePageLayout(page){
 
-    await simpleQuery(`DELETE FROM nstats_page_layout WHERE page=?`, [page]);
+    simpleQuery(`DELETE FROM nstats_page_layout WHERE page=?`, [page]);
 }
 
-export async function restoreDefaultPageLayout(page, bThrowNoError){
+export function restoreDefaultPageLayout(page, bThrowNoError){
 
     page = page.toLowerCase();
 
@@ -304,19 +303,19 @@ export async function restoreDefaultPageLayout(page, bThrowNoError){
         throw new Error(`There is no page called ${page}`);
     }
 
-    await deletePageLayout(page);
+    deletePageLayout(page);
 
     const settings = DEFAULT_PAGE_LAYOUTS[page];
 
     for(let i = 0; i < settings.length; i++){
 
         const s = settings[i];
-        await insertPageLayout(page, s, i + 1);
+        insertPageLayout(page, s, i + 1);
     }
 }
 
 
-export async function savePageLayoutChanges(data){
+export function savePageLayoutChanges(data){
 
     let passed = 0;
     let failed = 0; 
@@ -330,7 +329,7 @@ export async function savePageLayoutChanges(data){
         if(d.pageIndex === undefined) continue;
 
         try{
-            await simpleQuery(query, [d.pageIndex, d.id]);
+            simpleQuery(query, [d.pageIndex, d.id]);
             passed++;
         }catch(err){
             console.trace(err);

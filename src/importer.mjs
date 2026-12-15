@@ -2,11 +2,11 @@ import { simpleQuery, sqlInsertOnDuplicateUpdate } from "./database.mjs";
 import { sanitizePagePerPage } from "./generic.mjs";
 
 
-export async function getImporterNames(){
+export function getImporterNames(){
 
     const query = `SELECT id,name,host,port FROM nstats_ftp`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     const data = {
         "-1": {"id": -1, "name": "Logs Folder", "host": "", "port": ""}
@@ -21,17 +21,17 @@ export async function getImporterNames(){
     return data;
 }
 
-async function getTotalImportHistoryCount(){
+function getTotalImportHistoryCount(){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_importer_history`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     return result[0].total_rows;
 }
 
 
-export async function insertLogDownloadHistory(host, importerId, name, fileSize){
+export function insertLogDownloadHistory(host, importerId, name, fileSize){
 
     const t = `nstats_logs_downloads`;
 
@@ -39,74 +39,74 @@ export async function insertLogDownloadHistory(host, importerId, name, fileSize)
 
     
     const columns = ["file_name", "date", "importer_id", "ftp_ip", "file_size"];
-    await sqlInsertOnDuplicateUpdate(t, columns, [[name, date, importerId, host, fileSize]], ["file_name"]);
-    //await simpleQuery(query, [name, new Date(Date.now()), importerId, host, fileSize]);
+    sqlInsertOnDuplicateUpdate(t, columns, [[name, date, importerId, host, fileSize]], ["file_name"]);
+    //simpleQuery(query, [name, new Date(Date.now()), importerId, host, fileSize]);
 }
 
-export async function getHistory(page, perPage){
+export function getHistory(page, perPage){
 
     const [cleanPage, cleanPerPage, start] = sanitizePagePerPage(page, perPage);
 
     const query = `SELECT * FROM nstats_importer_history ORDER BY date DESC LIMIT ?, ?`;
 
-    const result = await simpleQuery(query, [start, cleanPerPage]);
+    const result = simpleQuery(query, [start, cleanPerPage]);
 
-    const totals = await getTotalImportHistoryCount();
+    const totals = getTotalImportHistoryCount();
 
     return {"data": result, "totals": totals};
 }
 
 
-async function getRejectedLogsCount(){
+function getRejectedLogsCount(){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_logs_rejected`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     return result[0].total_rows;
 }
 
-export async function getRejectedHistory(page, perPage){
+export function getRejectedHistory(page, perPage){
 
     const [cleanPage, cleanPerPage, start] = sanitizePagePerPage(page, perPage);
 
     const query = `SELECT * FROM nstats_logs_rejected ORDER BY date DESC LIMIT ?, ?`;
 
-    const result = await simpleQuery(query, [start, cleanPerPage]);
+    const result = simpleQuery(query, [start, cleanPerPage]);
 
-    const totals = await getRejectedLogsCount();
+    const totals = getRejectedLogsCount();
 
     return {"data": result, "totals": totals};
 }
 
-async function getLogsCount(){
+function getLogsCount(){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_logs`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     return result[0].total_rows;
 }
 
-export async function getLogImportHistory(page, perPage){
+export function getLogImportHistory(page, perPage){
 
     const [cleanPage, cleanPerPage, start] = sanitizePagePerPage(page, perPage);
 
     const query = `SELECT * FROM nstats_logs ORDER BY date DESC LIMIT ?, ?`;
 
-    const result = await simpleQuery(query, [start, cleanPerPage]);
+    const result = simpleQuery(query, [start, cleanPerPage]);
 
-    const totals = await getLogsCount();
+    const totals = getLogsCount();
 
     return {"data": result, "totals": totals}
 }
 
-export async function bLogAlreadyImported(fileName){
+export function bLogAlreadyImported(fileName){
 
     fileName = fileName.toLowerCase();
 
     const query = `SELECT id FROM nstats_logs WHERE file_name=? LIMIT 1`;
-    const result = await simpleQuery(query, [fileName]);
+    const result = simpleQuery(query, [fileName]);
 
     if(result.length > 0) return true;
 
@@ -114,21 +114,21 @@ export async function bLogAlreadyImported(fileName){
 }
 
 
-export async function addPendingUpdates(matchId, seasonId, serverId, gametypeId, mapId, bCTF, bDom, bMH, bAS){
+export function addPendingUpdates(matchId, seasonId, serverId, gametypeId, mapId, bCTF, bDom, bMH, bAS){
 
     const query = `INSERT INTO nstats_pending_updates VALUES(NULL,?,?,?,?,?,?,?,?,?)`;
 
-    await simpleQuery(query, [
+    simpleQuery(query, [
         matchId, seasonId, serverId, gametypeId, mapId, bCTF, bDom, bMH, bAS
     ]);
 }
 
 
-export async function getAllPendingUpdates(){
+export function getAllPendingUpdates(){
 
     const query = `SELECT DISTINCT COUNT(*) as total_matches,season_id,server_id,gametype_id,map_id,b_ctf,b_dom 
     FROM nstats_pending_updates GROUP BY season_id,server_id,gametype_id,map_id,b_ctf,b_dom`;
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
 
     const seasons = new Set();

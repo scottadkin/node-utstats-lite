@@ -207,43 +207,43 @@ function getPlayerTotalsMaxColumns(){
     return string;
 }
 
-export async function getPlayerMasterId(playerName/*, hwid, mac1, mac2*/){
+export function getPlayerMasterId(playerName/*, hwid, mac1, mac2*/){
 
     //const query = `SELECT id FROM nstats_players WHERE name=? AND hwid=? AND mac1=? AND mac2=?`;
     const query = `SELECT id FROM nstats_players WHERE name=?`;
 
-    const result = await simpleQuery(query, [playerName]);
+    const result = simpleQuery(query, [playerName]);
 
     if(result.length === 0) return null;
 
     return result[0].id;
 }
 
-export async function getPlayerMasterIdCreateOnNotExists(name){
+export function getPlayerMasterIdCreateOnNotExists(name){
 
     const findQuery = `SELECT id FROM nstats_players WHERE name=?`;
 
-    const result = await simpleQuery(findQuery, [name]);
+    const result = simpleQuery(findQuery, [name]);
 
-    if(result.length === 0) return await createMasterPlayer(name);
+    if(result.length === 0) return createMasterPlayer(name);
 
     return result[0].id;
 
 }
 
-export async function createMasterPlayer(name){
+export function createMasterPlayer(name){
 
     const query = `INSERT INTO nstats_players VALUES(NULL,?,'',?)`;
 
     const hash = md5(name);
 
     //const result = await simpleQuery(query, [name, ip, hwid, mac1, mac2]);
-    const result = await sqlInsertReturnRowId(query, [name, hash]);
+    const result = sqlInsertReturnRowId(query, [name, hash]);
 
     return result;
 }
 
-export async function getMultiplePlayersMasterId(names){
+export function getMultiplePlayersMasterId(names){
 
     if(names.length === 0) return {};
 
@@ -251,7 +251,7 @@ export async function getMultiplePlayersMasterId(names){
 
     for(let i = 0; i < names.length; i++){
 
-        const result = await getPlayerMasterIdCreateOnNotExists(names[i]);
+        const result = getPlayerMasterIdCreateOnNotExists(names[i]);
         players.push({"name": names[i], "id": result});
 
     }
@@ -261,30 +261,29 @@ export async function getMultiplePlayersMasterId(names){
 }
 
 
-export async function updateMasterPlayer(playerId, country){
+export function updateMasterPlayer(playerId, country){
 
     if(country === null || country === "") country = "xx";
 
     const query = `UPDATE nstats_players SET country=? WHERE id=?`;
 
-    await simpleQuery(query, [country, playerId]);
+    simpleQuery(query, [country, playerId]);
 }
 
-export async function updateMasterPlayers(playerIds, idsToCountries){
+export function updateMasterPlayers(playerIds, idsToCountries){
 
     const promises = [];
 
     for(let i = 0; i < playerIds.length; i++){
 
         const p = playerIds[i];
-        promises.push(updateMasterPlayer(p, idsToCountries[p] ?? "xx"));
+        updateMasterPlayer(p, idsToCountries[p] ?? "xx");
     }
 
-    return await Promise.all(promises);
 }
 
 
-export async function bulkInsertPlayerMatchData(players, matchId, matchDate, gametypeId, mapId){
+export function bulkInsertPlayerMatchData(players, matchId, matchDate, gametypeId, mapId){
 
     if(players.length === 0) return;
 
@@ -359,16 +358,16 @@ export async function bulkInsertPlayerMatchData(players, matchId, matchDate, gam
     ) VALUES ?`;
 
 
-    await bulkInsert(query, insertVars);
+    bulkInsert(query, insertVars);
 }
 
-export async function getPlayersById(ids){
+export function getPlayersById(ids){
 
     if(ids.length === 0) return {};
 
     const query = `SELECT * FROM nstats_players WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [ids]);
+    const result = simpleQuery(query, [ids]);
 
     const data = {};
 
@@ -382,22 +381,22 @@ export async function getPlayersById(ids){
     return data;
 }
 
-export async function getPlayerById(id){
+export function getPlayerById(id){
 
     const query = `SELECT * FROM nstats_players WHERE id=?`;
 
-    const result = await simpleQuery(query, [id]);
+    const result = simpleQuery(query, [id]);
 
     if(result.length > 0) return result[0];
 
     return null;
 }
 
-export async function getPlayerByHash(hash){
+export function getPlayerByHash(hash){
 
     const query = `SELECT * FROM nstats_players WHERE hash=?`;
 
-    const result = await simpleQuery(query, [hash]);
+    const result = simpleQuery(query, [hash]);
 
     if(result.length > 0) return result[0];
 
@@ -409,7 +408,7 @@ export async function getPlayerByHash(hash){
  * @param {(Number|String)} playerId 
  * @returns {Promise<Object|null>}
  */
-export async function getPlayerProfileInfo(playerId, seasonId){
+export function getPlayerProfileInfo(playerId, seasonId){
 
     let column = "id";
 
@@ -429,7 +428,7 @@ export async function getPlayerProfileInfo(playerId, seasonId){
     WHERE nstats_player_totals.player_id=? AND nstats_player_totals.season_id=? 
     AND nstats_player_totals.gametype_id=0 AND nstats_player_totals.map_id=0`;
 
-    const result = await simpleQuery(query, [playerId, seasonId]);
+    const result = simpleQuery(query, [playerId, seasonId]);
 
     if(result.length === 0) return null;
     return result[0];
@@ -437,13 +436,13 @@ export async function getPlayerProfileInfo(playerId, seasonId){
 }
 
 
-export async function getPlayerNamesByIds(playerIds){
+export function getPlayerNamesByIds(playerIds){
      
     if(playerIds.length === 0) return {};
 
     const query = `SELECT id,name FROM nstats_players WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [playerIds]);
+    const result = simpleQuery(query, [playerIds]);
 
     const data = {};
 
@@ -456,13 +455,13 @@ export async function getPlayerNamesByIds(playerIds){
     return data;
 }
 
-export async function getBasicPlayerInfo(ids){
+export function getBasicPlayerInfo(ids){
 
     if(ids.length === 0) return {};
 
     const query = `SELECT id,name,country FROM nstats_players WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [ids]);
+    const result = simpleQuery(query, [ids]);
 
     const data = {};
 
@@ -496,7 +495,7 @@ export function applyBasicPlayerInfoToObjects(playerInfos, targetData){
     }
 }
 
-export async function getTotalPlayers(name, seasonId){
+export function getTotalPlayers(name, seasonId){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) seasonId = 0;
@@ -506,13 +505,13 @@ export async function getTotalPlayers(name, seasonId){
     LEFT JOIN nstats_players ON nstats_players.id = nstats_player_totals.player_id
     WHERE nstats_players.name LIKE ? AND nstats_player_totals.gametype_id=0 AND nstats_player_totals.map_id=0
     AND nstats_player_totals.season_id=?`;
-    const result = await simpleQuery(query, [`%${name}%`, seasonId]);
+    const result = simpleQuery(query, [`%${name}%`, seasonId]);
 
     return result[0].total_players;
 }
 
 
-export async function searchPlayers(name, sortBy, order, page, perPage, seasonId){
+export function searchPlayers(name, sortBy, order, page, perPage, seasonId){
 
     sortBy = sortBy.toLowerCase();
     order = order.toUpperCase();
@@ -576,9 +575,8 @@ export async function searchPlayers(name, sortBy, order, page, perPage, seasonId
     ORDER BY ${sortByTable}.${sortBy} ${order} LIMIT ?, ?`;
     // FROM nstats_players WHERE name LIKE ? ORDER BY ${validSortBys[sortIndex]} ${order} LIMIT ?, ?`;
 
-    const promises = [getTotalPlayers(name, seasonId), simpleQuery(query, [`%${name}%`, seasonId, start, perPage])];
+    const [totalPlayers, result] = [getTotalPlayers(name, seasonId), simpleQuery(query, [`%${name}%`, seasonId, start, perPage])];
 
-    const [totalPlayers, result] = await Promise.all(promises);
 
     return {"players": result, "totalPlayers": totalPlayers};
 }
@@ -757,7 +755,7 @@ function getPlayerTotalsCTEQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
         FROM pt GROUP BY player_id${(bGroupSeasons) ? ",season_id" : ""}${(bGroupGametypes) ? ",gametype_id" : ""}${(bGroupMaps) ? ",map_id" : ""}`;
 }
 
-async function calculatePlayerTotals(seasonId, playerIds){
+function calculatePlayerTotals(seasonId, playerIds){
 
     if(playerIds.length === 0) return;
 
@@ -802,7 +800,7 @@ async function calculatePlayerTotals(seasonId, playerIds){
         ${seasonUnions}
     `;
 
-    return await simpleQuery(query, vars);
+    return simpleQuery(query, vars);
 
 }
 
@@ -817,7 +815,7 @@ async function calculatePlayerTotals(seasonId, playerIds){
  * @param {boolean} bGroupMaps 
  * @returns 
  */
-async function calculateAllSingleSeason(seasonId){
+function calculateAllSingleSeason(seasonId){
 
 
     let where = `WHERE spectator=0`;
@@ -862,12 +860,12 @@ async function calculateAllSingleSeason(seasonId){
         `;
 
 
-    return await simpleQuery(query, vars);
+    return simpleQuery(query, vars);
 }
 
-async function playersCalculateAllSeasons(){
+function playersCalculateAllSeasons(){
 
-    await simpleQuery("BEGIN TRANSACTION");
+    simpleQuery("BEGIN TRANSACTION");
 
     try{
 
@@ -903,19 +901,19 @@ async function playersCalculateAllSeasons(){
             `;
 
 
-        const totals = await simpleQuery(query);
+        const totals = simpleQuery(query);
 
         
-        await simpleQuery(`DELETE FROM nstats_player_totals_max`);
-        await simpleQuery(`DELETE FROM nstats_player_totals`);
-        await bulkInsertPlayerTotals(totals);
-        await bulkInsertPlayerTotalsMaxValues(totals);
+        simpleQuery(`DELETE FROM nstats_player_totals_max`);
+        simpleQuery(`DELETE FROM nstats_player_totals`);
+        bulkInsertPlayerTotals(totals);
+        bulkInsertPlayerTotalsMaxValues(totals);
 
-        await simpleQuery("COMMIT");
+        simpleQuery("COMMIT");
 
     }catch(err){
 
-        await simpleQuery("ROLLBACK");
+        simpleQuery("ROLLBACK");
     }
 }
 
@@ -923,7 +921,7 @@ async function playersCalculateAllSeasons(){
  * Insert new totals or update existing totals
  * @param {Array<SQL resultset>} data 
  */
-async function bulkInsertPlayerTotals(data){
+function bulkInsertPlayerTotals(data){
 
     const columns = [
         'player_id',      'gametype_id',   'map_id',
@@ -973,10 +971,10 @@ async function bulkInsertPlayerTotals(data){
 
 
 
-    await sqlInsertOnDuplicateUpdate("nstats_player_totals", columns, insertVars, conflict);
+    sqlInsertOnDuplicateUpdate("nstats_player_totals", columns, insertVars, conflict);
 }
 
-async function bulkInsertPlayerTotalsMaxValues(data){
+function bulkInsertPlayerTotalsMaxValues(data){
 
     const columns = [
         "player_id",
@@ -1029,16 +1027,16 @@ async function bulkInsertPlayerTotalsMaxValues(data){
         insertVars.push(vars);
     }
 
-    await sqlInsertOnDuplicateUpdate("nstats_player_totals_max", columns, insertVars, conflict);
+    sqlInsertOnDuplicateUpdate("nstats_player_totals_max", columns, insertVars, conflict);
 }
 
 /**
  * delete all current totals, and replace with new data.
  */
-export async function recalculateAllPlayerTotals(){
+export function recalculateAllPlayerTotals(){
 
     const start = performance.now();
-    await playersCalculateAllSeasons();
+    playersCalculateAllSeasons();
     const end = performance.now();
 
     new Message(`Recalculated all player totals in ${(end - start) * 0.001} seconds`,"pass");
@@ -1046,26 +1044,23 @@ export async function recalculateAllPlayerTotals(){
 
 }
 
-export async function updateAllPlayerTotalsSingleSeason(seasonId){
+export function updateAllPlayerTotalsSingleSeason(seasonId){
 
-    const totals = await calculateAllSingleSeason(seasonId);
+    const totals = calculateAllSingleSeason(seasonId);
 
-    const promises = [];
-    promises.push(bulkInsertPlayerTotals(totals), bulkInsertPlayerTotalsMaxValues(totals));
+    bulkInsertPlayerTotals(totals)
+    bulkInsertPlayerTotalsMaxValues(totals);
 
-    await Promise.all(promises);
-
-    return;
 }
 
 
-async function deleteMultiplePlayerTotalsMax(playerIds){
+function deleteMultiplePlayerTotalsMax(playerIds){
 
     if(playerIds.length === 0) return;
 
     const query = `DELETE FROM nstats_player_totals_max WHERE player_id IN(?)`;
 
-    return await simpleQuery(query, [playerIds]);
+    return simpleQuery(query, [playerIds]);
 }
 
 /**
@@ -1074,29 +1069,30 @@ async function deleteMultiplePlayerTotalsMax(playerIds){
  * @param {*} playerIds 
  * @returns 
  */
-export async function deleteMultiplePlayerTotals(playerIds){
+export function deleteMultiplePlayerTotals(playerIds){
 
     if(playerIds.length === 0) return;
 
 
     //need to delete these first to prevent constraint error
-    await deleteMultiplePlayerTotalsMax(playerIds);
+    deleteMultiplePlayerTotalsMax(playerIds);
 
     const query = `DELETE FROM nstats_player_totals WHERE player_id IN(?)`;
 
-    return await simpleQuery(query, [playerIds]);
+    return simpleQuery(query, [playerIds]);
 }
 
-export async function updatePlayerTotals(playerIds, seasonId){
+export function updatePlayerTotals(playerIds, seasonId){
 
-    const totals = await calculatePlayerTotals(seasonId, playerIds);
+    const totals = calculatePlayerTotals(seasonId, playerIds);
 
-    await Promise.all([bulkInsertPlayerTotals(totals), bulkInsertPlayerTotalsMaxValues(totals)]);
+    bulkInsertPlayerTotals(totals)
+    bulkInsertPlayerTotalsMaxValues(totals);
 
 }
 
 
-export async function getPlayerGametypeTotals(playerId){
+export function getPlayerGametypeTotals(playerId){
 
     const query = `SELECT ${getPlayerTotalsColumnsProfile()}, 
     IF(nstats_player_totals.gametype_id = 0, 'All', nstats_gametypes.name) as gametype_name
@@ -1105,17 +1101,17 @@ export async function getPlayerGametypeTotals(playerId){
     LEFT JOIN nstats_gametypes ON nstats_gametypes.id = nstats_player_totals.gametype_id 
     WHERE nstats_player_totals.player_id=? AND nstats_player_totals.map_id=0`;
 
-    return await simpleQuery(query, [playerId]);
+    return simpleQuery(query, [playerId]);
 }
 
-export async function getPlayerAllMapTotals(playerId){
+export function getPlayerAllMapTotals(playerId){
 
     const query = `SELECT ${getPlayerTotalsColumnsProfile()}, 
     IF(nstats_player_totals.map_id = 0, 'All', nstats_maps.name) as map_name
     FROM nstats_player_totals LEFT JOIN nstats_maps ON nstats_player_totals.map_id = nstats_maps.id 
     WHERE nstats_player_totals.player_id=? AND nstats_player_totals.gametype_id=0`;
 
-    return await simpleQuery(query, [playerId]);
+    return simpleQuery(query, [playerId]);
 
 }
 
@@ -1124,7 +1120,7 @@ export async function getPlayerAllMapTotals(playerId){
  * @param {Number} playerId 
  * @returns All gametype and map totals, not including CTF totals
  */
-export async function getPlayerGeneralSummary(playerId, seasonId){
+export function getPlayerGeneralSummary(playerId, seasonId){
 
     const t = "nstats_player_totals";
     const maxT = "nstats_player_totals_max";
@@ -1140,15 +1136,15 @@ export async function getPlayerGeneralSummary(playerId, seasonId){
     LEFT JOIN nstats_gametypes ON ${t}.gametype_id = nstats_gametypes.id 
     WHERE ${t}.player_id=? AND ${t}.season_id=?`;
 
-    return await simpleQuery(query, [playerId, seasonId]);
+    return simpleQuery(query, [playerId, seasonId]);
 }
 
 
-async function getPlayerTotalMatches(where, vars){
+function getPlayerTotalMatches(where, vars){
 
     const query = `SELECT COUNT(*) as total_matches FROM nstats_match_players WHERE player_id=? ${where} AND spectator=0`;
 
-    const result = await simpleQuery(query, [...vars]);
+    const result = simpleQuery(query, [...vars]);
 
 
     if(result.length === 0) return 0;
@@ -1156,7 +1152,7 @@ async function getPlayerTotalMatches(where, vars){
     return result[0].total_matches;
 }
 
-export async function getPlayerAllGametypesAndMaps(playerId, seasonId){
+export function getPlayerAllGametypesAndMaps(playerId, seasonId){
 
     const p = "nstats_player_totals";
     const m = "nstats_maps";
@@ -1171,7 +1167,7 @@ export async function getPlayerAllGametypesAndMaps(playerId, seasonId){
     LEFT JOIN ${g} ON ${g}.id = ${p}.gametype_id
     WHERE ${p}.player_id=? AND ${p}.season_id=? AND ${p}.gametype_id!=0 AND ${p}.map_id!=0`;
 
-    const result = await simpleQuery(query, [playerId, seasonId])
+    const result = simpleQuery(query, [playerId, seasonId])
     const gametypes = {};
     const maps = {};
 
@@ -1226,7 +1222,7 @@ export async function getPlayerAllGametypesAndMaps(playerId, seasonId){
 }
 
 // add page and perpage filtering
-export async function getPlayerRecentMatches(playerId, seasonId, gametype, map, page, perPage){
+export function getPlayerRecentMatches(playerId, seasonId, gametype, map, page, perPage){
 
     page = parseInt(page);
     perPage = parseInt(perPage);
@@ -1288,19 +1284,19 @@ export async function getPlayerRecentMatches(playerId, seasonId, gametype, map, 
     
     ORDER BY nstats_match_players.match_date DESC, nstats_match_players.match_id DESC LIMIT ?, ?`;
 
-    const totalMatches = await getPlayerTotalMatches(where, vars);
+    const totalMatches = getPlayerTotalMatches(where, vars);
 
     let start = page * perPage;
     vars.push(start);
     vars.push(perPage);
    
-    const matches = await simpleQuery(query, vars);
+    const matches = simpleQuery(query, vars);
 
     return {totalMatches, matches};
 }
 
 
-export async function getAllPlayerGametypeIds(seasonId, gametypeId){
+export function getAllPlayerGametypeIds(seasonId, gametypeId){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be valid integer`);
@@ -1316,7 +1312,7 @@ export async function getAllPlayerGametypeIds(seasonId, gametypeId){
         vars.push(seasonId);
    // }
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     return result.map((r) =>{
         return r.player_id;
@@ -1327,7 +1323,7 @@ export async function getAllPlayerGametypeIds(seasonId, gametypeId){
  * @param {*} mapId 
  * @returns 
  */
-export async function getAllPlayerMapIds(seasonId, mapId){
+export function getAllPlayerMapIds(seasonId, mapId){
 
     if(arguments.length === 1) throw new Error(`seasonId is missing`);
 
@@ -1343,7 +1339,7 @@ export async function getAllPlayerMapIds(seasonId, mapId){
     vars.push(seasonId);
     
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     return result.map((r) =>{
         return r.player_id;
@@ -1351,19 +1347,19 @@ export async function getAllPlayerMapIds(seasonId, mapId){
 }
 
 
-export async function adminGetAllHistory(){
+export function adminGetAllHistory(){
 
     const query = `SELECT player_id,hwid,mac1,mac2,MIN(match_date) as first_match,MAX(match_date) as last_match,
     COUNT(*) as total_matches, SUM(time_on_server) as playtime
     FROM nstats_match_players GROUP BY player_id,hwid,mac1,mac2`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     const playerIds = [...new Set(result.map((r) =>{
         return r.player_id;
     }))]
 
-    const basicPlayers = await getBasicPlayerInfo(playerIds);
+    const basicPlayers = getBasicPlayerInfo(playerIds);
 
     for(let i = 0; i < result.length; i++){
 
@@ -1378,46 +1374,46 @@ export async function adminGetAllHistory(){
     return result;
 }
 
-export async function getAllNames(){
+export function getAllNames(){
 
     const query = `SELECT id,name FROM nstats_players ORDER BY name ASC`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
 }
 
-async function _getAffectedPlayerIds(targetHWID){
+function _getAffectedPlayerIds(targetHWID){
 
     const query = `SELECT player_id,COUNT(*) as total_matches FROM nstats_match_players WHERE hwid=? GROUP BY player_id`;
-    const result = await simpleQuery(query, [targetHWID]);
+    const result = simpleQuery(query, [targetHWID]);
 
     return result.map((r) =>{
         return r.player_id;
     });
 }
 
-export async function adminAssignHWIDUsageToPlayerId(targetHWID, targetPlayerId){
+export function adminAssignHWIDUsageToPlayerId(targetHWID, targetPlayerId){
 
     if(targetHWID.length === 0) throw new Error(`You can't assign a player to a blank hwid string.`);
 
-    const affectedPlayers = await _getAffectedPlayerIds(targetHWID);
+    const affectedPlayers = _getAffectedPlayerIds(targetHWID);
 
     const query = `UPDATE nstats_match_players set player_id=? WHERE hwid=?`;
 
-    const result = await simpleQuery(query, [targetPlayerId, targetHWID]);
+    const result = simpleQuery(query, [targetPlayerId, targetHWID]);
 
     return {"affectedPlayers": affectedPlayers, "result": result};
 }
 
 
-export async function adminRenamePlayer(playerId, newName){
+export function adminRenamePlayer(playerId, newName){
 
     const query = `UPDATE nstats_players SET name=? WHERE id=?`;
 
-    return await simpleQuery(query, [newName, playerId]);
+    return simpleQuery(query, [newName, playerId]);
 }
 
 
-export async function adminDeletePlayer(playerId){
+export function adminDeletePlayer(playerId){
 
     playerId = parseInt(playerId);
 
@@ -1448,7 +1444,7 @@ export async function adminDeletePlayer(playerId){
         const query = `DELETE FROM ${table} WHERE ${playerColumn}=?`;
         const vars = [playerId];
 
-        const result = await simpleQuery(query, vars);
+        const result = simpleQuery(query, vars);
 
         totalRows += result.affectedRows;
     }
@@ -1457,32 +1453,32 @@ export async function adminDeletePlayer(playerId){
 }
 
 
-export async function setAllPlayerHashes(){
+export function setAllPlayerHashes(){
 
     const query = `SELECT id,name FROM nstats_players`;
 
-    const data = await simpleQuery(query);
+    const data = simpleQuery(query);
 
     for(let i = 0; i < data.length; i++){
 
         const d = data[i];
 
         const insertQuery = `UPDATE nstats_players SET hash=? WHERE id=?`;
-        await simpleQuery(insertQuery, [md5(d.name), d.id]);
+        simpleQuery(insertQuery, [md5(d.name), d.id]);
     }
 }
 
 
-export async function getAllIds(){
+export function getAllIds(){
 
     const query = `SELECT id FROM nstats_players`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     return result.map(m => m.id);
 }
 
-export async function getPlayersByHashes(hashes){
+export function getPlayersByHashes(hashes){
 
     if(hashes.length === 0) return [];
     if(hashes.length > 1000) throw new Error(`getPlayersByHashes is limited to 1000 hashes at a time`);
@@ -1499,7 +1495,7 @@ export async function getPlayersByHashes(hashes){
     LEFT JOIN nstats_player_totals ON nstats_player_totals.player_id = nstats_players.id
     WHERE nstats_players.hash IN (?) AND nstats_player_totals.gametype_id=0 AND nstats_player_totals.map_id=0 ORDER BY nstats_players.name ASC`;
 
-    const result = await simpleQuery(query, [hashes]);
+    const result = simpleQuery(query, [hashes]);
 
     const missing = [...hashes];
 
@@ -1514,45 +1510,42 @@ export async function getPlayersByHashes(hashes){
 }
 
 
-async function _setMatchMapGametypeIds(data){
+function _setMatchMapGametypeIds(data){
 
     const query = `UPDATE nstats_match_players SET gametype_id=?, map_id=? WHERE match_id=?`;
 
-    const queries = [];
-
     for(const [matchId, m] of Object.entries(data)){
 
-        queries.push(simpleQuery(query, [m.gametype, m.map, matchId]));
+        simpleQuery(query, [m.gametype, m.map, matchId])
     }
 
-    await Promise.all(queries);
 }
 
 
-export async function setMatchMapGametypeIds(){
+export function setMatchMapGametypeIds(){
 
     const query = `SELECT DISTINCT match_id FROM nstats_match_players WHERE map_id=0 AND gametype_id=0`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     if(result.length === 0) return;
 
     const uniqueMatchIds = [...new Set([...result.map((r) => r.match_id)])];
 
-    const ids = await getMapAndGametypeIds(uniqueMatchIds);
+    const ids = getMapAndGametypeIds(uniqueMatchIds);
 
-    await _setMatchMapGametypeIds(ids);
-    await setCTFMatchMapGametypeIds(ids);
-    await setDOMMatchMapGametypeIds(ids);
-    await setWeaponStatsMatchMapGametypeIds(ids);
+    _setMatchMapGametypeIds(ids);
+    setCTFMatchMapGametypeIds(ids);
+    setDOMMatchMapGametypeIds(ids);
+    setWeaponStatsMatchMapGametypeIds(ids);
 
 }
 
-export async function getPlayerIdsInMatch(matchId){
+export function getPlayerIdsInMatch(matchId){
 
     const query = `SELECT player_id FROM nstats_match_players WHERE match_id=?`;
 
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     if(result.length === 0) return [];
 
@@ -1562,33 +1555,33 @@ export async function getPlayerIdsInMatch(matchId){
 }
 
 
-export async function getMatchesPlayedCountBetween(id, start, end){
+export function getMatchesPlayedCountBetween(id, start, end){
 
     const query = `SELECT match_date,time_on_server as playtime FROM nstats_match_players WHERE player_id=? AND match_date>=? AND match_date<=? ORDER BY match_date DESC`;
 
-    const result = await simpleQuery(query, [id, start, end]);
+    const result = simpleQuery(query, [id, start, end]);
 
     return mysqlSetTotalsByDate(result, "match_date", ["playtime"]);
     
 }
 
 
-export async function getPlayedGametypes(playerId){
+export function getPlayedGametypes(playerId){
 
     const query = `SELECT gametype_id,COUNT(*) as total_matches FROM nstats_match_players WHERE player_id=? GROUP BY gametype_id`;
 
-    return await simpleQuery(query, [playerId]);
+    return simpleQuery(query, [playerId]);
 
 }
 
-export async function getPlayedMaps(playerId){
+export function getPlayedMaps(playerId){
     const query = `SELECT map_id,COUNT(*) as total_matches FROM nstats_match_players WHERE player_id=? GROUP BY map_id`;
 
-    return await simpleQuery(query, [playerId]);
+    return simpleQuery(query, [playerId]);
 }
 
 
-export async function getUniquePlayedType(type, playerId){
+export function getUniquePlayedType(type, playerId){
 
     type = type.toLowerCase();
 
@@ -1619,7 +1612,7 @@ export async function getUniquePlayedType(type, playerId){
     WHERE nstats_match_players.player_id=?
     `;
 
-    const result = await simpleQuery(query, [playerId]);
+    const result = simpleQuery(query, [playerId]);
 
     const obj = {};
 
@@ -1636,7 +1629,7 @@ export async function getUniquePlayedType(type, playerId){
 }
 
 
-export async function getPlayerActivityHeatmapData(playerId, gametypeId, mapId, year, month){
+export function getPlayerActivityHeatmapData(playerId, gametypeId, mapId, year, month){
 
     const {start, end, lastDayOfMonth} = getHeatmapDates(month, year);
 
@@ -1655,7 +1648,7 @@ export async function getPlayerActivityHeatmapData(playerId, gametypeId, mapId, 
 
     const query = `SELECT match_date,time_on_server as playtime,match_result 
     FROM nstats_match_players WHERE player_id=? AND match_date>=? AND match_date<?${where} ORDER BY match_date DESC`;
-    const result = await simpleQuery(query, [playerId, start, end, ...vars]);
+    const result = simpleQuery(query, [playerId, start, end, ...vars]);
 
     const data = {};
 
@@ -1697,7 +1690,7 @@ export async function getPlayerActivityHeatmapData(playerId, gametypeId, mapId, 
 }
 
 
-export async function getMostActivePlayers(limit, seasonId){
+export function getMostActivePlayers(limit, seasonId){
 
     limit = parseInt(limit);
     if(limit !== limit) throw new Error("getMostActivePlayers limit must be an integer");
@@ -1721,7 +1714,7 @@ export async function getMostActivePlayers(limit, seasonId){
     ORDER BY playtime DESC, wins DESC LIMIT ?
     `;
 
-    return await simpleQuery(query, vars);
+    return simpleQuery(query, vars);
 
 }
 
@@ -1731,13 +1724,13 @@ export async function getMostActivePlayers(limit, seasonId){
  * @returns {Promise<Object>} keys are playerIds, if player is missing create not found data
  */
 
-export async function getNamesAndHashesById(playerIds){
+export function getNamesAndHashesById(playerIds){
 
     if(playerIds.length === 0) return {};
 
     const query = `SELECT id,hash,name FROM nstats_players WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [playerIds]);
+    const result = simpleQuery(query, [playerIds]);
 
     const data = {};
 
@@ -1767,7 +1760,7 @@ export async function getNamesAndHashesById(playerIds){
 }
 
 
-export async function adminGetForceNamesData(){
+export function adminGetForceNamesData(){
 
     const mt = "nstats_match_players";
     const pt = "nstats_players";
@@ -1792,24 +1785,24 @@ export async function adminGetForceNamesData(){
     ${mt}.mac2
     ORDER BY ${pt}.name ASC`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
     
 }
 
 
-export async function adminGetAllForceHWIDToNames(){
+export function adminGetAllForceHWIDToNames(){
 
     const query = `SELECT id,UPPER(hwid) as hwid, name, date_added FROM nstats_force_name_hwid ORDER BY name ASC`;
     
-    return await simpleQuery(query);
+    return simpleQuery(query);
 
 }
 
 
-async function bNameInUseByHWID(name){
+function bNameInUseByHWID(name){
 
     const query = `SELECT COUNT(*) as total_uses FROM nstats_force_name_hwid WHERE name=?`;
-    const result = await simpleQuery(query, [name]);
+    const result = simpleQuery(query, [name]);
 
     return result[0].total_uses > 0;
 }
@@ -1819,7 +1812,7 @@ async function bNameInUseByHWID(name){
  * @param {*} hwid 
  * @param {*} targetName 
  */
-export async function autoAssignHWIDToName(hwid, targetName){
+export function autoAssignHWIDToName(hwid, targetName){
     
 
     let bFoundFreeName = false;
@@ -1828,7 +1821,7 @@ export async function autoAssignHWIDToName(hwid, targetName){
 
     while(!bFoundFreeName){
 
-        if(await bNameInUseByHWID(currentName)){
+        if(bNameInUseByHWID(currentName)){
 
             attempt++;
             currentName = `${targetName}${attempt}`;
@@ -1845,14 +1838,14 @@ export async function autoAssignHWIDToName(hwid, targetName){
     const query = "INSERT INTO nstats_force_name_hwid VALUES(NULL,?,?,?)";
 
 
-    await simpleQuery(query, [new Date(Date.now()), hwid, currentName]);
+    simpleQuery(query, [new Date(Date.now()), hwid, currentName]);
 
     return currentName;
 
 
 }
 
-export async function adminForceNameOnHWID(hwid, name){
+export function adminForceNameOnHWID(hwid, name){
 
     if(hwid === undefined){
         throw new Error("HWID is undefined");
@@ -1874,7 +1867,7 @@ export async function adminForceNameOnHWID(hwid, name){
 
     try{
 
-        return await sqlInsertReturnRowId(query, [new Date(Date.now()), hwid, name]);
+        return sqlInsertReturnRowId(query, [new Date(Date.now()), hwid, name]);
 
     }catch(err){
 
@@ -1886,7 +1879,7 @@ export async function adminForceNameOnHWID(hwid, name){
     }
 }
 
-export async function adminDeleteForceNameToHWID(hwid){
+export function adminDeleteForceNameToHWID(hwid){
 
     if(hwid === undefined) throw new Error("HWID is undefined");
     if(hwid === "") throw new Error("HWID can not be an empty string");
@@ -1894,17 +1887,17 @@ export async function adminDeleteForceNameToHWID(hwid){
 
     const query = "DELETE FROM nstats_force_name_hwid WHERE hwid=?";
 
-    return await simpleQuery(query, [hwid]);
+    return simpleQuery(query, [hwid]);
 }
 
 
-export async function getHWIDForceNames(targets){
+export function getHWIDForceNames(targets){
 
     if(targets.length === 0) return {};
 
     const query = `SELECT UPPER(hwid) as hwid,name,date_added FROM nstats_force_name_hwid WHERE hwid IN(?) ORDER BY date_added ASC`;
 
-    const result = await simpleQuery(query, [targets]);
+    const result = simpleQuery(query, [targets]);
 
     const data = {};
 
@@ -1919,27 +1912,27 @@ export async function getHWIDForceNames(targets){
 }
 
 
-export async function adminGetAllForceMacToNames(){
+export function adminGetAllForceMacToNames(){
 
     const query = `SELECT UPPER(mac1) as mac1, UPPER(mac2) as mac2, name, date_added FROM nstats_force_name_mac ORDER BY name ASC`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
 }
 
 
 //check if same pair of addresses are in the database but in another order
-async function bMacComboAlreadyExist(mac1, mac2){
+function bMacComboAlreadyExist(mac1, mac2){
 
 
 
     const query = `SELECT COUNT(*) as total_entries FROM nstats_force_name_mac WHERE (mac1=? AND mac2=?) OR (mac2=? AND mac1=?)`;
 
-    const result = await simpleQuery(query, [mac1, mac2, mac1, mac2]);
+    const result = simpleQuery(query, [mac1, mac2, mac1, mac2]);
 
     return result[0].total_entries > 0;
 }
 
-export async function adminForceNameOnMacAddresses(mac1, mac2, name){
+export function adminForceNameOnMacAddresses(mac1, mac2, name){
 
     
     if(mac1 === undefined) throw new Error("Mac1 is undefined.");
@@ -1954,13 +1947,13 @@ export async function adminForceNameOnMacAddresses(mac1, mac2, name){
 
     const query = `INSERT INTO nstats_force_name_mac VALUES(NULL,?,?,?,?)`;
 
-    if(await bMacComboAlreadyExist(mac1, mac2)){
+    if(bMacComboAlreadyExist(mac1, mac2)){
         throw new Error("MAC Combination already exists, it may already be added in a different order.")
     }
 
     try{
 
-        return await sqlInsertReturnRowId(query, [new Date(Date.now()), mac1, mac2, name]);
+        return sqlInsertReturnRowId(query, [new Date(Date.now()), mac1, mac2, name]);
 
     }catch(err){
 
@@ -1968,18 +1961,18 @@ export async function adminForceNameOnMacAddresses(mac1, mac2, name){
     }
 }
 
-export async function adminDeleteForceNameOnMacAddresses(mac1, mac2){
+export function adminDeleteForceNameOnMacAddresses(mac1, mac2){
 
     mac1 = mac1.toUpperCase();
     mac2 = mac2.toUpperCase();
 
     const query = `DELETE FROM nstats_force_name_mac WHERE mac1=? AND mac2=?`;
 
-    return await simpleQuery(query, [mac1, mac2]);
+    return simpleQuery(query, [mac1, mac2]);
 }
 
 
-export async function getForcedByMacNames(targets){
+export function getForcedByMacNames(targets){
 
     if(targets.length === 0) return [];
 
@@ -1990,24 +1983,24 @@ export async function getForcedByMacNames(targets){
 
     const query = `SELECT UPPER(mac1) as mac1,UPPER(mac2) as mac2,name,date_added FROM nstats_force_name_mac WHERE mac1 IN(?) OR mac2 IN(?)`;
 
-    return await simpleQuery(query, [targets, targets]);
+    return simpleQuery(query, [targets, targets]);
 
 }
 
 
 //check if same combination is in database but with the mac addresses in a different order
-async function bHWIDAndMacComboExists(hwid, mac1, mac2){
+function bHWIDAndMacComboExists(hwid, mac1, mac2){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_force_name_hwid_and_mac WHERE hwid=? AND (mac1=? AND mac2=?) OR (mac2=? AND mac1=?)`;
 
     const vars = [hwid, mac1, mac2, mac2, mac1];
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     return result[0].total_rows > 0;
 }
 
-export async function adminForceNameOnBoth(name, hwid, mac1, mac2){
+export function adminForceNameOnBoth(name, hwid, mac1, mac2){
 
     if(name === undefined || hwid === undefined || mac1 === undefined || mac2 === undefined){
         throw new Error("All arguments must not be undefined");
@@ -2023,47 +2016,46 @@ export async function adminForceNameOnBoth(name, hwid, mac1, mac2){
     if(mac1 === "") throw new Error("MAC1 can not be an empty string");
 
 
-    if(await bHWIDAndMacComboExists(hwid, mac1, mac2)){
+    if(bHWIDAndMacComboExists(hwid, mac1, mac2)){
         throw new Error(`HWID and MAC addresses combination already exists(MAC addresses may be in a different order).`);
     }
 
     const query = `INSERT INTO nstats_force_name_hwid_and_mac VALUES(NULL,?,?,?,?,?)`;
 
-    return await simpleQuery(query, [new Date(Date.now()), hwid, mac1, mac2, name]);
+    return simpleQuery(query, [new Date(Date.now()), hwid, mac1, mac2, name]);
 }
 
 
-export async function adminGetAllForceNamesByHWIDAndMac(){
+export function adminGetAllForceNamesByHWIDAndMac(){
 
     const query = `SELECT id,hwid,mac1,mac2,name,date_added FROM nstats_force_name_hwid_and_mac ORDER BY name ASC`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
 }
 
 
-export async function adminDeleteForceNameByBoth(hwid, mac1, mac2){
+export function adminDeleteForceNameByBoth(hwid, mac1, mac2){
 
     const query = `DELETE FROM nstats_force_name_hwid_and_mac WHERE hwid=? AND (mac1=? OR mac1=?) AND (mac2=? OR mac2=?)`;
 
-    return await simpleQuery(query, [hwid, mac1, mac2, mac1, mac2]);
+    return simpleQuery(query, [hwid, mac1, mac2, mac1, mac2]);
 }
 
 
-export async function getForceNamesByBoth(targets){
+export function getForceNamesByBoth(targets){
 
     if(targets.length === 0) return [];
 
     const query = `SELECT hwid,mac1,mac2,name FROM nstats_force_name_hwid_and_mac WHERE hwid=? AND (mac1=? OR mac1=?) AND (mac2=? OR mac2=?)`;
 
-    const promises = [];
+   const result = [];
 
     for(let i = 0; i < targets.length; i++){
 
         const {hwid, mac1, mac2} = targets[i];
-        promises.push(simpleQuery(query, [hwid, mac1, mac2, mac1, mac2]));
+        result = simpleQuery(query, [hwid, mac1, mac2, mac1, mac2]);
     }
 
-    const result = await Promise.all(promises);
 
     const found = [];
 
@@ -2079,7 +2071,7 @@ export async function getForceNamesByBoth(targets){
 }
 
 
-export async function bulkInsertPlayerForceRenameHistory(matchId, history){
+export function bulkInsertPlayerForceRenameHistory(matchId, history){
 
     if(history.length === 0) return;
 
@@ -2101,27 +2093,27 @@ export async function bulkInsertPlayerForceRenameHistory(matchId, history){
         insertVars.push([matchId, h.playerId, h.type, h.oldName, h.newName]);
     }
 
-    return await bulkInsert(query, insertVars);
+    return bulkInsert(query, insertVars);
 }
 
-export async function adminGetNameOverrideHistory(){
+export function adminGetNameOverrideHistory(){
 
     const query = `SELECT match_id,player_id,force_type,original_name,new_name FROM nstats_force_name_history ORDER BY id DESC`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
 }
 
 
-async function bPlayerSettingExists(category, name){
+function bPlayerSettingExists(category, name){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_players_settings WHERE category=? AND name=?`;
 
-    const result = await simpleQuery(query, [category, name]);
+    const result = simpleQuery(query, [category, name]);
 
     return result[0].total_rows > 0;
 }
 
-export async function installPlayerSettings(){
+export function installPlayerSettings(){
 
 
     const query = `INSERT INTO nstats_players_settings VALUES(NULL,?,?,?,?)`;
@@ -2130,20 +2122,20 @@ export async function installPlayerSettings(){
 
         const {category, name, valueType, value} = DEFAULT_PLAYER_SETTINGS[i];
 
-        if(!await bPlayerSettingExists(category, name)){
+        if(!bPlayerSettingExists(category, name)){
 
-            await simpleQuery(query, [category, name, valueType, value]);
+            simpleQuery(query, [category, name, valueType, value]);
         }else{
             new Message(`Player setting already exists, skipping insert.`,"note");
         }
     }
 }
 
-export async function adminGetAllPlayerSettings(){
+export function adminGetAllPlayerSettings(){
 
     const query = `SELECT * FROM nstats_players_settings ORDER BY category ASC, name ASC`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     for(let i = 0; i < result.length; i++){
 
@@ -2156,7 +2148,7 @@ export async function adminGetAllPlayerSettings(){
     return result;
 }
 
-export async function updatePlayerSettings(changes){
+export function updatePlayerSettings(changes){
 
     if(changes.length === 0) return;
 
@@ -2166,16 +2158,16 @@ export async function updatePlayerSettings(changes){
 
         const {value, id} = changes[i];
 
-        await simpleQuery(query, [value.toString(), id]);
+        simpleQuery(query, [value.toString(), id]);
     }
 }
 
 
-export async function bAutoForceNameToHWID(){
+export function bAutoForceNameToHWID(){
 
     const query = `SELECT value FROM nstats_players_settings WHERE category='importer' AND name='Auto Assign HWID To First Used Name'`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     if(result.length === 0){
 
@@ -2186,7 +2178,7 @@ export async function bAutoForceNameToHWID(){
     return result[0].value === "true";
 }
 
-export async function getMostCommonNameUsedByHWIDS(hwids){
+export function getMostCommonNameUsedByHWIDS(hwids){
 
     if(hwids.length === 0) return {};
 
@@ -2208,7 +2200,7 @@ export async function getMostCommonNameUsedByHWIDS(hwids){
 
     for(let i = 0; i < hwids.length; i++){
 
-        const result = await simpleQuery(query, [hwids[i]])
+        const result = simpleQuery(query, [hwids[i]])
 
         if(result.length === 0){
             mostCommon[hwids[i]] = "";
@@ -2222,7 +2214,7 @@ export async function getMostCommonNameUsedByHWIDS(hwids){
 }
 
 
-export async function adminRenameForceHWIDToName(hwid, newName){
+export function adminRenameForceHWIDToName(hwid, newName){
 
     if(hwid === undefined) throw new Error("HWID is undefined");
     if(newName === undefined) throw new Error("newName is undefined");
@@ -2239,10 +2231,10 @@ export async function adminRenameForceHWIDToName(hwid, newName){
 
     const query = `UPDATE nstats_force_name_hwid SET name=? WHERE hwid=?`;
 
-    return await simpleQuery(query, [newName, hwid]);
+    return simpleQuery(query, [newName, hwid]);
 }
 
-export async function getPlayersAverages(playerIds, gametypeId, mapId, seasonId){
+export function getPlayersAverages(playerIds, gametypeId, mapId, seasonId){
 
     if(playerIds.length === 0) return {};
 
@@ -2349,7 +2341,7 @@ export async function getPlayersAverages(playerIds, gametypeId, mapId, seasonId)
     WHERE t.player_id IN (?) AND t.gametype_id=? AND t.map_id=? AND t.season_id=?`;
 
   
-    const result = await simpleQuery(query, [playerIds, gametypeId, mapId, seasonId]);
+    const result = simpleQuery(query, [playerIds, gametypeId, mapId, seasonId]);
     
     const data = {};
 
@@ -2415,13 +2407,13 @@ export function setPlayersPageMetaData(brandingSettings, searchName, sortBy, ord
 }
 
 
-export async function sanitizePlayerPageReq(id, seasonId, seasonInfo){
+export function sanitizePlayerPageReq(id, seasonId, seasonInfo){
 
 
-    const basicPlayerInfo = await getPlayerProfileInfo(id, seasonId);
+    const basicPlayerInfo = getPlayerProfileInfo(id, seasonId);
     if(basicPlayerInfo === null) throw new Error(`Player does not exist!`);
 
-    const activeSeasons = await getPlayerActiveSeasons(id);
+    const activeSeasons = getPlayerActiveSeasons(id);
 
     let title = `${basicPlayerInfo.name}`;
     let description = `View the`;
@@ -2447,28 +2439,26 @@ export async function sanitizePlayerPageReq(id, seasonId, seasonInfo){
 
     if(basicPlayerInfo.country === "") basicPlayerInfo.country = "xx";
 
-    const [pageSettings, pageLayout, brandingSettings] = await Promise.all([
-        getCategorySettings("Player"),
-        getPageLayout("Player"),
-        getCategorySettings("Branding")]
-    );
+    const pageSettings = getCategorySettings("Player");
+    const pageLayout = getPageLayout("Player");
+    const brandingSettings = getCategorySettings("Branding");
 
 
 
-    const generalTotals = await getPlayerGeneralSummary(playerId, seasonId);
+    const generalTotals = getPlayerGeneralSummary(playerId, seasonId);
 
 
     let ctfTotals = [];
 
     if(pageSettings["Display CTF"] === 1){
-        ctfTotals = await getPlayerCTFTotals(playerId, seasonId);
+        ctfTotals = getPlayerCTFTotals(playerId, seasonId);
     }
 
     let weaponTotals = [];
 
     if(pageSettings["Display Weapons"] === 1){
 
-        weaponTotals = await getPlayerWeaponTotals(playerId, seasonId);    
+        weaponTotals = getPlayerWeaponTotals(playerId, seasonId);    
     
     }
 
@@ -2485,7 +2475,7 @@ export async function sanitizePlayerPageReq(id, seasonId, seasonInfo){
 
     if(pageSettings["Display Rankings"] === 1){
         //no real speed diffs with indexes
-        rankings = await getPlayerRankings(playerId, minDate, seasonId);
+        rankings = getPlayerRankings(playerId, minDate, seasonId);
         rankings = {"data": rankings, minDate, "maxDays": rankingDayRange}
 
     
@@ -2496,27 +2486,27 @@ export async function sanitizePlayerPageReq(id, seasonId, seasonInfo){
     let ctfLeagueSettings = {};
 
     if(pageSettings["Display CTF League"] === 1){
-        ctfLeagueData = await getPlayerMapsLeagueData(playerId, seasonId);
-        ctfLeagueSettings = await getLeagueSiteSettings();
+        ctfLeagueData = getPlayerMapsLeagueData(playerId, seasonId);
+        ctfLeagueSettings = getLeagueSiteSettings();
     }
 
     let weaponDamage = [];
 
     if(pageSettings["Display Weapon Damage"] === 1){
 
-        weaponDamage = await getPlayerWeaponDamageTotals(id, seasonId);
+        weaponDamage = getPlayerWeaponDamageTotals(id, seasonId);
     }
 
     let damageData = [];
     
     if(pageSettings["Display Damage Summary"] === 1){
-        damageData = await damageGetPlayerProfile(id, seasonId);
+        damageData = damageGetPlayerProfile(id, seasonId);
     }
 
     let classicWeaponStats = [];
 
     if(pageSettings["Display Classic Weapons"] === 1){
-        classicWeaponStats = await classicWeaponsGetPlayerProfile(id, seasonId);
+        classicWeaponStats = classicWeaponsGetPlayerProfile(id, seasonId);
     }
     
     
@@ -2532,7 +2522,7 @@ export async function sanitizePlayerPageReq(id, seasonId, seasonInfo){
     }
 }
 
-export async function adminGetFullPlayerHistoryByHWIDMACS(hwid, mac, ip){
+export function adminGetFullPlayerHistoryByHWIDMACS(hwid, mac, ip){
 
 
     if(hwid === "" && mac === "" && ip === ""){
@@ -2587,7 +2577,7 @@ export async function adminGetFullPlayerHistoryByHWIDMACS(hwid, mac, ip){
 
     query += ` ORDER BY match_date DESC, match_id DESC`;
 
-    const result = await simpleQuery(query, vars);
+    const result = simpleQuery(query, vars);
 
     const uniqueNames = new Set();
     const uniqueIps = new Set();
@@ -2629,12 +2619,12 @@ export async function adminGetFullPlayerHistoryByHWIDMACS(hwid, mac, ip){
 }
 
 
-export async function getPlayerByName(name){
+export function getPlayerByName(name){
 
     const query = `SELECT * FROM nstats_players WHERE name=? ORDER BY name ASC, id ASC`;
 
 
-    const result = await simpleQuery(query, [name]);
+    const result = simpleQuery(query, [name]);
 
     if(result.length === 0) return null;
 
@@ -2642,18 +2632,18 @@ export async function getPlayerByName(name){
 
 }
 
-async function getPlayerInfoByMatchRowIds(matchPlayerRowIds){
+function getPlayerInfoByMatchRowIds(matchPlayerRowIds){
 
     if(matchPlayerRowIds.length === 0) return [];
 
     const query = `SELECT DISTINCT player_id FROM nstats_match_players WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [matchPlayerRowIds]);
+    const result = simpleQuery(query, [matchPlayerRowIds]);
 
     return result.map((r) =>{ return r.player_id});
 }
 
-async function getMatchesInfoByPlayerMatchRowIds(matchPlayerRowIds, newPlayerId){
+function getMatchesInfoByPlayerMatchRowIds(matchPlayerRowIds, newPlayerId){
 
     if(matchPlayerRowIds.length === 0) return [];
 
@@ -2671,7 +2661,7 @@ async function getMatchesInfoByPlayerMatchRowIds(matchPlayerRowIds, newPlayerId)
     LEFT JOIN nstats_players ON nstats_match_players.player_id = nstats_players.id
     WHERE nstats_match_players.id IN(?)`;
 
-    const result = await simpleQuery(query, [matchPlayerRowIds]);
+    const result = simpleQuery(query, [matchPlayerRowIds]);
 
     const uniqueSeasons = new Set();
     const uniqueGametypes = new Set();
@@ -2711,7 +2701,7 @@ async function getMatchesInfoByPlayerMatchRowIds(matchPlayerRowIds, newPlayerId)
  * @param {Array<Object>} matchesInfo 
  * @param {*} newPlayerId 
  */
-async function changePlayerIdInMatchesData(matchesInfo, newPlayerId){
+function changePlayerIdInMatchesData(matchesInfo, newPlayerId){
 
 
     const targets = [];
@@ -2747,16 +2737,16 @@ async function changePlayerIdInMatchesData(matchesInfo, newPlayerId){
     }
 
     //use same vars as query layout is the same
-    await bulkUpdate(matchQuery, matchVars);
-    await bulkUpdate(weaponStatsQuery, matchVars);
-    await bulkUpdate(domQuery, matchVars);
-    await bulkUpdate(damageQuery, matchVars);
-    await bulkUpdate(classicWeaponStatsQuery, matchVars);
-    await bulkUpdate(weaponDamageQuery, matchVars);
+    bulkUpdate(matchQuery, matchVars);
+    bulkUpdate(weaponStatsQuery, matchVars);
+    bulkUpdate(domQuery, matchVars);
+    bulkUpdate(damageQuery, matchVars);
+    bulkUpdate(classicWeaponStatsQuery, matchVars);
+    bulkUpdate(weaponDamageQuery, matchVars);
 
-    await bulkUpdate(killQuery, killVars);
+    bulkUpdate(killQuery, killVars);
 
-    await ctfChangePlayerMatchIds(targets);
+    ctfChangePlayerMatchIds(targets);
     /**
      * 
      X nstats_match_players
@@ -2769,25 +2759,22 @@ async function changePlayerIdInMatchesData(matchesInfo, newPlayerId){
      */
 }
 
-export async function recalculatePlayerTotals(playerIds, seasonIds){
+export function recalculatePlayerTotals(playerIds, seasonIds){
 
     if(playerIds.length === 0 || seasonIds.length === 0) return;
-
-    const promises = [];
 
     for(let i = 0; i < seasonIds.length; i++){
 
         const sId = seasonIds[i];
 
-        promises.push(updatePlayerTotals(playerIds, sId));
-        promises.push(ctfUpdatePlayerTotals(playerIds, sId));
+        updatePlayerTotals(playerIds, sId);
+        ctfUpdatePlayerTotals(playerIds, sId);
     }
 
-    await Promise.all(promises);
 
 }
 
-async function insertRenameHistory(data, renameType, newName){
+function insertRenameHistory(data, renameType, newName){
 
     const insertVars = [];
 
@@ -2806,10 +2793,10 @@ async function insertRenameHistory(data, renameType, newName){
 
     const query = `INSERT INTO nstats_force_name_history (match_id, player_id, force_type, original_name, new_name) VALUES ?`;
 
-    await bulkInsert(query, insertVars);
+    bulkInsert(query, insertVars);
 }
 
-export async function renamePlayerByMatchHistory(playerName, matchPlayerRowIds, bCreatePlayerIfNotExist, renameType){
+export function renamePlayerByMatchHistory(playerName, matchPlayerRowIds, bCreatePlayerIfNotExist, renameType){
 
     if(matchPlayerRowIds.length === 0) return;
 
@@ -2817,7 +2804,7 @@ export async function renamePlayerByMatchHistory(playerName, matchPlayerRowIds, 
         throw new Error(`bCreatePlayerIfNotExists must be a boolean`);
     }
 
-    let playerInfo = await getPlayerByName(playerName);
+    let playerInfo = getPlayerByName(playerName);
 
     if(playerInfo === null){
 
@@ -2825,8 +2812,8 @@ export async function renamePlayerByMatchHistory(playerName, matchPlayerRowIds, 
             throw new Error(`A player with that name doesn't exist, and bCreatePlayer is false.`);
         }
 
-        const playerId = await createMasterPlayer(playerName);
-        playerInfo = await getPlayerById(playerId);
+        const playerId = createMasterPlayer(playerName);
+        playerInfo = getPlayerById(playerId);
 
     }
 
@@ -2835,22 +2822,22 @@ export async function renamePlayerByMatchHistory(playerName, matchPlayerRowIds, 
     }
 
 
-    const matchesInfo = await getMatchesInfoByPlayerMatchRowIds(matchPlayerRowIds, playerInfo.id);
+    const matchesInfo = getMatchesInfoByPlayerMatchRowIds(matchPlayerRowIds, playerInfo.id);
 
-    await changePlayerIdInMatchesData(matchesInfo, playerInfo.id);
+    changePlayerIdInMatchesData(matchesInfo, playerInfo.id);
 
     if(matchesInfo.uniquePlayers.indexOf(playerInfo.id) === -1){
         matchesInfo.uniquePlayers.push(playerInfo.id);
     }
 
-    await recalculatePlayerTotals(matchesInfo.uniquePlayers, matchesInfo.uniqueSeasons);
+    recalculatePlayerTotals(matchesInfo.uniquePlayers, matchesInfo.uniqueSeasons);
 
-    await rankingsRecalculatePlayers(matchesInfo.uniquePlayers);
+    rankingsRecalculatePlayers(matchesInfo.uniquePlayers);
 
-    await ctfLeagueRefreshAllLeagueTables();
+    ctfLeagueRefreshAllLeagueTables();
 
 
-    await insertRenameHistory(matchesInfo.data, renameType, playerName);
+    insertRenameHistory(matchesInfo.data, renameType, playerName);
 
     /** TODO
     X Update match rows with the new player_id
@@ -2866,7 +2853,7 @@ export async function renamePlayerByMatchHistory(playerName, matchPlayerRowIds, 
  * @param {Number} playerId 
  * @returns 
  */
-async function adminGetPlayerUniqueTypes(playerId){
+function adminGetPlayerUniqueTypes(playerId){
 
 
     const colVars = ` COUNT(*) as uses, MIN(match_date) as first_used, MAX(match_date) as last_used, SUM(time_on_server) as total_playtime `;
@@ -2877,43 +2864,43 @@ async function adminGetPlayerUniqueTypes(playerId){
     SELECT 'ip' as type,ip as value,${colVars} FROM nstats_match_players WHERE player_id=? GROUP BY ip
     `;
 
-    return await simpleQuery(query, [playerId, playerId]);
+    return simpleQuery(query, [playerId, playerId]);
 }
 
-export async function adminGetPlayerProfile(playerId){
+export function adminGetPlayerProfile(playerId){
 
-    const uniqueTypesToPlayerId = await adminGetPlayerUniqueTypes(playerId);
+    const uniqueTypesToPlayerId = adminGetPlayerUniqueTypes(playerId);
 
     return {uniqueTypesToPlayerId}
 }
 
-export async function adminGetPlayerHistoryById(playerId){
+export function adminGetPlayerHistoryById(playerId){
 
     const query = `SELECT match_id,match_date,ip,country,hwid,mac1,mac2,spectator FROM nstats_match_players WHERE player_id=? ORDER BY match_date DESC, match_id DESC`;
 
-    return await simpleQuery(query, [playerId]);
+    return simpleQuery(query, [playerId]);
 
 }
 
-export async function adminGetAllIps(){
+export function adminGetAllIps(){
 
     const query = `SELECT DISTINCT ip FROM nstats_match_players ORDER BY ip ASC`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     return result.map((r) => { return r.ip});
 }
 
 
-export async function getDuplicatePlayerProfiles(){
+export function getDuplicatePlayerProfiles(){
 
     const query = `SELECT name,COUNT(*) as entries FROM nstats_players GROUP BY name HAVING entries>1`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
 }
 
 
-export async function getMasterAndDuplicateIds(duplicates){
+export function getMasterAndDuplicateIds(duplicates){
 
     const query = `SELECT id,name FROM nstats_players WHERE name=? ORDER BY id ASC`;
 
@@ -2924,7 +2911,7 @@ export async function getMasterAndDuplicateIds(duplicates){
 
         const {name} = duplicates[i];
 
-        const result = await simpleQuery(query, [name]);
+        const result = simpleQuery(query, [name]);
 
         if(result.length === 0) continue;
 
@@ -2949,26 +2936,26 @@ export async function getMasterAndDuplicateIds(duplicates){
  * @param {Number} playerId 
  * @returns {Promise<Array<Number>>} 
  */
-export async function getPlayerMatchRowIds(playerId){
+export function getPlayerMatchRowIds(playerId){
 
     const query = `SELECT id FROM nstats_match_players WHERE player_id=?`;
 
-    const result = await simpleQuery(query, [playerId]);
+    const result = simpleQuery(query, [playerId]);
 
     return result.map((r) =>{ return r.id});
 }
 
 //bug where player profiles where created without being case insensitive 
 //2.10.0 preview 5
-export async function fixDuplicatePlayerProfiles(){
+export function fixDuplicatePlayerProfiles(){
 
     new Message(`Checking for duplicate player profiles`,"note");
 
     //table doesn't exist if this is the first time install.
-    if(!await sqliteBTableExists("nstats_players")) return;
+    if(!sqliteBTableExists("nstats_players")) return;
 
     
-    const duplicates = await getDuplicatePlayerProfiles();
+    const duplicates = getDuplicatePlayerProfiles();
 
     if(duplicates.length === 0){
         new Message(`No duplicate player profiles found.`,"pass");
@@ -2977,7 +2964,7 @@ export async function fixDuplicatePlayerProfiles(){
 
     new Message(`Found ${duplicates.length} duplicate player profiles.`,"note");
 
-    const players = await getMasterAndDuplicateIds(duplicates);
+    const players = getMasterAndDuplicateIds(duplicates);
 
 
     for(const [playerName, playerData] of Object.entries(players)){
@@ -2987,10 +2974,10 @@ export async function fixDuplicatePlayerProfiles(){
         for(let i = 0; i < playerData.duplicateIds.length; i++){
 
             const pId = playerData.duplicateIds[i];
-            const matchRowIds = await getPlayerMatchRowIds(pId);
+            const matchRowIds = getPlayerMatchRowIds(pId);
 
-            await renamePlayerByMatchHistory(playerName, matchRowIds, false, "Duplicate Profile Merge");
-            await adminDeletePlayer(pId)
+            renamePlayerByMatchHistory(playerName, matchRowIds, false, "Duplicate Profile Merge");
+            adminDeletePlayer(pId)
         }
   
     }

@@ -442,7 +442,7 @@ async function backupSQLiteExistingFile(backupName){
 
 
 //lazy...
-async function deleteSQLiteInstallSettings(){
+function deleteSQLiteInstallSettings(){
 
     const tables = [
         "nstats_ctf_league_settings", 
@@ -457,7 +457,7 @@ async function deleteSQLiteInstallSettings(){
 
         const t = tables[i];
 
-        await simpleQuery(`DELETE FROM ${t} WHERE id>=0`);
+        simpleQuery(`DELETE FROM ${t} WHERE id>=0`);
         new Message(`Deleted sqliteInstall settings for table: ${t}`,"pass");
     }
 }

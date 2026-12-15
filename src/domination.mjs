@@ -6,7 +6,7 @@ export async function getPointsIds(names){
 
     const query = `SELECT id,name FROM nstats_dom_control_points WHERE name IN (?)`;
 
-    const result = await simpleQuery(query, [names]);
+    const result = simpleQuery(query, [names]);
 
     const namesToIds = {};
 
@@ -84,7 +84,7 @@ export async function insertMatchResult(matchId, realScores, fakeScores){
     ];
 
 
-    return await simpleQuery(query, vars);
+    return simpleQuery(query, vars);
 }
 
 export async function insertPlayerMatchData(players, matchId, gametypeId, mapId){
@@ -132,7 +132,7 @@ async function getControlPointNames(ids){
 
     const query = `SELECT id,name FROM nstats_dom_control_points WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [ids]);
+    const result = simpleQuery(query, [ids]);
 
     const data = {};
 
@@ -149,7 +149,7 @@ async function getMatchDetailedResult(matchId){
 
     const query = `SELECT * FROM nstats_matches_dom WHERE match_id=?`;
 
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     if(result.length === 0) return {};
 
@@ -165,7 +165,7 @@ export async function getMatchData(matchId){
     stolen_points,stolen_caps
      FROM nstats_match_dom WHERE match_id=?`;
 
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     if(result.length === 0) return null;
 
@@ -189,7 +189,7 @@ export async function changePlayerMatchIds(oldIds, newId){
 
     const query = `UPDATE nstats_match_dom SET player_id=? WHERE player_id IN (?)`;
 
-    return await simpleQuery(query, [newId, oldIds]);
+    return simpleQuery(query, [newId, oldIds]);
 }
 
 export async function setMatchMapGametypeIds(data){
@@ -213,7 +213,7 @@ export async function getPlayerMapTotals(playerIds, mapId){
     const query = `SELECT player_id, SUM(total_caps) as dom_caps
     FROM nstats_match_dom WHERE player_id IN (?) AND map_id=? GROUP BY player_id`;
 
-    const result = await simpleQuery(query, [playerIds, mapId]);
+    const result = simpleQuery(query, [playerIds, mapId]);
 
     const data = {};
 
@@ -268,7 +268,7 @@ export async function getMatchScoreHistory(matchId){
     importer_team_2_score,importer_team_3_score 
     FROM nstats_match_dom_team_score_history WHERE match_id=? ORDER BY timestamp ASC`;
 
-    return await simpleQuery(query, [matchId]);
+    return simpleQuery(query, [matchId]);
 }
 
 
@@ -293,7 +293,7 @@ export async function getDOMMatchPlayersAPIJSON(matchId){
     LEFT JOIN nstats_dom_control_points ON nstats_dom_control_points.id = nstats_match_dom.point_id
     WHERE nstats_match_dom.match_id=?`;
 
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     const data = {};
 
@@ -354,12 +354,12 @@ export async function domSetGametypesMapsAsBDOM(){
     if(gametypes.length > 0){
         const gametypeQuery = "UPDATE nstats_gametypes SET b_dom=1 WHERE id IN(?)";
 
-        await simpleQuery(gametypeQuery, [gametypes]);
+        simpleQuery(gametypeQuery, [gametypes]);
     }
 
     if(maps.length > 0){
         const mapQuery = "UPDATE nstats_maps SET b_dom=1 WHERE id IN(?)";
 
-        await simpleQuery(mapQuery, [maps]);
+        simpleQuery(mapQuery, [maps]);
     }
 }

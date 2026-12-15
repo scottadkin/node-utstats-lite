@@ -123,7 +123,7 @@ function createSqlLiteQuery(originalQuery, originalVars){
 
 }
 
-export async function simpleQuery(query, vars){
+export function simpleQuery(query, vars){
 
     if(query === undefined) throw new Error("No query specified.");
 
@@ -151,7 +151,7 @@ export async function simpleQuery(query, vars){
 
 
 
-export async function sqlInsertReturnRowId(query, vars){
+export function sqlInsertReturnRowId(query, vars){
 
     const sqliteQuery = createSqlLiteQuery(query, vars);
 
@@ -234,7 +234,7 @@ function sqliteBulkInsert(query, vars){
     }
 }
 
-export async function bulkInsert(query, vars, maxPerInsert){
+export function bulkInsert(query, vars, maxPerInsert){
 
     if(vars.length === 0) return;
     if(maxPerInsert === undefined) maxPerInsert = 100000;
@@ -316,7 +316,7 @@ function sqliteArrayInsertOnDuplicateUpdate(tableName, columns, vars, conflict){
     }
 }
 
-export async function sqlInsertOnDuplicateUpdate(tableName, columns, vars, conflict){
+export function sqlInsertOnDuplicateUpdate(tableName, columns, vars, conflict){
 
     if(conflict.length === 0) throw new Error(`OnDuplicateUpdate needs a conflict key`);
 
@@ -348,22 +348,22 @@ export async function sqlInsertOnDuplicateUpdate(tableName, columns, vars, confl
 }
 
 
-export async function getColumnNames(tableName){
+export function getColumnNames(tableName){
 
     const query = `PRAGMA table_info(${tableName})`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     return result.map((r) => { return r.name });
 
 }
 
 
-export async function getConnectedDatabases(){
+export function getConnectedDatabases(){
 
     const query = `PRAGMA database_list`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     return result;
 }
@@ -488,16 +488,16 @@ export async function bulkUpdate(query, vars, bUseTransaction){
 }
 
 
-export async function sqliteDeleteTable(tableName){
+export function sqliteDeleteTable(tableName){
 
-    await simpleQuery(`DELETE FROM nstats_${tableName}`);
-    await simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_${tableName}'`);
+    simpleQuery(`DELETE FROM nstats_${tableName}`);
+    simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_${tableName}'`);
 }
 
-export async function sqliteGetTableColumns(table){
+export function sqliteGetTableColumns(table){
 
 
-    const result = await simpleQuery(`PRAGMA table_info(${table})`);
+    const result = simpleQuery(`PRAGMA table_info(${table})`);
 
     return result.map((r) =>{
         return r.name;
@@ -505,36 +505,36 @@ export async function sqliteGetTableColumns(table){
 }
 
 
-export async function sqliteBTableExists(table){
+export function sqliteBTableExists(table){
 
     const query = `SELECT name FROM sqlite_master WHERE type='table' and name=?`;
 
-    const result = await simpleQuery(query, [table]);
+    const result = simpleQuery(query, [table]);
 
     return result.length > 0;
 
 }
 
 
-export async function sqliteGetTableForeignKeys(table){
+export function sqliteGetTableForeignKeys(table){
 
     const query = `PRAGMA foreign_key_list(${table})`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
 }
 
 
-export async function sqliteBTableHaveColumn(tableName, columnName){
+export function sqliteBTableHaveColumn(tableName, columnName){
 
-    const result = await simpleQuery(`SELECT COUNT(*) as matches FROM pragma_table_info(?) WHERE name=?`, [tableName, columnName]);
+    const result = simpleQuery(`SELECT COUNT(*) as matches FROM pragma_table_info(?) WHERE name=?`, [tableName, columnName]);
 
     return result[0].matches > 0;
 }
 
-export async function sqliteGetAllTableNamesWithColumnNames(targetName){
+export function sqliteGetAllTableNamesWithColumnName(targetName){
 
 
-    const result = await simpleQuery(`SELECT name FROM pragma_table_list WHERE type='table' AND name LIKE 'nstats_%'`);
+    const result = simpleQuery(`SELECT name FROM pragma_table_list WHERE type='table' AND name LIKE 'nstats_%'`);
 
     const names = result.map((r) => r.name);
 
@@ -542,7 +542,7 @@ export async function sqliteGetAllTableNamesWithColumnNames(targetName){
 
     for(let i = 0; i < names.length; i++){
 
-        if(await sqliteBTableHaveColumn(names[i], targetName)){
+        if(sqliteBTableHaveColumn(names[i], targetName)){
             found.push(names[i]);
         }
     }

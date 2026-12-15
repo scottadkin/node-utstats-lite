@@ -9,7 +9,7 @@ async function getUserName(id){
 
     const query = `SELECT name FROM nstats_users WHERE id=?`;
 
-    const result = await simpleQuery(query, [id])
+    const result = simpleQuery(query, [id])
 
     if(result.length > 0){
         return result[0].name;
@@ -22,7 +22,7 @@ async function bAccountActive(id){
 
     const query = `SELECT activated FROM nstats_users WHERE id=?`;
 
-    const result = await simpleQuery(query, [id]);
+    const result = simpleQuery(query, [id]);
 
     if(result.length === 0) throw new Error(`There is no user with the account id of ${id}`);
 
@@ -35,7 +35,7 @@ async function bNameTaken(username){
 
     const query = `SELECT COUNT(*) as total_users FROM nstats_users WHERE name=?`;
 
-    const result = await simpleQuery(query, [username]);
+    const result = simpleQuery(query, [username]);
 
     if(result[0].total_users > 0) return true;
 
@@ -54,7 +54,7 @@ async function createAccount(username, password){
 
     const query = `INSERT INTO nstats_users VALUES(NULL, ?,?,?)`;
 
-    await simpleQuery(query, [username, password, bActive]);
+    simpleQuery(query, [username, password, bActive]);
 
 }
 
@@ -62,7 +62,7 @@ async function bAnyAccounts(){
 
     const query = `SELECT COUNT(*) as total_users FROM nstats_users`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     return result[0].total_users >= 1;
 
@@ -130,7 +130,7 @@ async function setSessionUserId(sId, userId){
 
     const query = `UPDATE nstats_sessions SET user_id=? WHERE session_id=?`;
 
-    return await simpleQuery(query, [userId, sId]);
+    return simpleQuery(query, [userId, sId]);
 }
 
 
@@ -146,11 +146,11 @@ async function updateUserSession(res, sessionStore, sId, userId, userIp, userNam
 
     const columns = ["session_id", "created", "expires", "user_id", "user_ip", "session_data"];
 
-    const updateTest = await simpleQuery("UPDATE nstats_sessions SET expires=? WHERE session_id=? AND user_id=? RETURNING rowid", [expires, sId, userId]);
+    const updateTest = simpleQuery("UPDATE nstats_sessions SET expires=? WHERE session_id=? AND user_id=? RETURNING rowid", [expires, sId, userId]);
 
     if(updateTest.length === 0){
 
-        await simpleQuery("INSERT INTO nstats_sessions VALUES(NULL,?,?,?,?,?,?)", [sId, expires, expires, userId, userIp, "{}"]);
+        simpleQuery("INSERT INTO nstats_sessions VALUES(NULL,?,?,?,?,?,?)", [sId, expires, expires, userId, userIp, "{}"]);
     }
 
     updateExpireDates(res, sId, userId, userName, expires);
@@ -159,7 +159,7 @@ async function updateUserSession(res, sessionStore, sId, userId, userIp, userNam
 
 export async function bSessionExist(sId){
 
-    const result = await simpleQuery(`SELECT session_id FROM nstats_sessions WHERE session_id=? LIMIT 1`, [sId]);
+    const result = simpleQuery(`SELECT session_id FROM nstats_sessions WHERE session_id=? LIMIT 1`, [sId]);
 
     return result.length > 0;
 
@@ -178,7 +178,7 @@ async function addFailedLoginAttempt(name, ip){
     const query = `INSERT INTO nstats_user_login_attempts VALUES(NULL,?,?,?)`;
     const now = new Date(Date.now());
 
-    await simpleQuery(query, [now, name, ip]);
+    simpleQuery(query, [now, name, ip]);
 }
 
 async function getFailedLoginAttempts(ip){
@@ -188,7 +188,7 @@ async function getFailedLoginAttempts(ip){
     const timestamp = Math.floor(Date.now() * 0.001);
     const cutoff = new Date((timestamp - maxLoginBanPeriod) * 1000);
     
-    const result = await simpleQuery(query, [ip, cutoff]);
+    const result = simpleQuery(query, [ip, cutoff]);
 
     return result[0].total_rows;
 
@@ -227,7 +227,7 @@ export async function login(req, res, sessionStore){
     password = sha256(`${salt}${password}`);
     const query = `SELECT id FROM nstats_users WHERE name=? AND password=?`;
 
-    const result = await simpleQuery(query, [username, password]);
+    const result = simpleQuery(query, [username, password]);
 
     if(result.length === 0){
         await addFailedLoginAttempt(username, req.ip);
@@ -261,7 +261,7 @@ async function destroySession(id){
 
     const query = `DELETE FROM nstats_sessions WHERE session_id=?`;
 
-    return await simpleQuery(query, [id]);
+    return simpleQuery(query, [id]);
 }
 
 export async function logout(req, res, sessionStore){

@@ -30,7 +30,7 @@ export async function getMatchKills(matchId){
     victim_id,victim_weapon,kill_type 
     FROM nstats_kills WHERE match_id=? ORDER BY timestamp ASC`;
 
-    return await simpleQuery(query, [matchId]);
+    return simpleQuery(query, [matchId]);
 }
 
 export async function getMatchKillsBasic(matchId){
@@ -38,7 +38,7 @@ export async function getMatchKillsBasic(matchId){
     const query = `SELECT timestamp,killer_id,victim_id,kill_type
      FROM nstats_kills WHERE match_id=? ORDER BY timestamp ASC`;
 
-    return await simpleQuery(query, [matchId]);
+    return simpleQuery(query, [matchId]);
 }
 
 
@@ -46,7 +46,7 @@ export async function deleteMatchKills(id){
 
     const query = `DELETE FROM nstats_kills WHERE match_id=?`;
 
-    return await simpleQuery(query, [id]);
+    return simpleQuery(query, [id]);
 }
 
 async function getGraphKillsData(matchId, matchStart){
@@ -56,7 +56,7 @@ async function getGraphKillsData(matchId, matchStart){
     WHERE match_id=?
     ORDER BY timestamp ASC`;
 
-    const result = await simpleQuery(query, [matchId]);
+    const result = simpleQuery(query, [matchId]);
 
     const teamKills = [];
     const kills = [];

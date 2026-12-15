@@ -11,7 +11,7 @@ async function bGametypeExist(name){
 
     const query = `SELECT COUNT(*) as total_gametypes FROM nstats_gametypes WHERE name=?`;
 
-    const result = await simpleQuery(query, [name]);
+    const result = simpleQuery(query, [name]);
 
     if(result[0].total_gametypes > 0) return true;
 
@@ -38,14 +38,14 @@ export async function gametypeSetBGametype(type, gametypeId, value){
 
     const query = `UPDATE nstats_gametypes SET b_${type}=? WHERE id=?`;
 
-    return await simpleQuery(query, [(value) ? 1 : 0, gametypeId]);
+    return simpleQuery(query, [(value) ? 1 : 0, gametypeId]);
 }
 
 async function getGametypeId(name){
 
     const query = `SELECT id FROM nstats_gametypes WHERE name=?`;
 
-    const result = await simpleQuery(query, [name]);
+    const result = simpleQuery(query, [name]);
 
     if(result.length > 0) return result[0].id;
 
@@ -78,7 +78,7 @@ export async function getGametypeNames(ids, bSkipAllGametype){
 
     const query = `SELECT id,name FROM nstats_gametypes WHERE id IN(?)`;
 
-    const result = await simpleQuery(query, [ids]);
+    const result = simpleQuery(query, [ids]);
 
     const data = {};
 
@@ -99,7 +99,7 @@ export async function getAll(){
 
     const query = `SELECT * FROM nstats_gametypes ORDER BY name ASC`;
 
-    return await simpleQuery(query);
+    return simpleQuery(query);
 }
 
 
@@ -107,7 +107,7 @@ export async function getAllNames(bReturnArray){
 
     if(bReturnArray === undefined) bReturnArray = false;
 
-    const result = await simpleQuery(`SELECT id,name FROM nstats_gametypes ORDER BY name ASC`);
+    const result = simpleQuery(`SELECT id,name FROM nstats_gametypes ORDER BY name ASC`);
 
     if(bReturnArray){
         result.unshift({"id": 0, "name": "All"});
@@ -133,7 +133,7 @@ export async function getAllIds(){
 
     const query = `SELECT id FROM nstats_gametypes`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     return result.map((r) =>{
         return r.id;
@@ -145,7 +145,7 @@ export async function deleteAllPlayerTotals(){
 
     const query = `DELETE FROM nstats_player_totals`;
 
-    await simpleQuery(query);
+    simpleQuery(query);
 }
 
 
@@ -153,7 +153,7 @@ export async function getLastPlayedGametype(){
 
     const query = `SELECT gametype_id FROM nstats_matches ORDER BY date DESC LIMIT 1`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     if(result.length > 0) return result[0].gametype_id;
 
@@ -164,7 +164,7 @@ async function deleteAllGametypes(){
 
     const query = `DELETE FROM nstats_gametypes`;
 
-    await simpleQuery(query);
+    simpleQuery(query);
 }
 
 async function calcAllTotalsFromMatchesData(){
@@ -172,7 +172,7 @@ async function calcAllTotalsFromMatchesData(){
     const query = `SELECT gametype_id,COUNT(*) as total_matches,SUM(playtime) as playtime,
     MIN(date) as first_match, MAX(date) as last_match FROM nstats_matches GROUP BY gametype_id`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     const updatedIds = [];
 
@@ -180,7 +180,7 @@ async function calcAllTotalsFromMatchesData(){
 
         const r = result[i];
 
-        await simpleQuery(`UPDATE nstats_gametypes SET matches=?, playtime=?,first_match=?,last_match=? WHERE id=?`, [
+        simpleQuery(`UPDATE nstats_gametypes SET matches=?, playtime=?,first_match=?,last_match=? WHERE id=?`, [
             r.total_matches,
             r.playtime,
             r.first_match,
@@ -198,7 +198,7 @@ async function calcAllTotalsFromMatchesData(){
 
     const dQuery = `DELETE FROM nstats_gametypes WHERE id NOT IN(?)`;
 
-    await simpleQuery(dQuery, [updatedIds]);
+    simpleQuery(dQuery, [updatedIds]);
    
 }
 
@@ -379,7 +379,7 @@ export async function getMostPlayedGametypes(limit){
 
     const query = `SELECT * FROM nstats_gametypes ORDER BY playtime DESC LIMIT ?`;
 
-    return await simpleQuery(query, [limit]);
+    return simpleQuery(query, [limit]);
 }
 
 /**
@@ -396,7 +396,7 @@ export async function getAllGametypesWithBGametype(bReturnArray){
 
     const query = `SELECT id,name,b_ctf,b_dom,b_as,b_mh FROM nstats_gametypes ORDER BY name ASC`;
 
-    const result = await simpleQuery(query);
+    const result = simpleQuery(query);
 
     result.unshift({"id": 0, "name": "All"});
 
