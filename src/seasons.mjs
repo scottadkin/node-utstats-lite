@@ -6,7 +6,7 @@ import { getMapImages, setMatchResultsMapImages } from "./maps.mjs";
 import { recalculateAllPlayerTotals, updateAllPlayerTotalsSingleSeason } from "./players.mjs";
 import { playerWeaponDamageRecalculateSeasonTotals } from "./playerWeaponDamage.mjs";
 import { recalculateAllRankings, recalculateSeasonRankings } from "./rankings.mjs";
-import { deleteAllMapWeaponsTotals, updatePlayerTotals as weaponsUpdatePlayerTotals } from "./weapons.mjs";
+import { deleteAllMapWeaponsTotals, updatePlayerTotals as weaponsUpdatePlayerTotals, weaponsRecalculateAllPlayerTotals } from "./weapons.mjs";
 import Message from "./message.mjs";
 
 
@@ -1560,13 +1560,15 @@ export function seasonsDeleteAllCreateAuto(){
         //create all at once instead of season by season
         createAllSeasonsUniqueMatchCombinations();
 
-    
+       // nned to recalculate player weapon totals
+       // need to recalculate player damage totals
         
         recalculateAllRankings();
 
         simpleQuery("COMMIT");
 
         recalculateAllPlayerTotals();
+        weaponsRecalculateAllPlayerTotals();
 
         //must be called as recalculate season itself doesnt calculate this
         updateUniqueMatchCominationsPlayerCount();

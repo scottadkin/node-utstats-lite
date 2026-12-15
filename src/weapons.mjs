@@ -716,7 +716,7 @@ function deleteAllPlayerWeaponTotals(){
     return simpleQuery(`DELETE FROM nstats_player_totals_weapons WHERE id>=0`);
 }
 
-export function recalculateAllPlayerTotals(){
+export function weaponsRecalculateAllPlayerTotals(){
 
 
     deleteAllPlayerWeaponTotals();

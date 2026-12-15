@@ -27,7 +27,7 @@ import {
 import { getRecentMatches, deleteMatch, getAllDuplicateMatches, deleteAllDuplicateMatches } from "../matches.mjs";
 import { loadAllJSONSettings, saveJSONAPIChanges } from "../json.mjs";
 import { adminDeleteForceNameByBoth, adminDeleteForceNameOnMacAddresses, adminDeleteForceNameToHWID, adminForceNameOnBoth, adminForceNameOnHWID, adminForceNameOnMacAddresses, adminGetAllForceHWIDToNames, adminGetAllForceMacToNames, adminGetAllForceNamesByHWIDAndMac, adminGetAllIps, adminGetAllPlayerSettings, adminGetForceNamesData, adminGetFullPlayerHistoryByHWIDMACS, adminGetNameOverrideHistory, adminGetPlayerHistoryById, adminGetPlayerProfile, adminRenameForceHWIDToName, getAllNames, recalculateAllPlayerTotals, renamePlayerByMatchHistory, updatePlayerSettings } from "../players.mjs";
-import { recalculateAllPlayerTotals as recalculateAllPlayerWeaponTotals} from "../weapons.mjs";
+import { weaponsRecalculateAllPlayerTotals} from "../weapons.mjs";
 import { createSeason, deleteSeason, editSeason, getAllSeasonIds, getAllSeasons, getSeasonsSettings, recalculateSeason, saveSeasonsSettings, SEASON_TIMEFRAME_OPTIONS, seasonsDeleteAllCreateAuto, updateUniqueMatchCominationsPlayerCount } from "../seasons.mjs";
 import { ctfRecalculateAllPlayerTotals } from "../ctf.mjs";
 import { getRejectedLogsInfo } from "../logs.mjs";
@@ -471,7 +471,7 @@ export default class AdminJSONManager{
 
             }else if(this.mode === "recalculate-player-weapon-totals"){
 
-                await recalculateAllPlayerWeaponTotals();
+                weaponsRecalculateAllPlayerTotals();
 
                 return this.res.json({"message": "passed"});
 
