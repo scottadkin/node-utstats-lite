@@ -1124,6 +1124,8 @@ export async function recalculateSeason(seasonId){
     const seasonInfo = await getSeasonById(seasonId);
     if(seasonInfo === null) throw new Error(`season doesn't exist`);
 
+    new Message(`recalculateSeasons ${seasonInfo.name}`,"note");
+
 
     //just incase season start and or end date have been modified to avoid stragglers
     await removeSeasonIdFromMatches(seasonId);
@@ -1143,6 +1145,8 @@ export async function recalculateSeason(seasonId){
     await ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings);
  
     await recalculateSeasonRankings(seasonId);
+
+    new Message(`Finished recalculating season data for ${seasonInfo.name}`,"pass");
 
     
 }
@@ -1380,30 +1384,44 @@ export async function seasonGetAutoSeasonTimeFrame(){
 
 export async function seasonsDeleteAllCreateAuto(){
 
-    const seasonIds = await getAllSeasonIds(true);
+    await simpleQuery(`BEGIN TRANSACTION`);
 
-    const deletePromises = [];
+    try{
 
-    for(let i = 0; i < seasonIds.length; i++){
+        const seasonIds = await getAllSeasonIds(true);
 
-        deletePromises.push(deleteSeason(seasonIds[i]));
-    }
+        const deletePromises = [];
 
-    await Promise.all(deletePromises);
+        for(let i = 0; i < seasonIds.length; i++){
 
-    const seasonsSettings = await getSeasonsSettings();
+            deletePromises.push(deleteSeason(seasonIds[i]));
+        }
 
-    await createAutoSeasonFromExistingData(seasonsSettings);
+        await Promise.all(deletePromises);
 
-    const newSeasons = await getAllSeasonIds(true);
+        const seasonsSettings = await getSeasonsSettings();
 
-    for(let i = 0; i < newSeasons.length; i++){
+        await createAutoSeasonFromExistingData(seasonsSettings);
+
+        const newSeasons = await getAllSeasonIds(true);
+
+        for(let i = 0; i < newSeasons.length; i++){
+            
+            await recalculateSeason(newSeasons[i]);
+        }
+
+        await simpleQuery("COMMIT");
+
+
+        //must be called as recalculate season itself doesnt calculate this
+        await updateUniqueMatchCominationsPlayerCount();
+
         
-        await recalculateSeason(newSeasons[i]);
-    }
 
-    //must be called as recalculate season itself doesnt calculate this
-    await updateUniqueMatchCominationsPlayerCount();
+    }catch(err){
+
+        await simpleQuery("ROLLBACK");
+    }
 }
 
 
