@@ -61,7 +61,7 @@ const MATCH_TABLE_COLUMNS_VERBOSE = `nstats_matches.id,
     `;
 
 
-export async function createMatch(serverId, gametypeId, mapId, bHardcore, tournamentMode, gameSpeed, gameSpeedReal, bInsta, date, playtime, matchStart, matchEnd,
+export function createMatch(serverId, gametypeId, mapId, bHardcore, tournamentMode, gameSpeed, gameSpeedReal, bInsta, date, playtime, matchStart, matchEnd,
      players, totalTeams, team0Scores, team1Scores, 
     team2Scores, team3Score, soloWinner, soloWinnerScore, targetScore, timeLimit, mutators, absoluteTime, seasonId){
 
@@ -77,7 +77,7 @@ export async function createMatch(serverId, gametypeId, mapId, bHardcore, tourna
         targetScore, timeLimit, mutators, absoluteTime, seasonId
     ];
 
-    const matchId = await sqlInsertReturnRowId(query, vars);
+    const matchId = sqlInsertReturnRowId(query, vars);
 
     return matchId;
 }
@@ -108,16 +108,16 @@ function _getUniqueTypeIds(matches){
 /**
  * Get the names for all serverIds, gametypeIds, mapIds that are in the supplied matches
  */
-async function setMatchTypeNames(matches){
+function setMatchTypeNames(matches){
 
     throw new Error(`Don't use setMatchTypeNames use sql joins`);
     
     const {mapIds, gametypeIds, serverIds} = _getUniqueTypeIds(matches);
 
-    const mapNames = await getMapNames(mapIds);
-    const gametypeNames = await getGametypeNames(gametypeIds);
-    const serverNames = await getServerNames(serverIds);
-    const mapImages = await getMapImages(mapNames);
+    const mapNames = getMapNames(mapIds);
+    const gametypeNames = getGametypeNames(gametypeIds);
+    const serverNames = getServerNames(serverIds);
+    const mapImages = getMapImages(mapNames);
 
     for(let i = 0; i < matches.length; i++){
 
@@ -178,7 +178,7 @@ function createSearchWhere(server, gametype, map, seasonId){
 }
 
 
-export async function getTotalMatches(server, gametype, map, seasonId){
+export function getTotalMatches(server, gametype, map, seasonId){
 
     const {where, vars} = createSearchWhere(server, gametype, map, seasonId);
     const query = `SELECT COUNT(*) as total_matches FROM nstats_matches ${where}`;
@@ -250,7 +250,7 @@ export async function getRecentMatches(dirtyPage, dirtyPerPage, server, gametype
 
     await setMatchResultsMapImages(result);
     
-    const totalMatches = await getTotalMatches(server, gametype, map, seasonId);
+    const totalMatches = getTotalMatches(server, gametype, map, seasonId);
 
     return {"data": result, "total": totalMatches};
 }
@@ -287,7 +287,7 @@ export async function getMatch(id){
     return data;
 }
 
-async function getPlayerMatchData(id){
+function getPlayerMatchData(id){
 
     const m = "nstats_match_players";
     const p = "nstats_players";
@@ -336,7 +336,7 @@ async function getPlayerMatchData(id){
     LEFT JOIN ${p} ON ${p}.id = ${m}.player_id
     WHERE ${m}.match_id=? ORDER BY score DESC`;
 
-    const damageData = await getMatchDamage(id);
+    const damageData = getMatchDamage(id);
 
     const result = simpleQuery(query, [id]);
 
@@ -352,7 +352,7 @@ async function getPlayerMatchData(id){
     return result;
 }
 
-async function getPlayerMatchScores(id){
+function getPlayerMatchScores(id){
 
     const query = `SELECT player_id,team,score,frags,kills,deaths,spectator FROM nstats_match_players WHERE match_id=? ORDER BY score DESC`;
 
@@ -361,7 +361,7 @@ async function getPlayerMatchScores(id){
 }
 
 
-export async function getMatchIdFromHash(hash){
+export function getMatchIdFromHash(hash){
 
     const query = `SELECT id FROM nstats_matches WHERE hash=? ORDER BY id DESC LIMIT 1`;
 
@@ -373,11 +373,11 @@ export async function getMatchIdFromHash(hash){
 }
 
 
-export async function bMatchExists(id){
+export function bMatchExists(id){
 
     if(id.length === 32){
 
-        id = await getMatchIdFromHash(id);
+        id = getMatchIdFromHash(id);
         if(id !== null) return true;
     }
 
@@ -401,7 +401,7 @@ export async function getMatchData(id, seasonId){
 
         }else{
 
-            id = await getMatchIdFromHash(id);
+            id = getMatchIdFromHash(id);
             if(id === null) throw new Error(`No match with that hash exists`);
 
         }
@@ -413,7 +413,7 @@ export async function getMatchData(id, seasonId){
         let basicPlayers = {};
 
 
-        const playerData = await getPlayerMatchData(id);
+        const playerData = getPlayerMatchData(id);
 
         for(let i = 0; i < playerData.length; i++){
 
@@ -443,14 +443,14 @@ export async function getMatchData(id, seasonId){
         }
 
 
-        const [weaponStats, kills, ctf, dom, playerAverages, playerCTFAverages] = await Promise.all([
+        const [weaponStats, kills, ctf, dom, playerAverages, playerCTFAverages] = [
             getMatchWeaponStats(id), 
             getMatchKills(id), 
             ctfGetMatchData(id), 
             domGetMatchData(id),
             getPlayersAverages([...playerIds], basic.gametype_id, basic.map_id, seasonId),
             getCTFPlayersAverages([...playerIds], basic.gametype_id, basic.map_id, seasonId)
-        ]);
+        ];
         
 
         return {basic, playerData, playerNames, weaponStats, basicPlayers, kills, ctf, dom, playerAverages, playerCTFAverages};
@@ -468,7 +468,7 @@ export async function getMatchData(id, seasonId){
  * @param {*} matchIds 
  * @returns 
  */
-export async function getMultipleMatchDetails(matchIds){
+export function getMultipleMatchDetails(matchIds){
 
     if(matchIds.length === 0) return {};
 
@@ -502,7 +502,7 @@ export async function getMultipleMatchDetails(matchIds){
 
 
 
-export async function getMatchesGametype(matchIds){
+export function getMatchesGametype(matchIds){
 
     if(matchIds.length === 0) return {};
 
@@ -521,7 +521,7 @@ export async function getMatchesGametype(matchIds){
     return data;
 }
 
-export async function getMatchesResultByIds(ids){
+export function getMatchesResultByIds(ids){
 
     if(ids.length === 0) return {};
 
@@ -543,7 +543,7 @@ export async function getMatchesResultByIds(ids){
 }
 
 
-export async function setMatchHash(id, hash){
+export function setMatchHash(id, hash){
 
     const query = `UPDATE nstats_matches SET hash=? WHERE id=?`;
 
@@ -558,7 +558,7 @@ export async function setMatchHash(id, hash){
  * @param {*} id 
  * @returns {Promise<Object>} id,hash,server,gametype,map names,date,playtime,total_teams
  */
-export async function getMatchBasicTeamGame(id){
+export function getMatchBasicTeamGame(id){
 
     const query = `SELECT nstats_matches.id,
     nstats_matches.hash,
@@ -590,7 +590,7 @@ export async function getMatchBasicTeamGame(id){
     return toJSONAPIKeyNames(result[0]);
 }
 
-export async function getBasicMatchesInfo(matchIds){
+export function getBasicMatchesInfo(matchIds){
 
     if(matchIds.length === 0) return {};
 
@@ -600,9 +600,9 @@ export async function getBasicMatchesInfo(matchIds){
 
     const {mapIds, gametypeIds, serverIds} = _getUniqueTypeIds(result);
 
-    const serverNames = await getServerNames(serverIds);
-    const gametypeNames = await getGametypeNames(gametypeIds);
-    const mapNames = await getMapNames(mapIds);
+    const serverNames = getServerNames(serverIds);
+    const gametypeNames = getGametypeNames(gametypeIds);
+    const mapNames = getMapNames(mapIds);
 
     const data = {};
 
@@ -776,7 +776,7 @@ function _JSONAddPlayerDetails(players, data, weaponNames, weaponStats, bIgnoreS
 }
 
 
-async function _JSONCreateMatchInfo(basic, ctf){
+function _JSONCreateMatchInfo(basic, ctf){
 
     const b = basic;
 
@@ -815,7 +815,7 @@ async function _JSONCreateMatchInfo(basic, ctf){
     }else{
 
         data.winnerScore = b.solo_winner_score ?? -9999;
-        const winningPlayer = await getPlayersById(b.solo_winner);
+        const winningPlayer = getPlayersById(b.solo_winner);
 
         if(winningPlayer[b.solo_winner] === undefined){
             data.winningPlayer = "Not Found";
@@ -1192,9 +1192,9 @@ function updateJSONKillStats(killType, killer, victim){
     }
 }
 
-export async function getMatchKillsBasicJSON(id){
+export function getMatchKillsBasicJSON(id){
 
-    const data = await getMatchKillsBasic(id);
+    const data = getMatchKillsBasic(id);
 
     const playerIds = new Set();
 
@@ -1209,7 +1209,7 @@ export async function getMatchKillsBasicJSON(id){
         playerIds.add(d.victim_id);
     }
 
-    const players = await getNamesAndHashesById([...playerIds]);
+    const players = getNamesAndHashesById([...playerIds]);
 
     addJSONKillKeys(players);
 
@@ -1257,9 +1257,9 @@ function updateKillsMatchUp(totals, killer, victim){
     totals[killer][victim]++;
 }
 
-export async function getMatchKillsDetailedJSON(id){
+export function getMatchKillsDetailedJSON(id){
 
-    const matchKills = await getMatchKills(id);
+    const matchKills = getMatchKills(id);
    
     const playerIds = new Set();
     const weaponIds = new Set();
@@ -1274,9 +1274,9 @@ export async function getMatchKillsDetailedJSON(id){
         weaponIds.add(k.victim_weapon);
     }
 
-    const players = await getNamesAndHashesById([...playerIds]);
+    const players = getNamesAndHashesById([...playerIds]);
     addJSONKillKeys(players);
-    const weapons = await getWeaponNames([...weaponIds]);
+    const weapons = getWeaponNames([...weaponIds]);
 
     const kills = [];
     const teamKills = [];
@@ -1372,9 +1372,9 @@ export async function getMatchKillsDetailedJSON(id){
     return {players, weapons, killsMatchUp, kills, teamKills};
 }*/
 
-async function _createPlayerWeaponKillsJSON(matchId){
+function _createPlayerWeaponKillsJSON(matchId){
 
-    const kills = await getMatchKills(matchId);
+    const kills = getMatchKills(matchId);
 
     const weaponIds = new Set();
 
@@ -1386,7 +1386,7 @@ async function _createPlayerWeaponKillsJSON(matchId){
         weaponIds.add(k.victim_weapon);
     }
 
-    const weaponNames = await getWeaponNames([...weaponIds]);
+    const weaponNames = getWeaponNames([...weaponIds]);
     const data = {};
 
     for(let i = 0; i < kills.length; i++){
@@ -1471,13 +1471,13 @@ export async function getMatchFullPlayerStatsJSON(matchId){
         }
     }
 
-    const result = await getPlayerMatchData(matchId);
+    const result = getPlayerMatchData(matchId);
 
     const weaponStats = await _createPlayerWeaponKillsJSON(matchId);
 
-    const ctfStats = await ctfGetMatchData(matchId, true);
+    const ctfStats = ctfGetMatchData(matchId, true);
 
-    const domStats = await getDOMMatchPlayersAPIJSON(matchId);
+    const domStats = getDOMMatchPlayersAPIJSON(matchId);
 
     const playerIds = [...new Set(result.map((r) =>{
         return r.player_id;
@@ -1671,12 +1671,12 @@ export async function getMatchesGametypes(matchIds){
 
 
 
-export async function deleteMatch(id, bUpdateUniqueCombos){
+export function deleteMatch(id, bUpdateUniqueCombos){
 
     const start = performance.now();
     
-    const basicInfo = await getBasicMatchesInfo([id]);
-    const playerIds = await getPlayerIdsInMatch(id);
+    const basicInfo = getBasicMatchesInfo([id]);
+    const playerIds = getPlayerIdsInMatch(id);
 
     if(basicInfo[id] === undefined){
 
@@ -1692,47 +1692,47 @@ export async function deleteMatch(id, bUpdateUniqueCombos){
     simpleQuery(`DELETE FROM nstats_match_players WHERE match_id=?`, [id]);
     simpleQuery(`DELETE FROM nstats_match_weapon_stats WHERE match_id=?`, [id]);
 
-    await deleteMatchKills(id);
-    await deleteMatchDamage(basic.season_id, id);
-    await ctfDeleteMatch(basic.season_id, id);
+    deleteMatchKills(id);
+    deleteMatchDamage(basic.season_id, id);
+    ctfDeleteMatch(basic.season_id, id);
 
 
-    await weaponCalcMapWeaponsTotals(basic.season_id, basic.map_id, basic.gametype_id); 
+    weaponCalcMapWeaponsTotals(basic.season_id, basic.map_id, basic.gametype_id); 
     if(basic.season_id !== 0){
-        await weaponCalcMapWeaponsTotals(0, basic.map_id, basic.gametype_id); 
+        weaponCalcMapWeaponsTotals(0, basic.map_id, basic.gametype_id); 
     }
 
-    await rankingRecalculateGametype(basic.season_id, basic.gametype_id);
-    await rankingRecalculateMap(basic.season_id, basic.map_id);
+    rankingRecalculateGametype(basic.season_id, basic.gametype_id);
+    rankingRecalculateMap(basic.season_id, basic.map_id);
 
     if(basic.season_id !== 0){
-        await rankingRecalculateGametype(0, basic.gametype_id);
-        await rankingRecalculateMap(0, basic.map_id);
+        rankingRecalculateGametype(0, basic.gametype_id);
+        rankingRecalculateMap(0, basic.map_id);
     }
 
     if(playerIds.length > 0){
-        await weaponUpdatePlayerTotals(playerIds, basic.season_id);
+        weaponUpdatePlayerTotals(playerIds, basic.season_id);
         if(basic.season_id !== 0){
-            await weaponUpdatePlayerTotals(playerIds, 0);
+            weaponUpdatePlayerTotals(playerIds, 0);
         }
     }
 
    
 
     if(playerIds.length > 0){
-        await updatePlayerTotals(playerIds, basic.season_id, basic.gametype_id, basic.map_id);
+        updatePlayerTotals(playerIds, basic.season_id, basic.gametype_id, basic.map_id);
      
     }
 
 
     if(basic.season_id !== 0){
-        await calculateSeasonStats(basic.season_id);
+        calculateSeasonStats(basic.season_id);
     }
     
 
     //2.10.0 preview 5
     if(bUpdateUniqueCombos){
-        await updateUniqueMatchCominationsPlayerCount();
+        updateUniqueMatchCominationsPlayerCount();
     }
 
 
@@ -1778,7 +1778,7 @@ function _generateAdminGetMatchesWhere(map, gametype, server){
     return [string, vars];
 }
 
-async function adminGetMatchesTotalMatches(whereString, whereVars){
+function adminGetMatchesTotalMatches(whereString, whereVars){
     
     const query = `SELECT COUNT(*) as total_matches FROM nstats_matches ${whereString}`;
 
@@ -1787,7 +1787,7 @@ async function adminGetMatchesTotalMatches(whereString, whereVars){
     return result[0].total_matches;
 }
 
-export async function adminGetMatches(page, perPage, map, gametype, server){
+export function adminGetMatches(page, perPage, map, gametype, server){
 
     
     const [whereString, whereVars] =  _generateAdminGetMatchesWhere(map, gametype, server);
@@ -1800,7 +1800,7 @@ export async function adminGetMatches(page, perPage, map, gametype, server){
 
     const result = simpleQuery(query, [...whereVars,start, cleanPerPage]);
 
-    const totalMatches = await adminGetMatchesTotalMatches(whereString, whereVars)
+    const totalMatches = adminGetMatchesTotalMatches(whereString, whereVars)
 
     const gametypeIds = new Set();
     const mapIds = new Set();
@@ -1818,10 +1818,10 @@ export async function adminGetMatches(page, perPage, map, gametype, server){
         }
     }
 
-    const gametypeNames = await getGametypeNames([...gametypeIds]);
-    const mapNames = await getMapNames([...mapIds]);
-    const playerNames = await getPlayerNamesByIds([...playerIds]);
-    const serverNames = await getAllNames();
+    const gametypeNames = getGametypeNames([...gametypeIds]);
+    const mapNames = getMapNames([...mapIds]);
+    const playerNames = getPlayerNamesByIds([...playerIds]);
+    const serverNames = getAllNames();
 
 
     for(let i = 0; i < result.length; i++){
@@ -1840,7 +1840,7 @@ export async function adminGetMatches(page, perPage, map, gametype, server){
     return {"matches": result, "totalMatches": totalMatches};
 }
 
-export async function adminGetMatchLogDetails(id){
+export function adminGetMatchLogDetails(id){
 
     const logQuery = `SELECT file_name,date FROM nstats_logs WHERE match_id=?`;
     const logInfo = simpleQuery(logQuery, [id]);
@@ -1852,7 +1852,7 @@ export async function adminGetMatchLogDetails(id){
 
 
 
-export async function getMatchesPlayedCountBetween(startDate, endDate){
+export function getMatchesPlayedCountBetween(startDate, endDate){
 
     const query = `SELECT id,date,playtime FROM nstats_matches WHERE date>=? AND date<=? ORDER BY date DESC`;
 
@@ -1863,7 +1863,7 @@ export async function getMatchesPlayedCountBetween(startDate, endDate){
 }
 
 
-export async function getMatchMapName(matchId){
+export function getMatchMapName(matchId){
 
     const query = `SELECT map_id FROM nstats_matches WHERE id=?`;
 
@@ -1871,20 +1871,20 @@ export async function getMatchMapName(matchId){
 
     if(result.length === 0) return null;
 
-    return await getNameById(result[0].map_id);
+    return getNameById(result[0].map_id);
 }
 
 
 
-export async function getOGImagePlayerMatchData(matchId){
+export function getOGImagePlayerMatchData(matchId){
 
-    const playerScores = await getPlayerMatchScores(matchId);
+    const playerScores = getPlayerMatchScores(matchId);
 
     const playerIds = [...new Set(playerScores.map((p) =>{
         return p.player_id;
     }))];
 
-    const players = await getPlayersById(playerIds);
+    const players = getPlayersById(playerIds);
 
     for(let i = 0; i < playerScores.length; i++){
 
@@ -1912,7 +1912,7 @@ export async function getOGImagePlayerMatchData(matchId){
 }
 
 
-export async function getAllMatchesGametypesPlayersTotalTeams(){
+export function getAllMatchesGametypesPlayersTotalTeams(){
 
     const query = `SELECT id,gametype_id,players,total_teams FROM nstats_matches`;
     
@@ -1920,7 +1920,7 @@ export async function getAllMatchesGametypesPlayersTotalTeams(){
 }
 
 
-export async function changeMatchGametype(matchId, gametypeId){
+export function changeMatchGametype(matchId, gametypeId){
 
     const query = `UPDATE nstats_matches SET gametype_id=? WHERE id=?`;
 
@@ -1950,7 +1950,7 @@ export async function changeMatchGametype(matchId, gametypeId){
  * Get match id, map_id, gametype_ids of matches played in the past x days
  * @param {*} daysLimit 
  */
-export async function getBasicMatchesInfoInPastDays(daysLimit){
+export function getBasicMatchesInfoInPastDays(daysLimit){
 
     daysLimit = setInt(daysLimit, 28);
     if(daysLimit < 1) daysLimit = 1;
@@ -1964,7 +1964,7 @@ export async function getBasicMatchesInfoInPastDays(daysLimit){
 }
 
 
-export async function getLatestMatchGametypeMapIds(){
+export function getLatestMatchGametypeMapIds(){
 
     const query = `SELECT gametype_id,map_id FROM nstats_matches ORDER BY date DESC LIMIT 1`;
     const result = simpleQuery(query);
@@ -1976,7 +1976,7 @@ export async function getLatestMatchGametypeMapIds(){
 
 
 
-export async function getActivtyHeatMapData(gametypeId, mapId, year, month, seasonId){
+export function getActivtyHeatMapData(gametypeId, mapId, year, month, seasonId){
 
     const {start, end, lastDayOfMonth} = getHeatmapDates(month, year);
 
@@ -2032,7 +2032,7 @@ export async function getActivtyHeatMapData(gametypeId, mapId, year, month, seas
 }
 
 
-export async function getAllDuplicateMatches(bSkipNames){
+export function getAllDuplicateMatches(bSkipNames){
 
     if(bSkipNames === undefined) bSkipNames = false;
 
@@ -2057,7 +2057,7 @@ export async function getAllDuplicateMatches(bSkipNames){
         matchIds.add(r.latest_id);
     }
 
-    const matchInfo = await getBasicMatchesInfo([...matchIds]);
+    const matchInfo = getBasicMatchesInfo([...matchIds]);
 
     for(let i = 0; i < result.length; i++){
 
@@ -2079,7 +2079,7 @@ export async function getAllDuplicateMatches(bSkipNames){
 }
 
 
-async function getDuplicateNonLatestIds(hash, id){
+function getDuplicateNonLatestIds(hash, id){
 
     const query = `SELECT id FROM nstats_matches WHERE hash=? AND id !=?`;
 
@@ -2093,28 +2093,28 @@ async function getDuplicateNonLatestIds(hash, id){
 /**
  * We only want to keep the latest_id and delete all older imports
  */
-export async function deleteAllDuplicateMatches(){
+export function deleteAllDuplicateMatches(){
 
-    const data = await getAllDuplicateMatches(true);
+    const data = getAllDuplicateMatches(true);
 
     for(let i = 0; i < data.length; i++){
 
         const d = data[i];
 
-        const toDelete = await getDuplicateNonLatestIds(d.hash, d.latest_id);
+        const toDelete = getDuplicateNonLatestIds(d.hash, d.latest_id);
 
         for(let x = 0; x < toDelete.length; x++){
 
-            await deleteMatch(toDelete[x], false);
+            deleteMatch(toDelete[x], false);
             console.log(`deleted matchId ${toDelete[x]}`);
         }
     }
 
-    await updateUniqueMatchCominationsPlayerCount();
+    updateUniqueMatchCominationsPlayerCount();
 }
 
 
-export async function getMatchStartTimestamp(id){
+export function getMatchStartTimestamp(id){
 
     const result = simpleQuery(`SELECT match_start FROM nstats_matches WHERE id=?`, [id]);
 
@@ -2125,7 +2125,7 @@ export async function getMatchStartTimestamp(id){
     return result[0].match_start;
 }
 
-export async function getRecentActivityByDay(){
+export function getRecentActivityByDay(){
 
     const mT = `nstats_matches`;
     const sT = `nstats_servers`;
@@ -2219,17 +2219,17 @@ export async function getRecentActivityByDay(){
 
 
 
-export async function setAllBGametypeFlags(){
+export function setAllBGametypeFlags(){
 
-    await ctfSetGametypesMapsAsBCTF();
-    await domSetGametypesMapsAsBDOM();
+    ctfSetGametypesMapsAsBCTF();
+    domSetGametypesMapsAsBDOM();
 }
 
 /**
  * 
  * @returns {Promise<Object>} GametypeID keys, mapIds as array values
  */
-export async function getAllUniqueGametypeMapCombinations(){
+export function getAllUniqueGametypeMapCombinations(){
 
     const query = `SELECT DISTINCT gametype_id,map_id FROM nstats_matches ORDER BY gametype_id ASC, map_id ASC`;
 

@@ -1,6 +1,6 @@
 import { simpleQuery, bulkInsert, sqlInsertReturnRowId } from "./database.mjs";
 
-export async function getPointsIds(names){
+export function getPointsIds(names){
 
     if(names.length === 0) return null;
 
@@ -19,16 +19,16 @@ export async function getPointsIds(names){
     return namesToIds;
 }
 
-export async function createControlPoint(name){
+export function createControlPoint(name){
 
     const query = `INSERT INTO nstats_dom_control_points VALUES(NULL,?)`;
 
-    const result = await sqlInsertReturnRowId(query, [name]);
+    const result = sqlInsertReturnRowId(query, [name]);
 
     return result;
 }
 
-export async function insertMatchResult(matchId, realScores, fakeScores){
+export function insertMatchResult(matchId, realScores, fakeScores){
 
     const query = `INSERT INTO nstats_matches_dom VALUES(
     NULL,?,?,?,?,?,
@@ -87,7 +87,7 @@ export async function insertMatchResult(matchId, realScores, fakeScores){
     return simpleQuery(query, vars);
 }
 
-export async function insertPlayerMatchData(players, matchId, gametypeId, mapId){
+export function insertPlayerMatchData(players, matchId, gametypeId, mapId){
 
     const query = `INSERT INTO nstats_match_dom (
     match_id,map_id,gametype_id,
@@ -123,10 +123,10 @@ export async function insertPlayerMatchData(players, matchId, gametypeId, mapId)
         }
     }
 
-    await bulkInsert(query, insertVars);
+    bulkInsert(query, insertVars);
 }
 
-async function getControlPointNames(ids){
+function getControlPointNames(ids){
 
     if(ids.length === 0) return {};
 
@@ -145,7 +145,7 @@ async function getControlPointNames(ids){
     return data;
 }
 
-async function getMatchDetailedResult(matchId){
+function getMatchDetailedResult(matchId){
 
     const query = `SELECT * FROM nstats_matches_dom WHERE match_id=?`;
 
@@ -156,7 +156,7 @@ async function getMatchDetailedResult(matchId){
     return result[0];
 }
 
-export async function getMatchData(matchId){
+export function getMatchData(matchId){
 
     const query = `SELECT 
     player_id,point_id,total_caps,total_control_time,
@@ -173,17 +173,17 @@ export async function getMatchData(matchId){
         return r.point_id;
     }))];
 
-    const pointNames = await getControlPointNames(pointIds);
+    const pointNames = getControlPointNames(pointIds);
 
-    const detailedResult = await getMatchDetailedResult(matchId);
+    const detailedResult = getMatchDetailedResult(matchId);
 
-    const scoreHistory = await getMatchScoreHistory(matchId);
+    const scoreHistory = getMatchScoreHistory(matchId);
 
     return {"data": result, "controlPoints": pointNames, detailedResult, scoreHistory};
 }
 
 
-export async function changePlayerMatchIds(oldIds, newId){
+export function changePlayerMatchIds(oldIds, newId){
 
     if(oldIds.length === 0) return {"changedRows": 0};
 
@@ -192,21 +192,19 @@ export async function changePlayerMatchIds(oldIds, newId){
     return simpleQuery(query, [newId, oldIds]);
 }
 
-export async function setMatchMapGametypeIds(data){
+export function setMatchMapGametypeIds(data){
 
     const query = `UPDATE nstats_match_dom SET gametype_id=?, map_id=? WHERE match_id=?`;
 
-    const queries = [];
 
     for(const [matchId, m] of Object.entries(data)){
 
-        queries.push(simpleQuery(query, [m.gametype, m.map, matchId]));
+        simpleQuery(query, [m.gametype, m.map, matchId]);
     }
 
-    await Promise.all(queries);
 }
 
-export async function getPlayerMapTotals(playerIds, mapId){
+export function getPlayerMapTotals(playerIds, mapId){
 
     if(playerIds.length === 0) return {};
 
@@ -228,7 +226,7 @@ export async function getPlayerMapTotals(playerIds, mapId){
 }
 
 
-export async function insertMatchScoreHistory(matchId, data){
+export function insertMatchScoreHistory(matchId, data){
 
 
     if(data.length === 0) return;
@@ -254,12 +252,12 @@ export async function insertMatchScoreHistory(matchId, data){
     }
 
 
-    return await bulkInsert(query, insertVars);
+    return bulkInsert(query, insertVars);
 
 }
 
 
-export async function getMatchScoreHistory(matchId){
+export function getMatchScoreHistory(matchId){
 
     const query = `SELECT timestamp,real_total_score,
     real_total_score,real_team_0_score,real_team_1_score,
@@ -273,7 +271,7 @@ export async function getMatchScoreHistory(matchId){
 
 
 
-export async function getDOMMatchPlayersAPIJSON(matchId){
+export function getDOMMatchPlayersAPIJSON(matchId){
 
     const query = `SELECT 
     nstats_match_dom.player_id,
@@ -328,14 +326,14 @@ export async function getDOMMatchPlayersAPIJSON(matchId){
 }
 
 
-export async function domGetAllUniqueGametypesAndMaps(){
+export function domGetAllUniqueGametypesAndMaps(){
 
     const gametypeQuery = `SELECT DISTINCT gametype_id FROM nstats_match_dom`;
     const mapQuery = `SELECT DISTINCT map_id FROM nstats_match_dom`;
 
-    const [gametypeResult, mapResult] = await Promise.all([
+    const [gametypeResult, mapResult] = [
         simpleQuery(gametypeQuery), simpleQuery(mapQuery)
-    ]);
+    ];
 
     const gametypeIds = gametypeResult.map((r) => { return r.gametype_id});
     const mapIds = mapResult.map((r) => { return r.map_id});
@@ -347,9 +345,9 @@ export async function domGetAllUniqueGametypesAndMaps(){
 /**
  * Will mark any gametype or map as ctf if there is any ctf data for the match target
  */
-export async function domSetGametypesMapsAsBDOM(){
+export function domSetGametypesMapsAsBDOM(){
 
-    const {gametypeIds: gametypes, mapIds: maps} = await domGetAllUniqueGametypesAndMaps();
+    const {gametypeIds: gametypes, mapIds: maps} = domGetAllUniqueGametypesAndMaps();
 
     if(gametypes.length > 0){
         const gametypeQuery = "UPDATE nstats_gametypes SET b_dom=1 WHERE id IN(?)";

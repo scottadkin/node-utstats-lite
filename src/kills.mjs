@@ -1,7 +1,7 @@
 import { bulkInsert, simpleQuery } from "./database.mjs";
 
 
-export async function bulkInserKills(kills, matchId){
+export function bulkInserKills(kills, matchId){
     
     const insertVars = [];
 
@@ -21,10 +21,10 @@ export async function bulkInserKills(kills, matchId){
     }
 
     const query = `INSERT INTO nstats_kills (match_id,timestamp,kill_type,killer_id,killer_weapon,victim_id,victim_weapon) VALUES ?`;
-    await bulkInsert(query, insertVars);
+    bulkInsert(query, insertVars);
 }
 
-export async function getMatchKills(matchId){
+export function getMatchKills(matchId){
 
     const query = `SELECT timestamp,killer_id,killer_weapon,
     victim_id,victim_weapon,kill_type 
@@ -33,7 +33,7 @@ export async function getMatchKills(matchId){
     return simpleQuery(query, [matchId]);
 }
 
-export async function getMatchKillsBasic(matchId){
+export function getMatchKillsBasic(matchId){
 
     const query = `SELECT timestamp,killer_id,victim_id,kill_type
      FROM nstats_kills WHERE match_id=? ORDER BY timestamp ASC`;
@@ -42,14 +42,14 @@ export async function getMatchKillsBasic(matchId){
 }
 
 
-export async function deleteMatchKills(id){
+export function deleteMatchKills(id){
 
     const query = `DELETE FROM nstats_kills WHERE match_id=?`;
 
     return simpleQuery(query, [id]);
 }
 
-async function getGraphKillsData(matchId, matchStart){
+function getGraphKillsData(matchId, matchStart){
 
     const query = `SELECT timestamp,kill_type,killer_id,victim_id 
     FROM nstats_kills
@@ -123,10 +123,10 @@ function toKillsPerTimeframe(data, timeframe){
     return {kills, deaths};
 }
 
-export async function getKillsGraphData(matchId, matchStart, timeframe){
+export function getKillsGraphData(matchId, matchStart, timeframe){
 
     matchStart = 0;
-    const {kills, teamKills} = await getGraphKillsData(matchId, matchStart);
+    const {kills, teamKills} = getGraphKillsData(matchId, matchStart);
 
 
     const graphKills = toKillsPerTimeframe(kills, timeframe);

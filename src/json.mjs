@@ -126,7 +126,7 @@ export function toJSONAPIKeyNames(data, overrideDefaults){
 }
 
 
-export async function loadAllJSONSettings(){
+export function loadAllJSONSettings(){
 
     const query = `SELECT * FROM nstats_json_api ORDER BY category ASC, setting_name ASC`;
 
@@ -147,23 +147,21 @@ export async function loadAllJSONSettings(){
 }
 
 
-export async function saveJSONAPIChanges(changes){
+export function saveJSONAPIChanges(changes){
 
     if(changes.length === 0) return;
 
     const query = `UPDATE nstats_json_api SET setting_value=? WHERE id=?`;
 
-    const queries = [];
 
     for(let i = 0; i < changes.length; i++){
 
         const {id, value} = changes[i];
-        queries.push(simpleQuery(query, [value, id]));     
+        simpleQuery(query, [value, id]);     
     }
 
     try{
 
-        await Promise.all(queries);
         return {"message": "passed"};
 
     }catch(err){
@@ -172,7 +170,7 @@ export async function saveJSONAPIChanges(changes){
     }
 }
 
-export async function bJSONApiEnabled(category){
+export function bJSONApiEnabled(category){
 
     const query = `SELECT setting_value FROM nstats_json_api WHERE setting_name='Enable JSON API' AND category=?`;
 
@@ -186,7 +184,7 @@ export async function bJSONApiEnabled(category){
 }
 
 
-async function bJSONSettingExist(name, category){
+function bJSONSettingExist(name, category){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_json_api WHERE setting_name=? AND category=?`;
 
@@ -196,7 +194,7 @@ async function bJSONSettingExist(name, category){
 }
 
 
-export async function updateJSONApiSettings(){
+export function updateJSONApiSettings(){
 
     const settings = [
         {"category": "match", "name": "Enable JSON API", "type": "bool", "value": 1},
@@ -209,14 +207,14 @@ export async function updateJSONApiSettings(){
 
         const {category, name, type, value} = settings[i];
 
-        if(!await bJSONSettingExist(name, category)){
+        if(!bJSONSettingExist(name, category)){
 
             simpleQuery(query, [category, name, type, value]);
         }
     }
 }
 
-export async function bIncludeMostUsedNameByHWID(category){
+export function bIncludeMostUsedNameByHWID(category){
 
     category = category.toLowerCase();
 

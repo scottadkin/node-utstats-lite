@@ -1102,7 +1102,7 @@ export const MAP_COLUMNS_290 = [
     "b_ctf", "b_dom"
 ];
 
-async function updatePlayerWeaponTotalsTable(){
+function updatePlayerWeaponTotalsTable(){
 
     new Message("Attempting to update nstats_player_totals_weapons table.","note");
 
@@ -1111,7 +1111,7 @@ async function updatePlayerWeaponTotalsTable(){
 
         const c = PLAYER_TOTAL_WEAPONS_COLUMNS_260[i];
 
-        await addColumn("nstats_player_totals_weapons", c, "INTEGER NOT NULL DEFAULT 0");
+        addColumn("nstats_player_totals_weapons", c, "INTEGER NOT NULL DEFAULT 0");
     }
 
 
@@ -1120,7 +1120,7 @@ async function updatePlayerWeaponTotalsTable(){
     for(let i = 0; i < PLAYER_TOTAL_WEAPONS_COLUMNS_270.length; i++){
 
         const c = PLAYER_TOTAL_WEAPONS_COLUMNS_270[i];
-        await addColumn("nstats_player_totals_weapons", c, "REAL NOT NULL DEFAULT 0"); 
+        addColumn("nstats_player_totals_weapons", c, "REAL NOT NULL DEFAULT 0"); 
     }
 
 
@@ -1177,7 +1177,7 @@ export const PLAYER_TOTAL_CTF_COLUMNS_270_UPDATE = [
     "epm_flag_return_save",
 ];
 
-async function updatePlayerCTFTotalsTable(){
+function updatePlayerCTFTotalsTable(){
 
     new Message("Attempting to update nstats_player_totals_ctf table.", "note");
 
@@ -1189,7 +1189,7 @@ async function updatePlayerCTFTotalsTable(){
 
         const c = columns[i];
 
-        await addColumn(table, c, "REAL NOT NULL DEFAULT 0");
+        addColumn(table, c, "REAL NOT NULL DEFAULT 0");
     }
 }
 
@@ -1248,7 +1248,7 @@ export const PLAYER_TOTAL_COLUMNS_270_UPDATE = [
         "epm_dom_caps"
     ]
 
-async function updatePlayerTotalsTable(){
+function updatePlayerTotalsTable(){
 
     new Message("Attempting to update nstats_player_totals table.", "note");
 
@@ -1260,7 +1260,7 @@ async function updatePlayerTotalsTable(){
 
         const c = columns[i];
 
-        await addColumn(table, c, "REAL NOT NULL DEFAULT 0");
+        addColumn(table, c, "REAL NOT NULL DEFAULT 0");
     }
 
 }
@@ -1302,7 +1302,7 @@ function createThumbnailSettings(){
 
 
 //2.9.0
-async function addBCTFBDOMMapGametypes(){
+function addBCTFBDOMMapGametypes(){
 
 
     const tables = ["maps", "gametypes"];
@@ -1320,7 +1320,7 @@ async function addBCTFBDOMMapGametypes(){
 
         for(let i = 0; i < cols.length; i++){
 
-            await addColumn(`nstats_${tables[x]}`, cols[i].name, cols[i].type)
+            addColumn(`nstats_${tables[x]}`, cols[i].name, cols[i].type)
         }
 
         new Message(`nstats_${tables[x]} is up to date.`,"pass");

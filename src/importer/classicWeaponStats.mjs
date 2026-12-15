@@ -108,11 +108,11 @@ export default class ClassicWeaponStats{
     }
 
 
-    async insertMatchStats(matchId, mapId, gametypeId, players, weaponsManager){
+    insertMatchStats(matchId, mapId, gametypeId, players, weaponsManager){
 
 
 
-        await bulkInsertMatchStats(matchId, mapId, gametypeId, players, weaponsManager);
+        bulkInsertMatchStats(matchId, mapId, gametypeId, players, weaponsManager);
         
     }
 
@@ -121,6 +121,6 @@ export default class ClassicWeaponStats{
 
         const playerIds = new Set([...players.map((p) => { return p.masterId})]);
 
-        await classicWeaponsUpdatePlayerTotals([...playerIds]);
+        classicWeaponsUpdatePlayerTotals([...playerIds]);
     }
 }

@@ -18,7 +18,7 @@ function sanitizeId(value){
 }
 
 
-async function getPlayerMatchCTFRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
+function getPlayerMatchCTFRecords(recordInfo, gametypeId, mapId, cleanStart, cleanPerPage, cleanMinimumMatchesPlayed, seasonId){
 
 
     const nameT = "nstats_players"
@@ -54,10 +54,10 @@ async function getPlayerMatchCTFRecords(recordInfo, gametypeId, mapId, cleanStar
     WHERE ${tT}.gametype_id=? AND ${tT}.map_id=? AND record_value!=0 AND ${tT}.total_matches>=?${where}
     ORDER BY record_value DESC LIMIT ?, ?`;
 
-    const [result, totalResults] = await Promise.all([
+    const [result, totalResults] = [
         simpleQuery(query, vars), 
         getTotalEntries("player-match", recordInfo, gametypeId, mapId, cleanMinimumMatchesPlayed, seasonId)
-    ]);
+    ];
 
     return {"data": result, totalResults}
 }

@@ -889,11 +889,11 @@ export class PlayerManager{
 
 
     //change to bulkinsert
-    async insertPlayerMatchData(matchId, matchDate, gametypeId, mapId){
+    insertPlayerMatchData(matchId, matchDate, gametypeId, mapId){
 
-        await bulkInsertPlayerMatchData(this.players, matchId, matchDate, gametypeId, mapId);
+        bulkInsertPlayerMatchData(this.players, matchId, matchDate, gametypeId, mapId);
 
-        await bulkInsertPlayerForceRenameHistory(matchId, this.nameOverrideHistory);
+        bulkInsertPlayerForceRenameHistory(matchId, this.nameOverrideHistory);
 
     }
 

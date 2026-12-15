@@ -7,7 +7,7 @@ import { recalculateAllRankings } from "./rankings.mjs";
 
 
 
-async function bGametypeExist(name){
+function bGametypeExist(name){
 
     const query = `SELECT COUNT(*) as total_gametypes FROM nstats_gametypes WHERE name=?`;
 
@@ -18,17 +18,17 @@ async function bGametypeExist(name){
     return false;
 }
 
-async function createGametype(name){
+function createGametype(name){
 
     const query = `INSERT INTO nstats_gametypes VALUES(NULL,?, 0, 0, 0, 0)`;
 
-    const result = await sqlInsertReturnRowId(query, [name]);
+    const result = sqlInsertReturnRowId(query, [name]);
 
     return result;
 }
 
 
-export async function gametypeSetBGametype(type, gametypeId, value){
+export function gametypeSetBGametype(type, gametypeId, value){
 
     type = type.toLowerCase();
 
@@ -41,7 +41,7 @@ export async function gametypeSetBGametype(type, gametypeId, value){
     return simpleQuery(query, [(value) ? 1 : 0, gametypeId]);
 }
 
-async function getGametypeId(name){
+function getGametypeId(name){
 
     const query = `SELECT id FROM nstats_gametypes WHERE name=?`;
 
@@ -52,12 +52,12 @@ async function getGametypeId(name){
     return null;
 }
 
-export async function updateGametype(name){
+export function updateGametype(name){
 
-    let gametypeId = await getGametypeId(name);
+    let gametypeId = getGametypeId(name);
 
     if(gametypeId === null){
-        gametypeId = await createGametype(name);
+        gametypeId = createGametype(name);
     }
     if(gametypeId === null) throw new Error(`There was a problem getting the gametype id`);
 
@@ -71,7 +71,7 @@ export async function updateGametype(name){
  * @param {*} bSkipAllGametype returned object will skip "0": "All"
  * @returns 
  */
-export async function getGametypeNames(ids, bSkipAllGametype){
+export function getGametypeNames(ids, bSkipAllGametype){
 
     if(ids.length === 0) return [];
     if(bSkipAllGametype === undefined) bSkipAllGametype = false;
@@ -95,7 +95,7 @@ export async function getGametypeNames(ids, bSkipAllGametype){
 }
 
 
-export async function getAll(){
+export function getAll(){
 
     const query = `SELECT * FROM nstats_gametypes ORDER BY name ASC`;
 
@@ -103,7 +103,7 @@ export async function getAll(){
 }
 
 
-export async function getAllNames(bReturnArray){
+export function getAllNames(bReturnArray){
 
     if(bReturnArray === undefined) bReturnArray = false;
 
@@ -129,7 +129,7 @@ export async function getAllNames(bReturnArray){
 }
 
 
-export async function getAllIds(){
+export function getAllIds(){
 
     const query = `SELECT id FROM nstats_gametypes`;
 
@@ -141,7 +141,7 @@ export async function getAllIds(){
 }
 
 
-export async function deleteAllPlayerTotals(){
+export function deleteAllPlayerTotals(){
 
     const query = `DELETE FROM nstats_player_totals`;
 
@@ -149,7 +149,7 @@ export async function deleteAllPlayerTotals(){
 }
 
 
-export async function getLastPlayedGametype(){
+export function getLastPlayedGametype(){
 
     const query = `SELECT gametype_id FROM nstats_matches ORDER BY date DESC LIMIT 1`;
 
@@ -160,14 +160,14 @@ export async function getLastPlayedGametype(){
     return null;
 }
 
-async function deleteAllGametypes(){
+function deleteAllGametypes(){
 
     const query = `DELETE FROM nstats_gametypes`;
 
     simpleQuery(query);
 }
 
-async function calcAllTotalsFromMatchesData(){
+function calcAllTotalsFromMatchesData(){
 
     const query = `SELECT gametype_id,COUNT(*) as total_matches,SUM(playtime) as playtime,
     MIN(date) as first_match, MAX(date) as last_match FROM nstats_matches GROUP BY gametype_id`;
@@ -203,15 +203,15 @@ async function calcAllTotalsFromMatchesData(){
 }
 
 //only append team sizes if teams have equal amount of players
-export async function appendTeamsToAllGametypes(){
+export function appendTeamsToAllGametypes(){
 
-    const matchData = await getAllMatchesGametypesPlayersTotalTeams();
+    const matchData = getAllMatchesGametypesPlayersTotalTeams();
 
     const uniqueGametypeIds = [...new Set(matchData.map((m) =>{
         return m.gametype_id;
     }))];
 
-    const gametypeNames = await getGametypeNames(uniqueGametypeIds);
+    const gametypeNames = getGametypeNames(uniqueGametypeIds);
 
 
     //check if gametype already has team size appended
@@ -254,7 +254,7 @@ export async function appendTeamsToAllGametypes(){
 
                 if(Object.values(gametypeNames).indexOf(name) === -1){
 
-                    const id = await createGametype(name);
+                    const id = createGametype(name);
                     gametypeNames[id] = name;
 
                     m.newGametypeName = name;
@@ -274,7 +274,7 @@ export async function appendTeamsToAllGametypes(){
                     m.newGametypeId = key;
                 }
 
-                await changeMatchGametype(m.id, m.newGametypeId);
+                changeMatchGametype(m.id, m.newGametypeId);
                 affectedMatchIds.push(m.id);
             }   
         }
@@ -287,27 +287,27 @@ export async function appendTeamsToAllGametypes(){
 
     //recalcualte all gametype,player totals
 
-    await recalculateAllPlayerTotals();
+    recalculateAllPlayerTotals();
     //await recalcAllPlayerTotals();
-    await calcAllTotalsFromMatchesData();
+    calcAllTotalsFromMatchesData();
     //recalc gametype totals delete ones with 0 matches played
 
     ///recalc all rankings
-    await recalculateAllRankings();
+    recalculateAllRankings();
     return true;
 }
 
 
 //used for admin tool to display how many games will be effected
-export async function getSplitByTeamSizeInfo(){
+export function getSplitByTeamSizeInfo(){
 
-    const matchData = await getAllMatchesGametypesPlayersTotalTeams();
+    const matchData = getAllMatchesGametypesPlayersTotalTeams();
 
     const uniqueGametypeIds = [...new Set(matchData.map((m) =>{
         return m.gametype_id;
     }))];
 
-    const gametypeNames = await getGametypeNames(uniqueGametypeIds);
+    const gametypeNames = getGametypeNames(uniqueGametypeIds);
 
     const justNames = Object.values(gametypeNames);
 
@@ -373,7 +373,7 @@ export async function getSplitByTeamSizeInfo(){
 
 
 
-export async function getMostPlayedGametypes(limit){
+export function getMostPlayedGametypes(limit){
 
     limit = parseInt(limit);
 
@@ -392,7 +392,7 @@ export async function getMostPlayedGametypes(limit){
  * @param {Boolean} bReturnArray 
  * @returns {Promise<Object|Array>}
  */
-export async function getAllGametypesWithBGametype(bReturnArray){
+export function getAllGametypesWithBGametype(bReturnArray){
 
     const query = `SELECT id,name,b_ctf,b_dom,b_as,b_mh FROM nstats_gametypes ORDER BY name ASC`;
 

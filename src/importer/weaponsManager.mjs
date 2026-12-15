@@ -129,12 +129,12 @@ export class WeaponsManager{
     }
 
 
-    async insertPlayerMatchStats(matchId, gametypeId, mapId){
+    insertPlayerMatchStats(matchId, gametypeId, mapId){
 
-        await bulkInsertMatchWeaponStats(this.playerStats, matchId, gametypeId, mapId);
+        bulkInsertMatchWeaponStats(this.playerStats, matchId, gametypeId, mapId);
     }
 
-    async updatePlayerTotals(players, seasonId){
+    updatePlayerTotals(players, seasonId){
 
         const playerIds = [];
 
@@ -145,13 +145,13 @@ export class WeaponsManager{
             playerIds.push(p.masterId);
         }
   
-        await updatePlayerTotals(playerIds, seasonId);
+        updatePlayerTotals(playerIds, seasonId);
  
     }
 
-    async updateMapTotals(seasonId, mapId){
+    updateMapTotals(seasonId, mapId){
 
-        await calcMapWeaponsTotals(seasonId, mapId);
+        calcMapWeaponsTotals(seasonId, mapId);
 
     }
 

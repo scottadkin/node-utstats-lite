@@ -4,7 +4,7 @@ import { getMatchesGametypes, getMatchesPlaytime, getMapAndGametypeIds } from ".
 import Message from "./message.mjs";
 
 
-export async function getMatchDamage(matchId){
+export function getMatchDamage(matchId){
 
     const query = `SELECT player_id,
     damage_delt as damageDelt,
@@ -31,7 +31,7 @@ export async function getMatchDamage(matchId){
     return data;
 }
 
-export async function changePlayerMatchIds(oldIds, newId){
+export function changePlayerMatchIds(oldIds, newId){
 
     if(oldIds.length === 0) return {"changedRows": 0};
 
@@ -79,7 +79,7 @@ function createTotalsCTE(bGroupSeasons, bGroupGametypes, bGroupMaps){
         FROM player_totals GROUP BY player_id${group}`;
 }
 
-export async function updatePlayerTotals(players, gametypeId){
+export function updatePlayerTotals(players, gametypeId){
 
     
     const playersToUpdate = [];
@@ -136,7 +136,7 @@ export async function updatePlayerTotals(players, gametypeId){
 }
 
 
-export async function insertMatchData(players, matchId, mapId, gametypeId){
+export function insertMatchData(players, matchId, mapId, gametypeId){
 
     const insertVars = [];
 
@@ -167,10 +167,10 @@ export async function insertMatchData(players, matchId, mapId, gametypeId){
         ]);
     }
 
-    await bulkInsert(query, insertVars);
+    bulkInsert(query, insertVars);
 }
 
-export async function calculatePlayerTotals(){
+export function calculatePlayerTotals(){
 
     /*seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be valid integer`);
@@ -209,14 +209,14 @@ export async function calculatePlayerTotals(){
 
 //eed to add damage_totals to player profile, thats another thing i forgot.
 
-async function deleteAllTotals(){
+function deleteAllTotals(){
 
     const query = `DELETE FROM nstats_player_totals_damage`;
 
     return simpleQuery(query);
 }
 
-export async function bulkInsertPlayerTotals(data){
+export function bulkInsertPlayerTotals(data){
 
     const insertVars = [];
 
@@ -248,40 +248,40 @@ export async function bulkInsertPlayerTotals(data){
     damage_taken,self_damage,team_damage_delt,team_damage_taken,fall_damage,
     drown_damage,cannon_damage) VALUES ?`;
 
-    await bulkInsert(query, insertVars);
+    bulkInsert(query, insertVars);
 }
 
-async function recalculatePlayerTotals(){
+function recalculatePlayerTotals(){
 
-    const totals = await calculatePlayerTotals();
+    const totals = calculatePlayerTotals();
 
-    await deleteAllTotals();
+    deleteAllTotals();
 
-    await bulkInsertPlayerTotals(totals);
+    bulkInsertPlayerTotals(totals);
     
 }
 
-export async function deleteMatch(seasonId, id){
+export function deleteMatch(seasonId, id){
 
     seasonId = parseInt(seasonId);
     if(seasonId !== seasonId) throw new Error(`seasonId must be valid integer`);
   
     simpleQuery(`DELETE FROM nstats_damage_match WHERE match_id=?`, [id]);
 
-    await recalculatePlayerTotals();
+    recalculatePlayerTotals();
 
     //no season stuff for this table as may remove it in future
     return;
 
     if(seasonId !== 0){
-        await recalculatePlayerTotals(seasonId);
+        recalculatePlayerTotals(seasonId);
     }
 }
 
 /**
  * used for v1.4.0 to v1.4.1 upgrade
  */
-export async function setMatchMapGametypeIds(){
+export function setMatchMapGametypeIds(){
 
     const query = `SELECT DISTINCT match_id FROM nstats_damage_match WHERE map_id=0 OR gametype_id=0`;
 
@@ -296,7 +296,7 @@ export async function setMatchMapGametypeIds(){
         return r.match_id;
     });
 
-    const matchesInfo = await getMapAndGametypeIds(matchIds);
+    const matchesInfo = getMapAndGametypeIds(matchIds);
 
     const updateQuery = `UPDATE nstats_damage_match SET map_id=?,gametype_id=? WHERE match_id=?`;
 
@@ -317,7 +317,7 @@ export async function setMatchMapGametypeIds(){
 }
 
 
-export async function damageGetPlayerProfile(id, seasonId){
+export function damageGetPlayerProfile(id, seasonId){
 
     const vars = [id];
     let where = ``;
