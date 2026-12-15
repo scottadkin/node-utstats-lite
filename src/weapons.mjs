@@ -79,7 +79,7 @@ export function getWeaponNames(ids, bReturnArray){
     return data;
 }
 
-export function getMatchWeaponStats(matchId){
+export async function getMatchWeaponStats(matchId){
 
     const query = `SELECT player_id,weapon_id,kills,deaths,team_kills,suicides FROM nstats_match_weapon_stats WHERE match_id=?`;
     const result = simpleQuery(query, [matchId]);
@@ -89,7 +89,7 @@ export function getMatchWeaponStats(matchId){
     }))];
 
     const names = getWeaponNames(uniqueWeapons);
-    const images = getAllImages();
+    const images = await getAllImages();
 
     const namesToImages = {};
 

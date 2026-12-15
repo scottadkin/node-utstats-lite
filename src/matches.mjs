@@ -443,8 +443,9 @@ export async function getMatchData(id, seasonId){
         }
 
 
-        const [weaponStats, kills, ctf, dom, playerAverages, playerCTFAverages] = [
-            getMatchWeaponStats(id), 
+        const weaponStats = await getMatchWeaponStats(id);
+        const [kills, ctf, dom, playerAverages, playerCTFAverages] = [
+
             getMatchKills(id), 
             ctfGetMatchData(id), 
             domGetMatchData(id),

@@ -8,7 +8,7 @@ import { getCategorySettings, getSiteWideTimeZone } from "../siteSettings.mjs";
 
 export async function renderSeasonPage(req, res){
 
-    const [brandingSettings, timeZone, socialSettings, welcomeMessageSettings, pageSettings, pageLayout] = await Promise.all([
+    const [brandingSettings, timeZone, socialSettings, welcomeMessageSettings, pageSettings, pageLayout] =[
         getCategorySettings("Branding"), 
         getSiteWideTimeZone(),
         getCategorySettings("Social Media"),
@@ -16,11 +16,11 @@ export async function renderSeasonPage(req, res){
         getCategorySettings("Home"),
         getPageLayout("Home")
 
-    ]);
+    ];
 
     const basicSeasonInfo = res.locals.seasonInfo;
 
-    const datesData = (pageSettings["Display Activity Graph"] === 1) ? await getSeasonDateStats(basicSeasonInfo.id) : [];
+    const datesData = (pageSettings["Display Activity Graph"] === 1) ? getSeasonDateStats(basicSeasonInfo.id) : [];
 
     const siteName = brandingSettings?.["Site Name"] ?? "Node UTStats Lite";
 
@@ -56,7 +56,7 @@ export async function renderSeasonPage(req, res){
     let mostActivePlayers = [];
     
     if(pageSettings["Display Most Active Players"] === 1){
-        mostActivePlayers = await getMostActivePlayers(maxPlayers, seasonId);
+        mostActivePlayers = getMostActivePlayers(maxPlayers, seasonId);
     }
 
 

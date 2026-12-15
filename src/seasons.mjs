@@ -764,7 +764,7 @@ function getSeasonObjectStats(seasonId, maxServers, maxGametypes, maxMaps){
 }
 
 
-export function getSeasonBasicObjectStats(seasonId, maxServers, maxGametypes, maxMaps){
+export async function getSeasonBasicObjectStats(seasonId, maxServers, maxGametypes, maxMaps){
 
     seasonId = parseInt(seasonId);
 
@@ -779,7 +779,7 @@ export function getSeasonBasicObjectStats(seasonId, maxServers, maxGametypes, ma
         mapNames.push(maps[i].name);
     }
 
-    setMatchResultsMapImages(maps, "name");
+    await setMatchResultsMapImages(maps, "name");
 
     return {servers, gametypes, maps}
 }

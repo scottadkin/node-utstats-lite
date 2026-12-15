@@ -436,7 +436,7 @@ async function main(ctfLeagueSettings, seasonsSettings){
 }
 
 
-async function emptyPendingUpdates(){
+function emptyPendingUpdates(){
 
     simpleQuery(`DELETE FROM nstats_pending_updates`);
 }

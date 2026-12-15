@@ -1,11 +1,10 @@
-"use server"
 import { sha256 } from 'js-sha256';
 import {salt} from "../salt.mjs";
 import {simpleQuery, sqlInsertOnDuplicateUpdate} from "./database.mjs";
 import { createRandomString } from "./generic.mjs";
 import { maxLoginAttempts, maxLoginBanPeriod, loginExpireTime } from '../config.mjs';
 
-async function getUserName(id){
+function getUserName(id){
 
     const query = `SELECT name FROM nstats_users WHERE id=?`;
 
@@ -18,7 +17,7 @@ async function getUserName(id){
     return null;
 }
 
-async function bAccountActive(id){
+function bAccountActive(id){
 
     const query = `SELECT activated FROM nstats_users WHERE id=?`;
 
@@ -31,7 +30,7 @@ async function bAccountActive(id){
     return false;
 }
 
-async function bNameTaken(username){
+function bNameTaken(username){
 
     const query = `SELECT COUNT(*) as total_users FROM nstats_users WHERE name=?`;
 
@@ -42,11 +41,11 @@ async function bNameTaken(username){
     return false;
 }
 
-async function createAccount(username, password){
+function createAccount(username, password){
 
     let bActive = 0;
 
-    const bAnyUsers = await bAnyAccounts();
+    const bAnyUsers = bAnyAccounts();
 
     if(!bAnyUsers){
         bActive = 1;
@@ -58,7 +57,7 @@ async function createAccount(username, password){
 
 }
 
-async function bAnyAccounts(){
+function bAnyAccounts(){
 
     const query = `SELECT COUNT(*) as total_users FROM nstats_users`;
 
@@ -76,12 +75,12 @@ export function clearUserCookies(res){
     res.clearCookie("nstats_sid",  {"httpOnly": true, "path": "/"});
 }
 
-export async function register(req, res, sessionStore){
+export function register(req, res, sessionStore){
 
     
     if(req.cookies.nstats_sid !== undefined){
 
-        if(await bSessionExist(req.cookies.nstats_sid)){
+        if(bSessionExist(req.cookies.nstats_sid)){
             throw new Error(`LOGGED IN ALREADY`);
         }else{
             //delete current sessionId cookie as its no longer valid
@@ -104,7 +103,7 @@ export async function register(req, res, sessionStore){
         throw new Error(`Username must be at least ${minNameLength} characters long.`);
     }
 
-    if(await bNameTaken(username)){
+    if(bNameTaken(username)){
         throw new Error(`Username has already been taken, please choose another one.`);
     }
 
@@ -118,7 +117,7 @@ export async function register(req, res, sessionStore){
 
     const passHash = sha256(`${salt}${pass1}`);
 
-    await createAccount(username, passHash);
+    createAccount(username, passHash);
 
     return res.redirect("/?message=account-created");
     //return {"message": "Account created, you may have to wait for an admin to activate your account before you can login.", "error": null};
@@ -126,7 +125,7 @@ export async function register(req, res, sessionStore){
 }
 
 
-async function setSessionUserId(sId, userId){
+function setSessionUserId(sId, userId){
 
     const query = `UPDATE nstats_sessions SET user_id=? WHERE session_id=?`;
 
@@ -142,7 +141,7 @@ function updateExpireDates(res, sId, userId, userName, expires){
 }
 
 
-async function updateUserSession(res, sessionStore, sId, userId, userIp, userName, expires){
+function updateUserSession(res, sessionStore, sId, userId, userIp, userName, expires){
 
     const columns = ["session_id", "created", "expires", "user_id", "user_ip", "session_data"];
 
@@ -157,7 +156,7 @@ async function updateUserSession(res, sessionStore, sId, userId, userIp, userNam
 
 }
 
-export async function bSessionExist(sId){
+export function bSessionExist(sId){
 
     const result = simpleQuery(`SELECT session_id FROM nstats_sessions WHERE session_id=? LIMIT 1`, [sId]);
 
@@ -173,7 +172,7 @@ export async function bSessionExist(sId){
 }
 
 
-async function addFailedLoginAttempt(name, ip){
+function addFailedLoginAttempt(name, ip){
 
     const query = `INSERT INTO nstats_user_login_attempts VALUES(NULL,?,?,?)`;
     const now = new Date(Date.now());
@@ -181,7 +180,7 @@ async function addFailedLoginAttempt(name, ip){
     simpleQuery(query, [now, name, ip]);
 }
 
-async function getFailedLoginAttempts(ip){
+function getFailedLoginAttempts(ip){
 
     const query = `SELECT COUNT(*) as total_rows FROM nstats_user_login_attempts WHERE ip=? AND date>=?`;
 
@@ -201,9 +200,9 @@ function getExpireDate(){
     return new Date(Date.now() + hour * loginExpireTime);
 }
 
-export async function login(req, res, sessionStore){
+export function login(req, res, sessionStore){
 
-    const failedLogins = await getFailedLoginAttempts(req.ip);
+    const failedLogins = getFailedLoginAttempts(req.ip);
 
     if(maxLoginAttempts < failedLogins){
         //throw new Error(`You have exceeded the maximum amount of failed login attempts in a timeframe, please try again later.`);
@@ -212,7 +211,7 @@ export async function login(req, res, sessionStore){
 
     if(req.cookies.nstats_sid !== undefined){
 
-        if(await bSessionExist(req.cookies.nstats_sid)){
+        if(bSessionExist(req.cookies.nstats_sid)){
             //throw new Error(`You are already logged in`);
             return res.redirect("/?message=already");
         }
@@ -230,7 +229,7 @@ export async function login(req, res, sessionStore){
     const result = simpleQuery(query, [username, password]);
 
     if(result.length === 0){
-        await addFailedLoginAttempt(username, req.ip);
+        addFailedLoginAttempt(username, req.ip);
         return res.redirect("/login/?error=incorrect");
         //throw new Error("Incorrect username or password");
     }
@@ -238,7 +237,7 @@ export async function login(req, res, sessionStore){
     const userId = result[0].id;
 
     //if(permissions.banned === 1) throw new Error("User account has been banned.");
-    if(!await bAccountActive(userId)){
+    if(!bAccountActive(userId)){
         return res.redirect("/login/?error=not-active");
        // throw new Error("User account has not been activated.");
     }
@@ -248,7 +247,7 @@ export async function login(req, res, sessionStore){
     const part1 = createRandomString(200);
     const sid = sha256(`${part1}`);
 
-    await updateUserSession(res, sessionStore, sid, userId, req.ip, username, expires);
+    updateUserSession(res, sessionStore, sid, userId, req.ip, username, expires);
 
     res.redirect("/?message=login");
     
@@ -257,21 +256,21 @@ export async function login(req, res, sessionStore){
 }
 
 
-async function destroySession(id){
+function destroySession(id){
 
     const query = `DELETE FROM nstats_sessions WHERE session_id=?`;
 
     return simpleQuery(query, [id]);
 }
 
-export async function logout(req, res, sessionStore){
+export function logout(req, res, sessionStore){
 
     const id = req.cookies?.nstats_sid ?? null;
 
     if(id === null) throw new Error(`You are not logged in`);
 
 
-    await destroySession(id);
+    destroySession(id);
 
     /*await sessionStore.destroy(id, (err) =>{
 
@@ -289,7 +288,7 @@ export async function logout(req, res, sessionStore){
 
 
 
-export async function getSessionInfo(res, req, sessionStore){
+export function getSessionInfo(res, req, sessionStore){
 
 
     const userId = req.cookies?.nstats_userid ?? null;
@@ -298,20 +297,20 @@ export async function getSessionInfo(res, req, sessionStore){
 
     if(userId === null || sessionId === null) return null; 
 
-    if(!await bSessionExist(sessionId)) return null;
+    if(!bSessionExist(sessionId)) return null;
 
 
    // if(!await bSessionExist(sessionStore, sessionId)){
     //    return null;
     //}
 
-    const bActive = await bAccountActive(userId);
-    const username = await getUserName(userId);
+    const bActive = bAccountActive(userId);
+    const username = getUserName(userId);
 
     if(!bActive) return null; 
 
     const expires = getExpireDate();
-    await updateUserSession(res, sessionStore, sessionId, userId, req.ip, username, expires);
+    updateUserSession(res, sessionStore, sessionId, userId, req.ip, username, expires);
     updateExpireDates(res, sessionId, userId, username, expires);
 
     return {username}
