@@ -1294,8 +1294,9 @@ export function seasonGetWeekStartAndEndDate(year, weekIndex){
 
 export function seasonGetMonthStartAndEndDate(year, monthIndex){
 
-    let startDate = new Date(year, monthIndex, 1);
-    let endDate = new Date(year, monthIndex + 1, 0);
+    const startDate = new Date(year, monthIndex, 1);
+    const endDate = new Date(year, monthIndex + 1, 0, 23, 59, 59, 999);
+
 
     return {startDate, endDate};
 

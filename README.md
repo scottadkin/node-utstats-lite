@@ -25,7 +25,7 @@ You can also use the classic utstats mutators instead and use an optional mutato
 - Run the command **node install.mjs** to create the database and other settings.
 
 ### How to change website port
-- Open confi.mjs and edit **websitePort** accordingly, you have to restart the website for the changes to take effect.
+- Open config.mjs and edit **websitePort** accordingly, you have to restart the website for the changes to take effect.
 
 ### Starting The Website
 - Open a terminal in the folder you installed to.
