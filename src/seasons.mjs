@@ -3,9 +3,9 @@ import { ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings} from "./ctf
 import { bulkUpdate, simpleQuery, sqlInsertOnDuplicateUpdate, sqliteGetAllTableNamesWithColumnName } from "./database.mjs";
 import {  getMonthName, sanitizePagePerPage } from "./generic.mjs";
 import { getMapImages, setMatchResultsMapImages } from "./maps.mjs";
-import { updateAllPlayerTotalsSingleSeason } from "./players.mjs";
+import { recalculateAllPlayerTotals, updateAllPlayerTotalsSingleSeason } from "./players.mjs";
 import { playerWeaponDamageRecalculateSeasonTotals } from "./playerWeaponDamage.mjs";
-import { recalculateSeasonRankings } from "./rankings.mjs";
+import { recalculateAllRankings, recalculateSeasonRankings } from "./rankings.mjs";
 import { deleteAllMapWeaponsTotals, updatePlayerTotals as weaponsUpdatePlayerTotals } from "./weapons.mjs";
 import Message from "./message.mjs";
 
@@ -1384,44 +1384,73 @@ export function seasonGetAutoSeasonTimeFrame(){
 
 
 /**
- * Set all match season_ids to 0
+ * Set all match season_ids to 0 and delete all totals
  */
-function resetAllMatchSeasonIds(){
+function deleteAllSeasonsData(){
 
+    const updateTables = [
+        "nstats_matches",
+    ];
 
-    try{
-        const tablesNames = sqliteGetAllTableNamesWithColumnName("season_id");
+    const deleteTables = [
+        "nstats_seasons",
+        "nstats_rankings",
+        "nstats_player_totals_damage",
+        "nstats_player_totals_max",
+        "nstats_seasons_unique_match_combinations",
+        "nstats_player_ctf_league",
+        "nstats_map_weapon_totals",
+        "nstats_player_totals",
+        "nstats_player_totals_weapons",
+        "nstats_totals_player_weapon_damage",
+        "nstats_player_totals_ctf",
+        "nstats_classic_player_totals_weapon_stats"
 
-        console.log(tablesNames);
-        console.log(tablesNames.length);
+    ];
 
-        const promises = [];
+    for(let i = 0; i < updateTables.length; i++){
 
-        for(let i = 0; i < tablesNames.length; i++){
-            console.log(i);
-
-            const t = tablesNames[i];
-            console.log(`UPDATE ${t} SET season_id=0`);
-            simpleQuery(`UPDATE ${t} SET season_id=0`);
-        // promises.push(simpleQuery(`UPDATE ${tablesNames[i]} SET season_id=0`));
-        }
-    }catch(err){
-        console.trace(err);
+        simpleQuery(`UPDATE ${updateTables[i]} SET season_id=0`);
     }
 
+    for(let i = 0; i < deleteTables.length; i++){
+
+        simpleQuery(`DELETE FROM ${deleteTables[i]}`);
+    }
+}
+
+function recalculateSeasonAlt(seasonId){
 
 
-    // simpleQuery(`UPDATE nstats_matches SET season_id=0`);
+    if(seasonId === 0){
 
-    /*const promises = [];
+        calculateSeasonStats(seasonId);
+        return;
+        //throw new Error(`You can not delete season 0.`);
 
-    for(let i = 0; i < tablesNames.length; i++){
-        console.log(i);
-        console.log(`UPDATE ${tablesNames[i]} SET season_id=0`);
-        promises.push(simpleQuery(`UPDATE ${tablesNames[i]} SET season_id=0`));
     }
 
-    await Promise.all(promises);*/
+    const seasonInfo = getSeasonById(seasonId);
+    if(seasonInfo === null) throw new Error(`season doesn't exist`);
+
+    new Message(`recalculateSeasons ${seasonInfo.name}`,"note");
+
+
+    //just incase season start and or end date have been modified to avoid stragglers
+
+    assignSeasonIdToMatchesInRange(seasonId, seasonInfo.start_date, seasonInfo.end_date);
+
+
+    calculateSeasonStats(seasonId);
+
+
+    const ctfLeagueSettings = getLeagueSiteSettings();
+    ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings);
+
+
+    new Message(`Finished recalculating season data for ${seasonInfo.name}`,"pass");
+
+    
 }
 
 export function seasonsDeleteAllCreateAuto(){
@@ -1431,37 +1460,33 @@ export function seasonsDeleteAllCreateAuto(){
     try{
 
 
-
         //new
 
-        resetAllMatchSeasonIds();
-        simpleQuery("COMMIT");
-        
-        return;
-
-        //old
-
-        const seasonIds = getAllSeasonIds(true);
-
-        const deletePromises = [];
-
-        for(let i = 0; i < seasonIds.length; i++){
-
-            deletePromises.push(deleteSeason(seasonIds[i]));
-        }
-
-        Promise.all(deletePromises);
+        //delete all at once instead of season by season
+        deleteAllSeasonsData();
 
         const seasonsSettings = getSeasonsSettings();
-
         createAutoSeasonFromExistingData(seasonsSettings);
 
         const newSeasons = getAllSeasonIds(true);
 
         for(let i = 0; i < newSeasons.length; i++){
             
-            recalculateSeason(newSeasons[i]);
+            recalculateSeasonAlt(newSeasons[i]);
         }
+
+        simpleQuery("COMMIT");
+
+
+        recalculateAllPlayerTotals();
+        recalculateAllRankings();
+        //must be called as recalculate season itself doesnt calculate this
+        updateUniqueMatchCominationsPlayerCount();
+
+        
+        return;
+
+
 
         simpleQuery("COMMIT");
 
@@ -1474,6 +1499,7 @@ export function seasonsDeleteAllCreateAuto(){
     }catch(err){
 
         simpleQuery("ROLLBACK");
+        console.trace(err);
     }
 }
 

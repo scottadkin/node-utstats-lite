@@ -1,12 +1,12 @@
 import { getCategorySettings, getSiteWideTimeZone } from "../siteSettings.mjs";
 
-export async function renderRegisterPage(req, res, userSession){
+export function renderRegisterPage(req, res, userSession){
 
     try{
 
-        const brandingSettings = await getCategorySettings("Branding");
+        const brandingSettings = getCategorySettings("Branding");
         const title = `Register - ${brandingSettings?.["Site Name"] ?? "Node UTStats Lite"}`;
-        const timeZone = await getSiteWideTimeZone();
+        const timeZone = getSiteWideTimeZone();
 
         res.render("register.ejs",{
             req,

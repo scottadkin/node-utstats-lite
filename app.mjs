@@ -125,9 +125,9 @@ app.use(cookieParser());
 
 app.engine('.html', ejs.__express);
 
-async function setUserSession(req, res, next){
+function setUserSession(req, res, next){
 
-	const userSession = await getSessionInfo(res, req, sessionStore);
+	const userSession = getSessionInfo(res, req, sessionStore);
 	req.userSession = userSession;
 	next();
 }
@@ -257,22 +257,22 @@ app.get("/login", async (req, res, next) => { setSeasonsData(req, res, next)}, a
 	renderLoginPage(req, res, sessionStore, req.userSession);
 });
 
-app.post("/login", async (req, res) =>{
+app.post("/login", (req, res) =>{
 
 	try{
 
-		await login(req, res, sessionStore);
+		login(req, res, sessionStore);
 
 	}catch(err){
 		res.status(500).send(err.toString());
 	}	
 });
 
-app.get("/logout", async (req, res) =>{
+app.get("/logout", (req, res) =>{
 
 	try{
 
-		await logout(req, res, sessionStore);
+		logout(req, res, sessionStore);
 		res.redirect("/?message=logout");
 
 	}catch(err){
@@ -282,15 +282,15 @@ app.get("/logout", async (req, res) =>{
 });
 
 
-app.get("/register",async (req, res, next) => { setSeasonsData(req, res, next)},  async (req, res) =>{
+app.get("/register",async (req, res, next) => { setSeasonsData(req, res, next)},  (req, res) =>{
 	renderRegisterPage(req, res, req.userSession);
 });
 
-app.post("/register",async (req, res, next) => { setSeasonsData(req, res, next)},  async (req, res) =>{
+app.post("/register",async (req, res, next) => { setSeasonsData(req, res, next)},  (req, res) =>{
 
 	try{
 		
-		await register(req, res, sessionStore);
+		register(req, res, sessionStore);
 
 	}catch(err){
 		console.trace(err);
