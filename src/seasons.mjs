@@ -1422,13 +1422,6 @@ function deleteAllSeasonsData(){
 function recalculateSeasonAlt(seasonId){
 
 
-    if(seasonId === 0){
-
-        calculateSeasonStats(seasonId);
-        return;
-        //throw new Error(`You can not delete season 0.`);
-
-    }
 
     const seasonInfo = getSeasonById(seasonId);
     if(seasonInfo === null) throw new Error(`season doesn't exist`);
@@ -1441,9 +1434,6 @@ function recalculateSeasonAlt(seasonId){
     assignSeasonIdToMatchesInRange(seasonId, seasonInfo.start_date, seasonInfo.end_date);
 
 
-    calculateSeasonStats(seasonId);
-
-
     const ctfLeagueSettings = getLeagueSiteSettings();
     ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings);
 
@@ -1453,20 +1443,112 @@ function recalculateSeasonAlt(seasonId){
     
 }
 
+function createAllUMCTotalsQuery(bGroupSeasons, bGroupServers, bGroupGametypes, bGroupMaps){
+
+
+    let groupBy = ``;
+
+    if(bGroupSeasons || bGroupServers || bGroupGametypes || bGroupMaps){
+
+        groupBy = `GROUP BY `;
+        let bAddComma = false;
+
+        if(bGroupSeasons){
+            groupBy += `season_id`;
+            bAddComma = true;
+        }
+
+        if(bGroupServers){
+            if(bAddComma) groupBy += `, `;
+            groupBy += `server_id`;
+            bAddComma = true;
+        }
+
+        if(bGroupGametypes){
+            if(bAddComma) groupBy += `, `;
+            groupBy += `gametype_id`
+            bAddComma = true;
+        }
+
+        if(bGroupMaps){
+            if(bAddComma) groupBy += `, `;
+            groupBy += `map_id`;
+            bAddComma = true;
+        }
+    }
+
+
+    return `SELECT 
+    NULL as id,
+    ${(bGroupSeasons) ? "season_id" : "0 as season_id" },
+    ${(bGroupServers) ? "server_id" : "0 as server_id"},
+    ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
+    ${(bGroupMaps) ? "map_id" : "0 as map_id"},
+    COALESCE(SUM(matches), 0) as matches, 
+    COALESCE(SUM(playtime), 0) as playtime, 
+    COALESCE(MIN(first_match), '1999-11-30T00:00:00.000Z') as first_match, 
+    COALESCE(MAX(last_match), '1999-11-30T00:00:00.000Z') as last_match,
+    0 as total_players
+    FROM combo_totals
+    ${(bGroupSeasons) ? "WHERE season_id!=0" : ""}
+    ${groupBy}`;
+}
+
+function createAllSeasonsUniqueMatchCombinations(){
+
+
+    const query = `WITH combo_totals AS (
+        SELECT NULL as id,m.season_id,m.server_id,m.gametype_id,m.map_id, 
+        COUNT(*) as matches,
+        SUM(playtime) as playtime,
+        MAX(date) as last_match,
+        MIN(date) as first_match,
+        0 as total_players
+        FROM nstats_matches as m
+        GROUP BY m.season_id,m.server_id,m.gametype_id,m.map_id)
+
+        --seasons, server, gametypes and map totals
+    INSERT INTO nstats_seasons_unique_match_combinations 
+    
+    SELECT * FROM combo_totals 
+        --seasons server totals 
+    UNION ALL ${createAllUMCTotalsQuery(true, true, false, false)}   
+        --seasons gametype totals 
+    UNION ALL ${createAllUMCTotalsQuery(true, false, true, false)}
+        --seasons map totals    
+    UNION ALL ${createAllUMCTotalsQuery(true, false, false, true)}    
+    -- seasons all time totals
+    UNION ALL ${createAllUMCTotalsQuery(true, false, false, false)}    
+
+        --all time server totals 
+    UNION ALL ${createAllUMCTotalsQuery(false, true, false, false)}   
+        --all time gametype totals 
+    UNION ALL ${createAllUMCTotalsQuery(false, false, true, false)}
+        --all time map totals    
+    UNION ALL ${createAllUMCTotalsQuery(false, false, false, true)}    
+    -- all time all time totals
+    UNION ALL ${createAllUMCTotalsQuery(false, false, false, false)}    
+    `;
+
+    return simpleQuery(query);
+}
+
 export function seasonsDeleteAllCreateAuto(){
 
     simpleQuery(`BEGIN TRANSACTION`);
 
     try{
 
-
-        //new
-
         //delete all at once instead of season by season
         deleteAllSeasonsData();
 
         const seasonsSettings = getSeasonsSettings();
         createAutoSeasonFromExistingData(seasonsSettings);
+
+    
+
+        
+
 
         const newSeasons = getAllSeasonIds(true);
 
@@ -1475,25 +1557,22 @@ export function seasonsDeleteAllCreateAuto(){
             recalculateSeasonAlt(newSeasons[i]);
         }
 
+        //create all at once instead of season by season
+        createAllSeasonsUniqueMatchCombinations();
+
+    
+        
+        recalculateAllRankings();
+
         simpleQuery("COMMIT");
 
-
         recalculateAllPlayerTotals();
-        recalculateAllRankings();
+
         //must be called as recalculate season itself doesnt calculate this
         updateUniqueMatchCominationsPlayerCount();
 
         
         return;
-
-
-
-        simpleQuery("COMMIT");
-
-
-        //must be called as recalculate season itself doesnt calculate this
-        updateUniqueMatchCominationsPlayerCount();
-
         
 
     }catch(err){
