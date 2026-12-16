@@ -4,7 +4,7 @@ import { bulkUpdate, simpleQuery, sqlInsertOnDuplicateUpdate, sqliteGetAllTableN
 import {  getMonthName, sanitizePagePerPage } from "./generic.mjs";
 import { getMapImages, setMatchResultsMapImages } from "./maps.mjs";
 import { recalculateAllPlayerTotals, updateAllPlayerTotalsSingleSeason } from "./players.mjs";
-import { playerWeaponDamageRecalculateSeasonTotals } from "./playerWeaponDamage.mjs";
+import { playerWeaponDamageRecalculateAll, playerWeaponDamageRecalculateSeasonTotals } from "./playerWeaponDamage.mjs";
 import { recalculateAllRankings, recalculateSeasonRankings } from "./rankings.mjs";
 import { deleteAllMapWeaponsTotals, updatePlayerTotals as weaponsUpdatePlayerTotals, weaponsRecalculateAllPlayerTotals } from "./weapons.mjs";
 import Message from "./message.mjs";
@@ -1437,8 +1437,6 @@ function recalculateSeasonAlt(seasonId){
     const ctfLeagueSettings = getLeagueSiteSettings();
     ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings);
 
-    playerWeaponDamageRecalculateSeasonTotals(seasonId);
-
 
     new Message(`Finished recalculating season data for ${seasonInfo.name}`,"pass");
 
@@ -1566,6 +1564,7 @@ export function seasonsDeleteAllCreateAuto(){
        // need to recalculate player damage totals
         
         recalculateAllRankings();
+        playerWeaponDamageRecalculateAll();
 
         simpleQuery("COMMIT");
 

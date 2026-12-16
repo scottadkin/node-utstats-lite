@@ -64,6 +64,14 @@ export function getPlayerWeaponDamageTotals(playerId, seasonId){
     return simpleQuery(query, [playerId, seasonId]);
 }
 
+
+
+////////////////////////////////////////////////////////rewrite updateplayer totals to just usql sql
+////////////////////////////////////////////////////////rewrite updateplayer totals to just usql sql
+////////////////////////////////////////////////////////rewrite updateplayer totals to just usql sql
+////////////////////////////////////////////////////////rewrite updateplayer totals to just usql sql
+////////////////////////////////////////////////////////rewrite updateplayer totals to just usql sql
+////////////////////////////////////////////////////////rewrite updateplayer totals to just usql sql
 class PlayerWeaponDamageTotals{
 
     constructor(playerIds, seasonId, gametypeId, mapId){
@@ -264,11 +272,15 @@ function createTotalUnionQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
     `;
 }
 
-function calculateSeasonTotals(seasonId){
+function createTotalsCTE(seasonId){
 
-    
+    let where = ``;
 
-    const query = `WITH pt AS (SELECT
+    if(seasonId !== null){
+        where = `WHERE m.season_id=?`;
+    }
+
+    return `WITH pt AS (SELECT
     mwd.player_id,
     COUNT(*) as total_matches,
     SUM(mwd.playtime) as total_playtime, 
@@ -278,12 +290,17 @@ function calculateSeasonTotals(seasonId){
     SUM(mwd.damage) as total_damage, 
     MAX(mwd.damage) as max_damage,
     m.season_id
-
     FROM nstats_match_player_weapon_damage AS mwd
     INNER JOIN nstats_matches as m ON mwd.match_id = m.id
-    WHERE m.season_id=?
-    GROUP BY mwd.player_id,mwd.gametype_id,mwd.map_id,mwd.weapon_id)
-    
+    ${where}
+    GROUP BY mwd.player_id,mwd.gametype_id,mwd.map_id,mwd.weapon_id)`
+}
+
+function calculateSeasonTotals(seasonId){
+
+
+    const query = `
+    ${createTotalsCTE(seasonId)}
     --season all time
     INSERT INTO nstats_totals_player_weapon_damage ${createTotalUnionQuery(true, false, false)}
     --season gametypes
@@ -308,6 +325,40 @@ export function playerWeaponDamageRecalculateSeasonTotals(seasonId){
 
     calculateSeasonTotals(seasonId);
 
-
-
 }
+
+export function playerWeaponDamageDeleteAll(){
+
+    simpleQuery(`DELETE FROM nstats_totals_player_weapon_damage`);
+    //reset auto increment 
+    simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_totals_player_weapon_damage'`);
+}
+
+export function playerWeaponDamageRecalculateAll(){
+
+
+    playerWeaponDamageDeleteAll();
+
+    const query = `${createTotalsCTE(null)}
+    --season all time
+    INSERT INTO nstats_totals_player_weapon_damage  ${createTotalUnionQuery(true, false, false)}
+    --season gametypes
+    UNION ALL ${createTotalUnionQuery(true, true, false)}
+    --season maps
+    UNION ALL ${createTotalUnionQuery(true, false, true)}
+    --season gametype + maps
+    UNION ALL ${createTotalUnionQuery(true, true, true)}
+
+    -- alltime
+    UNION ALL ${createTotalUnionQuery(false, false, false)}
+    -- alltime maps
+    UNION ALL ${createTotalUnionQuery(false, false, true)}
+    --alltime gametypes
+    UNION ALL ${createTotalUnionQuery(false, true, false)}
+    --alltime gametypes + maps
+    UNION ALL ${createTotalUnionQuery(false, true, true)}`;
+
+    simpleQuery(query);
+    
+}
+
