@@ -1437,6 +1437,8 @@ function recalculateSeasonAlt(seasonId){
     const ctfLeagueSettings = getLeagueSiteSettings();
     ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings);
 
+    playerWeaponDamageRecalculateSeasonTotals(seasonId);
+
 
     new Message(`Finished recalculating season data for ${seasonInfo.name}`,"pass");
 

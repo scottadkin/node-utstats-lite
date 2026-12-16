@@ -1,5 +1,5 @@
 import Message from "../message.mjs";
-import { calculatePlayerWeaponDamageTotals, insertPlayerDamageWeaponStats, updatePlayerWeaponDamageTotals } from "../playerWeaponDamage.mjs";
+import { insertPlayerDamageWeaponStats, updatePlayerWeaponDamageTotals } from "../playerWeaponDamage.mjs";
 import { removeDoubleEnforcer } from "../generic.mjs";
 
 export default class PlayerWeaponDamage{

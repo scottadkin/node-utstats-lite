@@ -227,104 +227,6 @@ export function updatePlayerWeaponDamageTotals(playerIds, seasonId, gametypeId, 
    
 }
 
-export function calculatePlayerWeaponDamageTotals(playerIds, gametypeId, mapId){
-
-
-    let where = ``;
-    const vars = [playerIds];
-
-    if(gametypeId !== 0){
-
-        where += `AND gametype_id=? `
-        vars.push(gametypeId);
-    }
-
-    if(mapId !== 0){
-
-        where += `AND map_id=? `;
-        vars.push(mapId);
-    }
-    
-
-    const query = `SELECT 
-    COUNT(*) as total_matches,
-    SUM(playtime) as playtime, 
-    player_id,
-    weapon_id, 
-    SUM(damage) as total_damage, 
-    MAX(damage) as max_damage, 
-    AVG(damage) as avg_damage,
-    IF(SUM(playtime) > 0 AND SUM(damage) > 0, SUM(damage) / SUM(playtime) * 60, 0) as damage_per_minute
-    FROM nstats_match_player_weapon_damage 
-    WHERE player_id IN(?) ${where}
-    GROUP BY player_id, weapon_id`;
-
-    const result = simpleQuery(query, vars);
-
-
-    return result.map((r) =>{
-        return [r.player_id, r.total_matches, r.playtime, gametypeId, mapId, r.weapon_id, r.total_damage, r.max_damage, r.avg_damage, r.damage_per_minute]
-    });
-
-}
-
-
-function updateCurrentTotals(totals, rowData, gametypeId, mapId){
-
-    const playerId = rowData.player_id;
-   // const gametypeId = rowData.gametype_id;
-   // const mapId = rowData.map_id;
-    const weaponId = rowData.weapon_id;
-
-
-    if(totals[playerId] === undefined){
-        totals[playerId] = {};
-    }
-
-    if(totals[playerId][gametypeId] === undefined){
-        totals[playerId][gametypeId] = {};
-    }
-
-    if(totals[playerId][gametypeId][mapId] === undefined){
-        totals[playerId][gametypeId][mapId] = {};
-    }
-
-
-    //WE dont need to do all weapons(0) as already stored in match_table and will be in the rowData already
-     if(totals[playerId][gametypeId][mapId][weaponId] === undefined){
-
-        totals[playerId][gametypeId][mapId][weaponId] = {
-            "totalPlaytime": 0,
-            "totalDamage": 0,
-            "totalMatches": 0,
-            "maxDamage": 0,
-            "avgDamage": 0,
-            "damagePM": 0
-        };
-    }
-
-    const t = totals[playerId][gametypeId][mapId][weaponId];
-
-    t.totalMatches += rowData.total_matches;
-    t.totalPlaytime += rowData.playtime;
-    t.totalDamage += rowData.total_damage;
-
-    if(t.totalMatches > 0 && t.totalDamage > 0){
-        t.avgDamage = t.totalDamage / t.totalMatches;
-    }else{
-        t.avgDamage = 0;
-    }
-
-    if(rowData.max_damage > t.maxDamage){
-        t.maxDamage = rowData.max_damage;
-    }
-
-    if(t.totalPlaytime > 0 && t.totalDamage > 0){
-        t.damagePM = (t.totalDamage / t.totalPlaytime) * 60
-    }else{
-        t.damagePM = 0;
-    }
-}
 
 function deletePlayerTotals(seasonId){
 
@@ -334,49 +236,68 @@ function deletePlayerTotals(seasonId){
 }
 
 
-function calculateTotals(seasonId){
 
-    const query = `SELECT
-    COUNT(*) as total_matches,
-    SUM(playtime) as playtime, 
-    gametype_id,
-    map_id,
+function createTotalUnionQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
+
+    const totalDamage = `SUM(total_damage)`;
+    const totalMatches = `SUM(total_matches)`;
+    const minutes = `(SUM(total_playtime) / 60)`
+
+    return `
+    SELECT NULL as id,
     player_id,
-    weapon_id, 
-    SUM(damage) as total_damage, 
-    MAX(damage) as max_damage
-
-    FROM nstats_match_player_weapon_damage 
-    WHERE EXISTS(
-        SELECT 1 FROM nstats_matches 
-        WHERE nstats_matches.id = nstats_match_player_weapon_damage.match_id 
-        AND nstats_matches.season_id=?
-    )
-    GROUP BY player_id,gametype_id,map_id,weapon_id`;
-
-    const vars = [seasonId];
-
-    const gametypeMapTotals = simpleQuery(query, vars);
-
-    const totals = {};
-
-    for(let i = 0; i < gametypeMapTotals.length; i++){
-
-        const t = gametypeMapTotals[i];
-
-        //all time
-        updateCurrentTotals(totals, t, 0, 0);
-        //map all time
-        updateCurrentTotals(totals, t, 0, t.map_id);
-        //gametype all time
-        updateCurrentTotals(totals, t, t.gametype_id, 0);
-        //gametype map combo
-        updateCurrentTotals(totals, t, t.gametype_id, t.map_id);
-
-    }
-
-    return totals;
+    ${totalMatches} as total_matches,
+    SUM(total_playtime) as total_playtime,
+    ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
+    ${(bGroupMaps) ? "map_id" : "0 as map_id"},
+    weapon_id,
+    ${totalDamage} as damage,
+    MAX(max_damage) as max_damage,
+    ${totalDamage} * 1.0 / ${totalMatches} as avg_damage,
+    COALESCE(${totalDamage} * 1.0 / NULLIF(${minutes},0), 0) as damage_per_minute,
+    ${(bGroupSeasons) ? "season_id" : "0 as season_id"}
+    FROM pt
+    GROUP BY player_id,weapon_id
+    ${(bGroupSeasons) ? ",season_id" : ""}
+    ${(bGroupGametypes) ? ",gametype_id" : ""}
+    ${(bGroupMaps) ? ",map_id" : ""}
+    `;
 }
+
+function calculateSeasonTotals(seasonId){
+
+    
+
+    const query = `WITH pt AS (SELECT
+    mwd.player_id,
+    COUNT(*) as total_matches,
+    SUM(mwd.playtime) as total_playtime, 
+    mwd.gametype_id,
+    mwd.map_id,
+    mwd.weapon_id, 
+    SUM(mwd.damage) as total_damage, 
+    MAX(mwd.damage) as max_damage,
+    m.season_id
+
+    FROM nstats_match_player_weapon_damage AS mwd
+    INNER JOIN nstats_matches as m ON mwd.match_id = m.id
+    WHERE m.season_id=?
+    GROUP BY mwd.player_id,mwd.gametype_id,mwd.map_id,mwd.weapon_id)
+    
+    --season all time
+    INSERT INTO nstats_totals_player_weapon_damage ${createTotalUnionQuery(true, false, false)}
+    --season gametypes
+    UNION ALL ${createTotalUnionQuery(true, true, false)}
+    --season maps
+    UNION ALL ${createTotalUnionQuery(true, false, true)}
+    --season gametype + maps
+    UNION ALL ${createTotalUnionQuery(true, true, true)}`;
+
+   simpleQuery(query, [seasonId]);
+
+
+}
+
 
 export function playerWeaponDamageRecalculateSeasonTotals(seasonId){
 
@@ -385,39 +306,8 @@ export function playerWeaponDamageRecalculateSeasonTotals(seasonId){
 
     deletePlayerTotals(seasonId);
 
-    const totals = calculateTotals(seasonId);
+    calculateSeasonTotals(seasonId);
 
 
-    const insertVars = [];
-
-    for(const [playerId, playerData] of Object.entries(totals)){
-
-        for(const [gametypeId, gametypeData] of Object.entries(playerData)){
-
-            for(const [mapId, weaponData] of Object.entries(gametypeData)){
-
-                for(const [weaponId, stats] of Object.entries(weaponData)){
-                   
-                    insertVars.push([
-
-                        playerId, stats.totalMatches, 
-                        stats.totalPlaytime, gametypeId, mapId, 
-                        weaponId, stats.totalDamage, stats.maxDamage, 
-                        stats.avgDamage, stats.damagePM, seasonId
-                    ]);
-                }
-            }
-        }
-    }
-
-
-
-    sqlInsertOnDuplicateUpdate(
-        "nstats_totals_player_weapon_damage", 
-        [   "player_id", "total_matches", "total_playtime", 
-            "gametype_id", "map_id", "weapon_id", "damage", "max_damage", "avg_damage", "damage_per_minute",
-            "season_id"
-        ]
-        , insertVars, "player_id,season_id, gametype_id,map_id,weapon_id")
 
 }

@@ -2052,7 +2052,7 @@ export function getForceNamesByBoth(targets){
     for(let i = 0; i < targets.length; i++){
 
         const {hwid, mac1, mac2} = targets[i];
-        result = simpleQuery(query, [hwid, mac1, mac2, mac1, mac2]);
+        result.push(simpleQuery(query, [hwid, mac1, mac2, mac1, mac2]));
     }
 
 
