@@ -64,7 +64,7 @@ export function getPlayerWeaponDamageTotals(playerId, seasonId){
     return simpleQuery(query, [playerId, seasonId]);
 }
 
-export function updatePlayerWeaponDamageTotals(playerIds, seasonId, gametypeId, mapId){
+export function updatePlayerWeaponDamageTotals(playerIds){
   
     if(playerIds.length === 0) return;
 
@@ -109,7 +109,10 @@ export function updatePlayerWeaponDamageTotals(playerIds, seasonId, gametypeId, 
     WHERE player_id=excluded.player_id AND season_id=excluded.season_id AND gametype_id=excluded.gametype_id AND map_id=excluded.map_id AND weapon_id=excluded.weapon_id
     `;
 
+    const a = performance.now();
     simpleQuery(query, [playerIds]);
+    const b = performance.now();
+    console.log((b - a) * 0.001);
 
 }
 

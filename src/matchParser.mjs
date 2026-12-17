@@ -278,7 +278,7 @@ export class MatchParser{
         
         
         if(!bBatchUpdateLogs){
-            await this.weapons.updatePlayerTotals(this.players.players, seasonId);
+            this.weapons.updatePlayerTotals(this.players.players, seasonId);
         }
 
         
@@ -348,19 +348,10 @@ export class MatchParser{
 
         if(this.playerWeaponDamage.bFoundData){
 
-            await this.playerWeaponDamage.insertPlayerMatchData(this.matchId, this.gametype.id, this.map.id);
+            this.playerWeaponDamage.insertPlayerMatchData(this.matchId, this.gametype.id, this.map.id);
 
-            const playerWeaponDamagePromises = [this.playerWeaponDamage.updatePlayerTotals(seasonId, this.gametype.id, this.map.id)];
+            this.playerWeaponDamage.updatePlayerTotals();
 
-            if(seasonId !== 0){
-
-                playerWeaponDamagePromises.push(
-
-                    this.playerWeaponDamage.updatePlayerTotals(0, this.gametype.id, this.map.id)
-                );
-            }
-
-            await Promise.all(playerWeaponDamagePromises);
         }
       
 

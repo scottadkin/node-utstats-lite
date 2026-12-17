@@ -103,17 +103,17 @@ export default class PlayerWeaponDamage{
         return masterData;
     }
 
-    async insertPlayerMatchData(matchId, gametypeId, mapId){
+    insertPlayerMatchData(matchId, gametypeId, mapId){
 
 
         if(!this.bFoundData) return;
         const finalData = this.createMasterPlayersData();
 
-        await insertPlayerDamageWeaponStats(matchId, gametypeId, mapId, finalData, this.playerManager);
+        insertPlayerDamageWeaponStats(matchId, gametypeId, mapId, finalData, this.playerManager);
 
     }
 
-    async updatePlayerTotals(seasonId, gametypeId, mapId){
+    updatePlayerTotals(){
 
         if(!this.bFoundData) return;
 
@@ -123,7 +123,7 @@ export default class PlayerWeaponDamage{
 
 
 
-        await updatePlayerWeaponDamageTotals(playerIds, seasonId, gametypeId, mapId)
+        updatePlayerWeaponDamageTotals(playerIds);
     }
 }
 
