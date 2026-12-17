@@ -58,14 +58,14 @@ export default class DamageManager{
         }
     }
 
-    async insertMatchData(players, matchId, mapId, gametypeId){
+    insertMatchData(players, matchId, mapId, gametypeId){
 
-        await insertMatchData(players, matchId, mapId, gametypeId);
+        insertMatchData(players, matchId, mapId, gametypeId);
     }
 
-    async updatePlayerTotals(players, gametypeId){
+    updatePlayerTotals(players, seasonId){
 
-        await updatePlayerTotals(players, gametypeId);
+        updatePlayerTotals(players, seasonId);
     }
 
 }

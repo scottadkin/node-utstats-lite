@@ -79,27 +79,46 @@ function createTotalsCTE(bGroupSeasons, bGroupGametypes, bGroupMaps){
         FROM player_totals GROUP BY player_id${group}`;
 }
 
-export function updatePlayerTotals(players, gametypeId){
+/**
+ * bSkipPlayersToUpdateCheck is to skip the importer step of checking for damage stats
+ */
+export function updatePlayerTotals(players, seasonId, bSkipPlayersToUpdateCheck){
 
     
-    const playersToUpdate = [];
-    for(let i = 0; i < players.length; i++){
 
-        const p = players[i];
-        if(p.playtime === 0) continue;
+    const playersToUpdate = (bSkipPlayersToUpdateCheck) ? players : [];
 
-        const d = p.damageData;
+    if(bSkipPlayersToUpdateCheck){
 
-        if(d === undefined) continue;
+        for(let i = 0; i < players.length; i++){
 
-        playersToUpdate.push(p.masterId);
+            const p = players[i];
+            if(p.playtime === 0) continue;
 
-        //await updatePlayerTotal(p.masterId, gametypeId);
+            const d = p.damageData;
+
+            if(d === undefined) continue;
+
+            playersToUpdate.push(p.masterId);
+
+            //await updatePlayerTotal(p.masterId, gametypeId);
+        }
     }
 
     if(playersToUpdate.length === 0) return;
 
     simpleQuery(`DELETE FROM nstats_player_totals_damage WHERE player_id IN (?)`, [playersToUpdate]);
+
+    let seasonUnions = ``;
+
+    //skip this when seasonId is 0 to prevent doing the same data twice
+    if(seasonId !== 0){
+
+        seasonUnions = `UNION ALL ${createTotalsCTE(true, true, true)} 
+        UNION ALL ${createTotalsCTE(true, true, false)} 
+        UNION ALL ${createTotalsCTE(true, false, true)} 
+        UNION ALL ${createTotalsCTE(true, false, false)}`;
+    }
 
     const query = `WITH player_totals AS MATERIALIZED(
         SELECT NULL as id,d.player_id,match.season_id,d.gametype_id,d.map_id,
@@ -120,14 +139,11 @@ export function updatePlayerTotals(players, gametypeId){
         
         GROUP BY d.player_id,match.season_id,d.gametype_id,d.map_id
     ) INSERT INTO nstats_player_totals_damage 
-    ${createTotalsCTE(true, true, true)} 
-    UNION ALL ${createTotalsCTE(true, true, false)} 
-    UNION ALL ${createTotalsCTE(true, false, true)} 
-    UNION ALL ${createTotalsCTE(true, false, false)} 
-    UNION ALL ${createTotalsCTE(false, false, false)} 
+    ${createTotalsCTE(false, false, false)} 
     UNION ALL ${createTotalsCTE(false, true, true)} 
     UNION ALL ${createTotalsCTE(false, true, false)} 
     UNION ALL ${createTotalsCTE(false, false, true)} 
+    ${seasonUnions}
     `;
 
     const vars = [playersToUpdate];
@@ -170,42 +186,6 @@ export function insertMatchData(players, matchId, mapId, gametypeId){
     bulkInsert(query, insertVars);
 }
 
-export function calculatePlayerTotals(){
-
-    /*seasonId = parseInt(seasonId);
-    if(seasonId !== seasonId) throw new Error(`seasonId must be valid integer`);
-
-    seasonId = 0
-
-    const vars = [];
-    let where = ``;
-
-    if(seasonId !== 0){
-        vars.push(seasonId);
-        where += ` WHERE EXISTS(SELECT 1 FROM nstats_matches WHERE nstats_matches.id = nstats_damage_match.match_id AND nstats_matches.season_id=?)`;
-    }*/
-
-  
-    const query = `SELECT 
-        COUNT(*) as total_matches,
-        SUM(nstats_match_players.time_on_server) as total_playtime,
-        SUM(nstats_damage_match.damage_delt) as total_damage_delt,
-        SUM(nstats_damage_match.damage_taken) as total_damage_taken,
-        nstats_damage_match.gametype_id,
-        SUM(nstats_damage_match.self_damage) as total_self_damage,
-        SUM(nstats_damage_match.team_damage_delt) as total_team_damage_delt,
-        SUM(nstats_damage_match.team_damage_taken) as total_team_damage_taken,
-        SUM(nstats_damage_match.fall_damage) as total_fall_damage,
-        SUM(nstats_damage_match.drown_damage) as total_drown_damage,
-        SUM(nstats_damage_match.cannon_damage) as total_cannon_damage,
-        nstats_match_players.player_id
-        FROM nstats_damage_match
-        INNER JOIN nstats_match_players ON nstats_match_players.player_id = nstats_damage_match.player_id AND nstats_match_players.match_id = nstats_damage_match.match_id 
-        GROUP BY nstats_damage_match.player_id,nstats_damage_match.gametype_id`;
-
-    return simpleQuery(query);
-}
-
 
 //eed to add damage_totals to player profile, thats another thing i forgot.
 
@@ -216,66 +196,19 @@ function deleteAllTotals(){
     return simpleQuery(query);
 }
 
-export function bulkInsertPlayerTotals(data){
 
-    const insertVars = [];
-
-    /*for(const [gametypeId, gametypeData] of Object.entries(data)){
-
-        for(const [playerId, d] of Object.entries(gametypeData)){
-
-            insertVars.push([
-                playerId, gametypeId, d.matches, d.playtime, d.damageDelt,
-                d.damageTaken, d.selfDamage, d.teamDamageDelt, d.teamDamageTaken, d.fallDamage,
-                d.drownDamage, d.cannonDamage
-            ]);
-        }
-    }*/
-
-        for(let i = 0; i < data.length; i++){
-
-            const d = data[i];
-
-            insertVars.push([
-                d.player_id, d.gametype_id, d.total_matches, d.total_playtime, d.total_damage_delt,
-                d.total_damage_taken, d.total_self_damage, d.total_team_damage_delt, d.total_team_damage_taken, d.total_fall_damage,
-                d.total_drown_damage, d.total_cannon_damage
-            ]);
-        }
-
-    const query = `INSERT INTO nstats_player_totals_damage (
-    player_id,gametype_id,total_matches,playtime,damage_delt,
-    damage_taken,self_damage,team_damage_delt,team_damage_taken,fall_damage,
-    drown_damage,cannon_damage) VALUES ?`;
-
-    bulkInsert(query, insertVars);
-}
-
-function recalculatePlayerTotals(){
-
-    const totals = calculatePlayerTotals();
-
-    deleteAllTotals();
-
-    bulkInsertPlayerTotals(totals);
-    
-}
 
 export function deleteMatch(seasonId, id){
 
-    seasonId = parseInt(seasonId);
-    if(seasonId !== seasonId) throw new Error(`seasonId must be valid integer`);
-  
+
+    const data = simpleQuery(`SELECT DISTINCT player_id FROM nstats_damage_match WHERE match_id=?`, [id]);
+
+    const playerIds = data.map((d) => d.player_id);
+
     simpleQuery(`DELETE FROM nstats_damage_match WHERE match_id=?`, [id]);
 
-    recalculatePlayerTotals();
+    updatePlayerTotals(playerIds, seasonId, true);
 
-    //no season stuff for this table as may remove it in future
-    return;
-
-    if(seasonId !== 0){
-        recalculatePlayerTotals(seasonId);
-    }
 }
 
 /**

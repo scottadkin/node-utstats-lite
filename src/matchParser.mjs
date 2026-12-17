@@ -324,11 +324,11 @@ export class MatchParser{
         
 
 
-        await setMatchHash(this.matchId, hashVars.toString());
+        setMatchHash(this.matchId, hashVars.toString());
 
         if(this.bLogHaveLiteDamageStats){
             await this.damageManager.insertMatchData(this.players.players, this.matchId, this.map.id, this.gametype.id);
-            await this.damageManager.updatePlayerTotals(this.players.players, this.gametype.id);
+            this.damageManager.updatePlayerTotals(this.players.players, seasonId);
         }
 
         if(!bBatchUpdateLogs){
