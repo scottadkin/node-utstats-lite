@@ -2291,3 +2291,31 @@ function UIInterfaceIcon(type){
     elem.className = "interface-icon"
     return elem;
 }
+
+
+function UIInfoBox(title, content){
+
+
+   const elem = UIDiv("info-card");
+
+
+
+    const titleElem = UIDiv("info-card-title");
+
+    titleElem.append(title);
+    elem.append(titleElem);
+
+    const contentWrapper = UIDiv("info-card-content-wrapper");
+
+    for(let i = 0; i < content.length; i++){
+
+        const cElem = UIDiv("info-card-content");
+        cElem.append(...content[i]);
+
+        contentWrapper.append(cElem);
+    }
+
+    elem.append(contentWrapper);
+
+    return elem;
+}
