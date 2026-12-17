@@ -279,7 +279,7 @@ export default class JSONManager{
     }
 
 
-    async getPlayerSearch(){
+    getPlayerSearch(){
 
         const {page, perPage} = this.getPageAndPerPage();
         const order = this.querySanatizeOrder("order");
@@ -291,7 +291,7 @@ export default class JSONManager{
         const sortBy = this.req.query.sortBy.toLowerCase();
         const searchName = this.req.query.name;
 
-        const data = await searchPlayers(searchName, sortBy, order, page, perPage, season);
+        const data = searchPlayers(searchName, sortBy, order, page, perPage, season);
         this.res.status(200).json(data);
     }
 

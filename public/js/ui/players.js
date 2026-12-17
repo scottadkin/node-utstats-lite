@@ -200,6 +200,25 @@ class PlayersSearchForm{
 
             const p = this.data.players[i];
 
+            this.content.append(UIInfoBox(UIPlayerLink({
+                "name": p.name,
+                "country": p.country,
+                "playerId": p.id
+            }),
+            [
+                [UIB("Playtime: "), toPlaytime(p.playtime)],
+                [UIB("Matches: "), p.total_matches],
+                [UIB("Wins: "), p.wins, `(WR ${p.winrate.toFixed(2)}%)`],
+                
+                [UIB("Score: "), p.score],
+                [UIB("Kills: "), p.kills],
+                [UIB("Deaths: "), p.deaths],
+                [UIB("Suicides: "), p.suicides],
+                [UIB("Efficiency: "), `${p.efficiency.toFixed(2)}%`],
+                [UIB("Last Active: "), toDateString(p.last_active, TIME_ZONE)],
+            ]
+        ));
+
             rows.push(this.createPlayerRow(p));
         }
 

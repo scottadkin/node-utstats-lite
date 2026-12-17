@@ -566,7 +566,9 @@ export function searchPlayers(name, sortBy, order, page, perPage, seasonId){
     nstats_player_totals.efficiency,
     nstats_player_totals.ttl,
     nstats_player_totals.playtime,
-    nstats_player_totals.last_active
+    nstats_player_totals.last_active,
+    nstats_player_totals.wins,
+    nstats_player_totals.winrate
     FROM nstats_players 
     LEFT JOIN nstats_player_totals ON nstats_player_totals.player_id = nstats_players.id
     WHERE name LIKE ? AND nstats_player_totals.gametype_id=0 AND nstats_player_totals.map_id=0

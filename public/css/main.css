@@ -1505,16 +1505,23 @@ section{
 
 .info-card{
     background-color:var(--bg-color-dark);
-    
+
+    padding-bottom:5px;
 }
 
 .info-card:nth-child(even){
     background-color:var(--bg-color-mid);
 }
 
+
+.info-card:hover{
+    background-color:var(--bg-color-light);
+}
+
+
 .info-card-title{
-    padding:5px 5px 0px 5px;
-    font-weight: 400;
+    padding:5px 5px 5px 5px;
+    font-weight: 500;
 }
 
 .info-card-content-wrapper{
@@ -1528,7 +1535,6 @@ section{
 
 .info-card-content{
 
-    padding:5px;
+    padding:var(--padding-3) var(--padding-3) 0px var(--padding-3);
     color:var(--font-color-2)
 }
-

@@ -692,32 +692,6 @@ class SeasonsPage{
         //this.renderBasicList();
     }
 
-
-    test(){
-        const elem = UIDiv("info-card");
-
-        const title = UIDiv("info-card-title");
-
-        title.append("test title");
-        elem.append(title);
-
-
-        const content = UIDiv("info-card-content");
-        const content2 = UIDiv("info-card-content");
-
-        content.append("test content");
-        content2.append("test content2");
-
-        const l1 = UIDiv("info-card-label");
-
-        l1.append("test-label");
-
-
-        elem.append(content, content2);
-
-        return elem;
-    }
-
     renderTestRichView(){
 
         //this.wrapper.innerHTML = ``;
