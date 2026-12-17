@@ -117,7 +117,7 @@ export default class ClassicWeaponStats{
     }
 
 
-    async updatePlayerTotals(players){
+    updatePlayerTotals(players){
 
         const playerIds = new Set([...players.map((p) => { return p.masterId})]);
 

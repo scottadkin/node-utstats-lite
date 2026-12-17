@@ -64,9 +64,26 @@ export function getPlayerWeaponDamageTotals(playerId, seasonId){
     return simpleQuery(query, [playerId, seasonId]);
 }
 
-export function updatePlayerWeaponDamageTotals(playerIds){
+export function updatePlayerWeaponDamageTotals(playerIds, seasonId){
   
     if(playerIds.length === 0) return;
+
+
+    let seasonUnions = ``;
+
+    //if seasonId is 0 there are no affected season data and this part can be skipped
+    //otherwise we will be updating the same data 2 times
+    if(seasonId !== 0){
+
+        seasonUnions = `--seasons gametypes maps
+        UNION ALL ${createTotalUnionQuery(true, true, true)}
+        --seasons maps
+        UNION ALL ${createTotalUnionQuery(true, false, true)}
+        --seasons gametypes
+        UNION ALL ${createTotalUnionQuery(true, true, false)}
+        --seasons all time
+        UNION ALL ${createTotalUnionQuery(true, false, false)}`;
+    }
 
     const query = `WITH pt AS MATERIALIZED (SELECT
     mwd.player_id,
@@ -84,19 +101,15 @@ export function updatePlayerWeaponDamageTotals(playerIds){
     GROUP BY mwd.player_id,mwd.gametype_id,mwd.map_id,mwd.weapon_id)
     
     INSERT INTO nstats_totals_player_weapon_damage(id,player_id,total_matches,total_playtime,gametype_id,map_id,weapon_id,damage,max_damage,avg_damage,damage_per_minute,season_id) 
-    --seasons gametypes maps
-    ${createTotalUnionQuery(true, true, true)}
-    --seasons maps
-    UNION ALL ${createTotalUnionQuery(true, false, true)}
-    --seasons gametypes
-    UNION ALL ${createTotalUnionQuery(true, true, false)}
-    --seasons all time
-    UNION ALL ${createTotalUnionQuery(true, false, false)}
 
-    UNION ALL ${createTotalUnionQuery(false, true, true)}
+    ${createTotalUnionQuery(false, true, true)}
     UNION ALL ${createTotalUnionQuery(false, false, true)}
     UNION ALL ${createTotalUnionQuery(false, true, false)}
     UNION ALL ${createTotalUnionQuery(false, false, false)}
+
+    ${seasonUnions}
+
+    
     
     ON CONFLICT(player_id,season_id,gametype_id,map_id,weapon_id) DO
     UPDATE SET 

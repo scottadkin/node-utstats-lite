@@ -113,7 +113,7 @@ export default class PlayerWeaponDamage{
 
     }
 
-    updatePlayerTotals(){
+    updatePlayerTotals(seasonId){
 
         if(!this.bFoundData) return;
 
@@ -123,7 +123,7 @@ export default class PlayerWeaponDamage{
 
 
 
-        updatePlayerWeaponDamageTotals(playerIds);
+        updatePlayerWeaponDamageTotals(playerIds, seasonId);
     }
 }
 

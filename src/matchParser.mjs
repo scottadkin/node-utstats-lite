@@ -332,16 +332,16 @@ export class MatchParser{
         }
 
         if(!bBatchUpdateLogs){
-            await this.weapons.updateMapTotals(seasonId, this.map.id);
+            this.weapons.updateMapTotals(seasonId, this.map.id);
         }
       
 
         
         if(this.classicWeaponStats.lines.length > 0){
-            await this.classicWeaponStats.insertMatchStats(this.matchId, this.map.id, this.gametype.id, this.players.players, this.weapons);
+            this.classicWeaponStats.insertMatchStats(this.matchId, this.map.id, this.gametype.id, this.players.players, this.weapons);
 
             if(!bBatchUpdateLogs){
-                await this.classicWeaponStats.updatePlayerTotals(this.players.players);
+                this.classicWeaponStats.updatePlayerTotals(this.players.players);
             }
         }
 
@@ -350,7 +350,7 @@ export class MatchParser{
 
             this.playerWeaponDamage.insertPlayerMatchData(this.matchId, this.gametype.id, this.map.id);
 
-            this.playerWeaponDamage.updatePlayerTotals();
+            this.playerWeaponDamage.updatePlayerTotals(seasonId);
 
         }
       
