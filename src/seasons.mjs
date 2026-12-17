@@ -1617,3 +1617,15 @@ export function getSeasonDateStats(seasonId){
 
     return simpleQuery(query, vars);
 }
+
+
+/**
+ * delete all data and create fresh data for all seasons
+ */
+export function seasonsCalculateUniqueMatchCombinations(){
+
+    simpleQuery(`DELETE FROM nstats_seasons_unique_match_combinations`);
+    //reset auto inc
+    simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_seasons_unique_match_combinations'`);
+    createAllSeasonsUniqueMatchCombinations();
+}

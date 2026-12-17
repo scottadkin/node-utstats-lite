@@ -11,7 +11,7 @@ import { bLogAlreadyImported, getAllPendingUpdates } from "./src/importer.mjs";
 import { ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings, updateSettings } from "./src/ctfLeague.mjs";
 import { getMultipleFTPServerSettings } from "./src/ftp.mjs";
 import { bAutoForceNameToHWID, recalculateAllPlayerTotals } from "./src/players.mjs";
-import { calculateSeasonStats, getAllSeasonIds, getSeasonsSettings, updateUniqueMatchCominationsPlayerCount } from "./src/seasons.mjs";
+import { calculateSeasonStats, getAllSeasonIds, getSeasonsSettings, seasonsCalculateUniqueMatchCombinations, updateUniqueMatchCominationsPlayerCount } from "./src/seasons.mjs";
 import { recalculateSeasonRankings } from "./src/rankings.mjs";
 import { setAllMapTotals as setAllMapWeaponTotals, updatePlayerTotals as updatePlayerWeaponTotals } from "./src/weapons.mjs";
 import { ctfRecalculateAllPlayerTotals } from "./src/ctf.mjs";
@@ -451,15 +451,12 @@ function calculateTotalsFromPendingUpdates(){
 
         const {seasons} = getAllPendingUpdates();
 
-        const seasonStatPromises = [];
-
         const leagueSettings = getLeagueSiteSettings();
 
         for(let i = 0; i < seasons.length; i++){
 
             const sId = seasons[i];
 
-            calculateSeasonStats(sId);
         // seasonStatPromises.push(ctfLeagueRecalculateSeason(sId));
             recalculateSeasonRankings(sId);
             updatePlayerWeaponTotals(null, sId);
@@ -501,10 +498,19 @@ async function startImport(){
         calculateTotalsFromPendingUpdates();
     }
 
+
+    
     //2.10.0 preview 5 update total unique players for every combinations for all time and every season
     //Do it once at the end of all current logs rather than every single log
     //only do it when at least 1 log passed import
     if(importTotals.passed > 0){
+
+
+        //2.10.0 preview 9 update all unique match combinations at once instead of during each log for season and then all time
+
+        seasonsCalculateUniqueMatchCombinations();
+   
+
         new Message(`Updating unique match combinations player count`,"note")
         const a = performance.now();
         updateUniqueMatchCominationsPlayerCount();

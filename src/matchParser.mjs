@@ -15,7 +15,7 @@ import {calculateRankings} from "./rankings.mjs";
 import DamageManager from "./importer/damageManager.mjs";
 import ClassicWeaponStats from "./importer/classicWeaponStats.mjs";
 import PlayerWeaponDamage from "./importer/playerWeaponDamage.mjs";
-import { calculateSeasonStats, createAutomaticSeason, getSeasonByMatchDate } from "./seasons.mjs";
+import { createAutomaticSeason, getSeasonByMatchDate } from "./seasons.mjs";
 import { addPendingUpdates } from "./importer.mjs";
 import { bBatchUpdateLogs } from "../config.mjs";
 
@@ -240,18 +240,7 @@ export class MatchParser{
         this.ctf.insertPlayerMatchData(this.players.players, this.matchId, this.gametype.id, this.map.id);
      
 
-        if(this.dom.bAnyData && !this.dom.bNoFinalScore){
-
-          
-            this.dom.insertPlayerMatchData(this.players.players, this.matchId, this.gametype.id, this.map.id);
-            this.dom.insertMatchResult(this.matchId);
-            this.dom.saveScoreIntervals(this.matchId);
-              
-
-        }else if(this.dom.bAnyData){
-
-            new Message(`Skipping inserting domination match data, no final score found.`,"warning");
-        }
+        this.saveMatchDomData();
           
         this.kills.setWeaponIds(this.weapons);
         this.kills.setPlayerIds(this.players);
@@ -331,26 +320,13 @@ export class MatchParser{
         }
       
 
-        //add option bulk update danmage and other totals like the other stuff
 
-        if(this.ctf.bMatchCTF){
-            this.map.setBCTF();
-            this.gametype.setBCTF();
-        }
-
-        if(this.dom.bAnyData){
-
-            this.map.setBDom();
-            this.gametype.setBDom();
-        }
+        //set map and gametypes as bCTF or BDom
+        this.flagObjectsAsGametype();
 
 
         if(!bBatchUpdateLogs){
             
-            calculateSeasonStats(0);
-            if(seasonId !== 0){
-                calculateSeasonStats(seasonId);
-            }
     
         }else{
             addPendingUpdates(this.matchId, seasonId, this.server.id, this.gametype.id, this.map.id, this.ctf.bMatchCTF, this.dom.bAnyData, false, false);
@@ -714,6 +690,36 @@ export class MatchParser{
         this.teamScores[teamId] = teamScore;
     }
 
+    saveMatchDomData(){
+
+        if(this.dom.bAnyData && !this.dom.bNoFinalScore){
+
+          
+            this.dom.insertPlayerMatchData(this.players.players, this.matchId, this.gametype.id, this.map.id);
+            this.dom.insertMatchResult(this.matchId);
+            this.dom.saveScoreIntervals(this.matchId);
+              
+
+        }else if(this.dom.bAnyData){
+
+            new Message(`Skipping inserting domination match data, no final score found.`,"warning");
+        }
+    }
+
     
+
+    flagObjectsAsGametype(){
+
+        if(this.ctf.bMatchCTF){
+            this.map.setBCTF();
+            this.gametype.setBCTF();
+        }
+
+        if(this.dom.bAnyData){
+
+            this.map.setBDom();
+            this.gametype.setBDom();
+        }
+    }
 }
 
