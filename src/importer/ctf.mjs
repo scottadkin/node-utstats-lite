@@ -230,16 +230,16 @@ export class CTF{
         }
     }
 
-    async insertPlayerMatchData(players, matchId, gametypeId, mapId){
+    insertPlayerMatchData(players, matchId, gametypeId, mapId){
 
         
         if(this.bMatchCTF){
-            await insertPlayerMatchData(players, matchId, gametypeId, mapId);
+            insertPlayerMatchData(players, matchId, gametypeId, mapId);
         }
     }
 
 
-    async updatePlayerTotals(players, seasonId){
+    updatePlayerTotals(players, seasonId){
 
         if(!this.bMatchCTF) return;
         if(bBatchUpdateLogs) return;
@@ -256,7 +256,7 @@ export class CTF{
         }
 
 
-        await updatePlayerTotals(playerIds, seasonId);
+        updatePlayerTotals(playerIds, seasonId);
 
   
        

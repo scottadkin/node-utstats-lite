@@ -683,6 +683,8 @@ class PlayerSpecialEvents{
     
     constructor(parent, data){
 
+        if(!this.bAnyData(data)) return;
+
         this.parent = document.querySelector(parent);
         this.data = data;
         UIHeader(parent, "Special Events");
@@ -693,6 +695,36 @@ class PlayerSpecialEvents{
         this.createTabs();
         
         this.render();
+    }
+
+    bAnyData(data){
+
+        const keys = [
+            "multi_1",
+            "multi_2",
+            "multi_3",
+            "multi_4",
+            "spree_1",
+            "spree_2",
+            "spree_3",
+            "spree_4",
+        ];
+
+        for(let x = 0; x < data.length; x++){
+
+            const d = data[x];
+
+            if(d.multi_best > 1 || d.spree_best > 1) return true;
+
+            for(let i = 0; i < keys.length; i++){
+
+                const k = keys[i];
+
+                if(d[k] !== 0) return true;
+            }
+        }
+
+        return false;
     }
 
 
@@ -2470,6 +2502,7 @@ class PlayerDamageSummary{
 
     constructor(parent, data){
 
+        if(data.length === 0) return;
         this.parent = document.querySelector(parent);
         this.data = data;
 
@@ -2710,6 +2743,7 @@ class PlayerClassicWeapons{
 
     constructor(parent, data){
 
+        if(data.length === 0) return;
         this.parent = document.querySelector(parent);
         this.data = data;
 
@@ -2724,7 +2758,6 @@ class PlayerClassicWeapons{
 
         this.parent.append(this.wrapper);
 
-        console.log(this.data);
         this.createElems();
         
     }

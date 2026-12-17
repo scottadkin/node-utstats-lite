@@ -502,37 +502,37 @@ export default class AdminJSONManager{
 
             }else if(this.mode === "restore-all-page-components"){
 
-                await restoreAllPageSettings();
+                restoreAllPageSettings();
 
                 return this.res.json({"message": "passed"});
 
             }else if(this.mode === "restore-all-page-layouts"){
 
-                await restoreAllPageLayouts();
+                restoreAllPageLayouts();
 
                 return this.res.json({"message": "passed"});
 
             }else if(this.mode === "restore-all-page-settings"){
 
-                await restoreAllPageSettings();
+                restoreAllPageSettings();
                 return this.res.json({"message": "passed"});
 
             }else if(this.mode === "load-seasons-settings"){
                 
-                const data = await getSeasonsSettings();
+                const data = getSeasonsSettings();
 
                 return this.res.json({data, "timeFrames": SEASON_TIMEFRAME_OPTIONS});
                 
             }else if(this.mode === "save-seasons-settings"){
                 
                 if(this.req.body.changes === undefined) throw new Error("Missing changes array");
-                await saveSeasonsSettings(this.req.body.changes);
+                saveSeasonsSettings(this.req.body.changes);
 
                 return this.res.json({"message": "passed"});
                 
             }else if(this.mode === "load-seasons"){
 
-                const data = await getAllSeasons();
+                const data = getAllSeasons();
 
                 return this.res.json({data});
 

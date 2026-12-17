@@ -152,7 +152,9 @@ export class MatchParser{
         } 
         
         this.players.setPlayerPingStats();
+
         this.players.setCountries();
+
         this.players.matchEnded(this.matchStart, this.matchEnd);
 
         const totalPlayers = this.players.getTotalUniquePlayers(this.totalTeams);
@@ -325,10 +327,7 @@ export class MatchParser{
         this.flagObjectsAsGametype();
 
 
-        if(!bBatchUpdateLogs){
-            
-    
-        }else{
+        if(bBatchUpdateLogs){
             addPendingUpdates(this.matchId, seasonId, this.server.id, this.gametype.id, this.map.id, this.ctf.bMatchCTF, this.dom.bAnyData, false, false);
         }
 
