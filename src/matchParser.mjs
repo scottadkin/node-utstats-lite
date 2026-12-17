@@ -18,7 +18,6 @@ import PlayerWeaponDamage from "./importer/playerWeaponDamage.mjs";
 import { calculateSeasonStats, createAutomaticSeason, getSeasonByMatchDate } from "./seasons.mjs";
 import { addPendingUpdates } from "./importer.mjs";
 import { bBatchUpdateLogs } from "../config.mjs";
-import { simpleQuery } from "./database.mjs";
 
 
 export class MatchParser{
@@ -71,7 +70,6 @@ export class MatchParser{
         this.soloWinnerScore = 0;
         this.bLogHaveLiteDamageStats = false;
 
-
         //check if utstats-lite log because stat_player behaves differently(merges player stats into one for multiple reconnects) 
         this.bUTStatsLiteLog = false;
         
@@ -114,10 +112,7 @@ export class MatchParser{
 
         this.players.bIgnoreBots = this.bIgnoreBots;
 
-
-        //await simpleQuery("BEGIN TRANSACTION");
-
-        await this.players.setPlayerMasterIds();
+        this.players.setPlayerMasterIds();
 
         this.kills.setAllDeaths();
         //append (insta) if game is instagib
@@ -128,7 +123,7 @@ export class MatchParser{
 
         if(this.dom.bAnyData){
 
-            await this.dom.setPointIds(this.gametype.gameSpeed, this.gametype);
+            this.dom.setPointIds(this.gametype.gameSpeed, this.gametype);
 
             this.dom.setPlayerCapStats(
                 this.players, 
@@ -150,7 +145,7 @@ export class MatchParser{
             this.damageManager.setPlayerDamage(this.players);
         }
 
-        await this.weapons.setWeaponIds();
+        this.weapons.setWeaponIds();
        
         if(this.classicWeaponStats.lines.length > 0){          
             this.classicWeaponStats.setPlayerStats(this.weapons, this.players);        
@@ -174,29 +169,21 @@ export class MatchParser{
             this.soloWinnerScore = soloStats.score;
         }
 
-        await Promise.all([
-            this.server.setId(),
-            this.gametype.setId(this.totalTeams, totalPlayers, this.bAppendTeamSizes),
-            this.map.setId(),
-        ]);
+
+        this.server.setId();
+        this.gametype.setId(this.totalTeams, totalPlayers, this.bAppendTeamSizes);
+        this.map.setId();
 
 
-
-        let seasonInfo = await getSeasonByMatchDate(this.match.date);
+        let seasonInfo = getSeasonByMatchDate(this.match.date);
    
-
-
         if(this.seasonsSettings["Automatic Seasons"].value === "true" && seasonInfo === null){
   
-            seasonInfo = await createAutomaticSeason(this.match.date, this.seasonsSettings);
+            seasonInfo = createAutomaticSeason(this.match.date, this.seasonsSettings);
         }
 
-        
-
         if(seasonInfo === null){
-
-            new Message(`No season was found, setting id to 0.`,"note");
-            
+            new Message(`No season was found, setting id to 0.`,"note");       
         }
 
         const seasonId = seasonInfo?.id ?? 0;
@@ -204,7 +191,7 @@ export class MatchParser{
         this.seasonInfo = seasonInfo;
 
 
-        this.matchId = await createMatch(
+        this.matchId = createMatch(
             this.server.id, 
             this.gametype.id, 
             this.map.id, 
@@ -236,8 +223,6 @@ export class MatchParser{
             new Message(`Failed to create match id.`,"error")
             return;
         }
-
-        //await simpleQuery("BEGIN TRANSACTION");
         
         //set player to w, d, or l
         this.players.setMatchResult(
@@ -250,18 +235,18 @@ export class MatchParser{
             this.soloWinner
         );
 
-        await Promise.all([
-            this.players.insertPlayerMatchData(this.matchId, this.match.date, this.gametype.id, this.map.id),
-            this.ctf.insertPlayerMatchData(this.players.players, this.matchId, this.gametype.id, this.map.id)
-        ]);   
+     
+        this.players.insertPlayerMatchData(this.matchId, this.match.date, this.gametype.id, this.map.id);
+        this.ctf.insertPlayerMatchData(this.players.players, this.matchId, this.gametype.id, this.map.id);
+     
 
         if(this.dom.bAnyData && !this.dom.bNoFinalScore){
 
-            await Promise.all([
-                this.dom.insertPlayerMatchData(this.players.players, this.matchId, this.gametype.id, this.map.id),
-                this.dom.insertMatchResult(this.matchId),
-                this.dom.saveScoreIntervals(this.matchId),
-            ]);   
+          
+            this.dom.insertPlayerMatchData(this.players.players, this.matchId, this.gametype.id, this.map.id);
+            this.dom.insertMatchResult(this.matchId);
+            this.dom.saveScoreIntervals(this.matchId);
+              
 
         }else if(this.dom.bAnyData){
 
@@ -270,10 +255,10 @@ export class MatchParser{
           
         this.kills.setWeaponIds(this.weapons);
         this.kills.setPlayerIds(this.players);
-        await this.kills.insertKills(this.matchId);
+        this.kills.insertKills(this.matchId);
     
         this.weapons.setPlayerStats(this.kills.kills, this.kills.suicides); 
-        await this.weapons.insertPlayerMatchStats(this.matchId, this.gametype.id, this.map.id);  
+        this.weapons.insertPlayerMatchStats(this.matchId, this.gametype.id, this.map.id);  
 
         
         
@@ -281,25 +266,20 @@ export class MatchParser{
             this.weapons.updatePlayerTotals(this.players.players, seasonId);
         }
 
-        
-        
 
         
         //methods themselves checks what bBatchUpdateLogs is set to
-        await Promise.all([
-            this.players.updatePlayerTotals(seasonId, this.gametype.id, this.map.id),
-            this.ctf.updatePlayerTotals(this.players.players, seasonId)
-        ]);
 
-        
+        this.players.updatePlayerTotals(seasonId, this.gametype.id, this.map.id);
+        this.ctf.updatePlayerTotals(this.players.players, seasonId);
+       
 
-
-        await this.ctf.processFlagEvents(this.players, this.kills, this.matchId, this.map.id, this.gametype.id);
+        this.ctf.processFlagEvents(this.players, this.kills, this.matchId, this.map.id, this.gametype.id);
     
         
         if(!bBatchUpdateLogs){
             const uniquePlayerIds = this.players.getUniquePlayerIds();
-            await calculateRankings(seasonId, this.gametype.id, this.map.id, uniquePlayerIds);
+            calculateRankings(seasonId, this.gametype.id, this.map.id, uniquePlayerIds);
         }
 
 
@@ -320,14 +300,10 @@ export class MatchParser{
             this.gametype.timeLimit
         ];
 
-
-        
-
-
         setMatchHash(this.matchId, hashVars.toString());
 
         if(this.bLogHaveLiteDamageStats){
-            await this.damageManager.insertMatchData(this.players.players, this.matchId, this.map.id, this.gametype.id);
+            this.damageManager.insertMatchData(this.players.players, this.matchId, this.map.id, this.gametype.id);
             this.damageManager.updatePlayerTotals(this.players.players, seasonId);
         }
 
@@ -358,32 +334,28 @@ export class MatchParser{
         //add option bulk update danmage and other totals like the other stuff
 
         if(this.ctf.bMatchCTF){
-            await this.map.setBCTF();
-            await this.gametype.setBCTF();
+            this.map.setBCTF();
+            this.gametype.setBCTF();
         }
 
         if(this.dom.bAnyData){
 
-            await this.map.setBDom();
-            await this.gametype.setBDom();
+            this.map.setBDom();
+            this.gametype.setBDom();
         }
 
 
         if(!bBatchUpdateLogs){
             
-            await calculateSeasonStats(0);
+            calculateSeasonStats(0);
             if(seasonId !== 0){
-                await calculateSeasonStats(seasonId);
+                calculateSeasonStats(seasonId);
             }
     
         }else{
-            await addPendingUpdates(this.matchId, seasonId, this.server.id, this.gametype.id, this.map.id, this.ctf.bMatchCTF, this.dom.bAnyData, false, false);
+            addPendingUpdates(this.matchId, seasonId, this.server.id, this.gametype.id, this.map.id, this.ctf.bMatchCTF, this.dom.bAnyData, false, false);
         }
 
-
-        
-       // await simpleQuery("COMMIT");
-        
         //this.players.debugListAllPlayers();
     }
 

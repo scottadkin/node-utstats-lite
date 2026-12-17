@@ -25,25 +25,25 @@ export class Map{
     }
 
 
-    async setId(){
+    setId(){
 
         if(bImportRandomizeNames){
             this.name = createRandomString(20);
         }
         
-        this.id = await updateMap(this.name);
+        this.id = updateMap(this.name);
     }
 
 
 
-    async setBCTF(){
+    setBCTF(){
 
-        await mapSetBGametype("ctf", this.id, true)
+        mapSetBGametype("ctf", this.id, true)
     }
 
-    async setBDom(){
+    setBDom(){
 
-        await mapSetBGametype("dom", this.id, true);
+        mapSetBGametype("dom", this.id, true);
     }
 
 }

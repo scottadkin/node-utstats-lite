@@ -60,19 +60,17 @@ export class WeaponsManager{
         if(this.tempNames.indexOf(victimWeapon) === -1) this.tempNames.push(victimWeapon);
     }
 
-    async setWeaponIds(){
+    setWeaponIds(){
 
-        const promises = [];
+        const weapons = [];
 
         for(let i = 0; i < this.tempNames.length; i++){
 
             let name = this.tempNames[i];
 
-            promises.push(getWeaponId(name, true));
+            weapons.push(getWeaponId(name, true));
 
         }
-
-        const weapons = await Promise.all(promises);
 
         for(let i = 0 ; i < weapons.length; i++){
 

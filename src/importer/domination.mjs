@@ -281,18 +281,18 @@ export class Domination{
       
     }
 
-    async setPointIds(gameSpeed, gametypeInfo){
+    setPointIds(gameSpeed, gametypeInfo){
 
         const names = [...this.pointNames];
 
-        const namesToIds = await getPointsIds(names);
+        const namesToIds = getPointsIds(names);
 
         for(let i = 0; i < names.length; i++){
 
             const n = names[i];
 
             if(namesToIds[n] === undefined){
-                namesToIds[n] = await createControlPoint(n);
+                namesToIds[n] = createControlPoint(n);
             }
         }
 

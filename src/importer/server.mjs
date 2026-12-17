@@ -11,12 +11,12 @@ export class Server{
         this.port = 7777;
     }
 
-    async setId(){
+    setId(){
 
         if(bImportRandomizeNames){
             this.name = `${createRandomString(1)}${this.name}`;
         }
-        this.id = await updateServer(this.name, this.ip, this.port);
+        this.id = updateServer(this.name, this.ip, this.port);
     }
 
 }

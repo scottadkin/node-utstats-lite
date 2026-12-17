@@ -635,11 +635,11 @@ export class PlayerManager{
         this.nameOverrideHistory.push({oldName, newName, type});
     }
 
-    async forceHWIDNames(){
+    forceHWIDNames(){
 
         const hwids = this.getAllHWIDS();
 
-        const hwidForceNames = await getHWIDForceNames(hwids);
+        const hwidForceNames = getHWIDForceNames(hwids);
 
         const missing = [...hwids];
 
@@ -658,13 +658,13 @@ export class PlayerManager{
 
             for(const [hwid, name] of Object.entries(missingNamesToHWIDs)){
 
-                hwidForceNames[hwid] = await autoAssignHWIDToName(hwid, name);
+                hwidForceNames[hwid] = autoAssignHWIDToName(hwid, name);
             }  
         }
 
         //console.log(hwidForceNames);
         //Only added this to force by HWID, add to other methods if requested
-        await this.fixDuplicateOverrideNames(hwidForceNames);
+        this.fixDuplicateOverrideNames(hwidForceNames);
 
         for(let i = 0; i < this.players.length; i++){
 
@@ -705,11 +705,11 @@ export class PlayerManager{
         this.playerNames[index] = newName;
     }
 
-    async forceMACNames(){
+    forceMACNames(){
 
         const macs = this.getAllMACs();
 
-        const forcedData = await getForcedByMacNames(macs);
+        const forcedData = getForcedByMacNames(macs);
 
 
         forcedData.sort((a, b) =>{
@@ -796,7 +796,7 @@ export class PlayerManager{
     }
 
 
-    async forceHWIDAndMACNames(){
+    forceHWIDAndMACNames(){
 
         const targets = [];
 
@@ -813,7 +813,7 @@ export class PlayerManager{
         }
 
 
-        const result = await getForceNamesByBoth(targets);
+        const result = getForceNamesByBoth(targets);
 
         if(result.length === 0) return;
 
@@ -860,16 +860,16 @@ export class PlayerManager{
 
     }
 
-    async setPlayerMasterIds(){
+    setPlayerMasterIds(){
 
-        await this.forceHWIDAndMACNames();
+        this.forceHWIDAndMACNames();
 
-        await this.forceHWIDNames();
+        this.forceHWIDNames();
 
-        await this.forceMACNames();
+        this.forceMACNames();
         
 
-        const masterIds = await getMultiplePlayersMasterId(this.playerNames);
+        const masterIds = getMultiplePlayersMasterId(this.playerNames);
 
         
         for(let i = 0; i < this.players.length; i++){

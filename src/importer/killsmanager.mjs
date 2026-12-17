@@ -134,7 +134,7 @@ export class KillsManager{
     }
 
 
-    async insertKills(matchId){
+    insertKills(matchId){
 
         const allKills = [];
 
@@ -152,7 +152,7 @@ export class KillsManager{
             }
         }
 
-        await bulkInserKills(allKills, matchId);
+        bulkInserKills(allKills, matchId);
     }
 
 

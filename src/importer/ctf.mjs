@@ -311,7 +311,7 @@ export class CTF{
     }
 
 
-    async processFlagEvents(playerManager, killsManager, matchId, mapId, gametypeId){
+    processFlagEvents(playerManager, killsManager, matchId, mapId, gametypeId){
 
         for(let i = 0; i < this.events.length; i++){
 
@@ -391,7 +391,7 @@ export class CTF{
         const caps = [...this.flags[0].caps, ...this.flags[1].caps, ...this.flags[2].caps, ...this.flags[3].caps];
 
 
-        await insertCaps(playerManager, matchId, mapId, gametypeId, caps);
+        insertCaps(playerManager, matchId, mapId, gametypeId, caps);
     }
 
 }

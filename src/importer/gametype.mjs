@@ -65,7 +65,7 @@ export class Gametype{
 
     }
 
-    async setId(totalTeams, totalPlayers, bIncludeTeamSize){
+    setId(totalTeams, totalPlayers, bIncludeTeamSize){
 
 
         if(bIncludeTeamSize && totalTeams > 1){
@@ -91,7 +91,7 @@ export class Gametype{
             }      
         }
         
-        this.id = await updateGametype(this.name);
+        this.id = updateGametype(this.name);
     }
 
 
@@ -108,12 +108,12 @@ export class Gametype{
     }
 
 
-    async setBCTF(){
+    setBCTF(){
 
-        await gametypeSetBGametype("ctf", this.id, true);
+        gametypeSetBGametype("ctf", this.id, true);
     }
 
-    async setBDom(){
-        await gametypeSetBGametype("dom", this.id, true);
+    setBDom(){
+        gametypeSetBGametype("dom", this.id, true);
     }
 }
