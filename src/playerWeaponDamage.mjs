@@ -68,7 +68,7 @@ export function updatePlayerWeaponDamageTotals(playerIds){
   
     if(playerIds.length === 0) return;
 
-    const query = `WITH pt AS (SELECT
+    const query = `WITH pt AS MATERIALIZED (SELECT
     mwd.player_id,
     COUNT(*) as total_matches,
     SUM(mwd.playtime) as total_playtime, 
@@ -109,10 +109,8 @@ export function updatePlayerWeaponDamageTotals(playerIds){
     WHERE player_id=excluded.player_id AND season_id=excluded.season_id AND gametype_id=excluded.gametype_id AND map_id=excluded.map_id AND weapon_id=excluded.weapon_id
     `;
 
-    const a = performance.now();
     simpleQuery(query, [playerIds]);
-    const b = performance.now();
-    console.log((b - a) * 0.001);
+
 
 }
 

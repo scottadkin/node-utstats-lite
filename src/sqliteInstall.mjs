@@ -1780,4 +1780,7 @@ export function sqliteInstall(bOnlyCreateTables){
         ctfLeagueRefreshAllLeagueTables();
     }
 
+
+    simpleQuery("VACUUM");
+
 }
