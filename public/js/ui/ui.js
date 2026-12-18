@@ -971,6 +971,7 @@ class UIPlayerSortBySelect{
             {"value": "suicides", "display": "Suicides"}, 
             {"value": "eff", "display": "Efficiency"}, 
             {"value": "matches", "display": "Matches"}, 
+            {"value": "wins", "display": "Wins"}, 
             {"value": "playtime", "display": "Playtime"}
         ];
 
@@ -2325,12 +2326,18 @@ function UIInfoBox(title, content){
     return elem;
 }
 
-function UIInfoBoxLV(label, value){
+function UIInfoBoxLV(label, value, labelOnClick){
 
     const wrapper = UIDiv("info-card-lv");
 
     const lab = UIDiv("info-card-l");
     lab.append(label);
+
+    if(labelOnClick !== undefined){
+        lab.className += ` hover`
+        lab.addEventListener("click", labelOnClick);
+    }
+
     const val = UIDiv("info-card-v");
     val.append(value);
 

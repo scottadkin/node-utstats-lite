@@ -77,7 +77,7 @@ SUM(dom_caps) as dom_caps`;
 
 export const VALID_PLAYER_SORT_BYS = [
     "name", "last_active", "score", "frags", "kills", "deaths",
-    "suicides", "efficiency", "matches", "playtime"
+    "suicides", "efficiency", "matches", "playtime", "wins"
 ];
 
 const AVERAGE_TYPES = [

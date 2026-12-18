@@ -34,6 +34,7 @@ class PlayersSearchForm{
             {"display": "Suicides",  "value": "suicides"}, 
             {"display": "Eff",  "value": "eff"}, 
             {"display": "Matches",  "value": "matches"}, 
+            {"display": "Wins",  "value": "wins"}, 
             {"display": "Playtime", "value": "playtime"},
         ];
 
@@ -175,6 +176,7 @@ class PlayersSearchForm{
             {   "display": ignore0(player.suicides) },
             {   "display": `${player.efficiency.toFixed(2)}%` },
             {   "display": ignore0(player.total_matches) },
+            {   "display": ignore0(player.wins) },
             {   "display": toPlaytime(player.playtime), "className": "playtime" },
         ]
 
@@ -183,12 +185,24 @@ class PlayersSearchForm{
     sortByHeader(targetKey){
 
         if(this.sortBy === targetKey){
+
             this.order = (this.order === "ASC") ? "DESC" : "ASC";
         }else{
             this.order = "ASC";
             this.sortBy = targetKey;
         }
 
+        this.changeSelected();
+    }
+
+    labelClick(newSort){
+
+        if(this.sortBy === newSort){
+            this.order = (this.order === "ASC") ? "DESC" : "ASC";
+        }else{
+            this.order = "ASC";
+        }
+        this.sortBy = newSort;
         this.changeSelected();
     }
 
@@ -204,17 +218,35 @@ class PlayersSearchForm{
                 "playerId": p.id
             }),
                 [
-                    UIInfoBoxLV("Playtime", toPlaytime(p.playtime)),
-                    UIInfoBoxLV("Matches", p.total_matches),
-                    UIInfoBoxLV("Wins",  `${p.wins} (${p.winrate.toFixed(2)}%)`),
+                    UIInfoBoxLV("Playtime", toPlaytime(p.playtime), () =>{
+                        this.labelClick("playtime");
+                    }),
+                    UIInfoBoxLV("Matches", p.total_matches, () =>{
+                        this.labelClick("matches");
+                    }),
+                    UIInfoBoxLV("Wins",  `${p.wins} (${p.winrate.toFixed(2)}%)`, () =>{
+                        this.labelClick("wins");
+                    }),
     
                     
-                    UIInfoBoxLV("Score", p.score),
-                    UIInfoBoxLV("Kills", p.kills),
-                    UIInfoBoxLV("Deaths", p.deaths),
-                    UIInfoBoxLV("Suicides", p.suicides),
-                    UIInfoBoxLV("Efficiency", `${p.efficiency.toFixed(2)}%`),
-                    UIInfoBoxLV("Last Active", toDateString(p.last_active, TIME_ZONE)),
+                    UIInfoBoxLV("Score", p.score, () =>{
+                        this.labelClick("score");
+                    }),
+                    UIInfoBoxLV("Kills", p.kills, () =>{
+                        this.labelClick("kills");
+                    }),
+                    UIInfoBoxLV("Deaths", p.deaths, () =>{
+                        this.labelClick("deaths");
+                    }),
+                    UIInfoBoxLV("Suicides", p.suicides, () =>{
+                        this.labelClick("suicides");
+                    }),
+                    UIInfoBoxLV("Efficiency", `${p.efficiency.toFixed(2)}%`, () =>{
+                        this.labelClick("efficiency");
+                    }),
+                    UIInfoBoxLV("Last Active", toDateString(p.last_active, TIME_ZONE), () =>{
+                        this.labelClick("last_active");
+                    }),
 
                 ]
             ));
@@ -227,9 +259,8 @@ class PlayersSearchForm{
         const tableOptions = {
             "headers": this.headers.map((h) =>{ return {
                 "display": h.display,
-                "callback": (bAscOrder) =>{ 
+                "callback": () =>{ 
                     
-                    this.order = (bAscOrder) ? "ASC": "DESC";
                     this.sortByHeader(h.value);
                 }
             }}),
