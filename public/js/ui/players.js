@@ -232,6 +232,9 @@ class PlayersSearchForm{
                     UIInfoBoxLV("Score", p.score, () =>{
                         this.labelClick("score");
                     }),
+                    UIInfoBoxLV("Frags", p.frags, () =>{
+                        this.labelClick("frags");
+                    }),
                     UIInfoBoxLV("Kills", p.kills, () =>{
                         this.labelClick("kills");
                     }),

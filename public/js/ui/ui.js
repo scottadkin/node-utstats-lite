@@ -2308,6 +2308,7 @@ function UIInfoBox(title, content){
 
     const contentWrapper = UIDiv("info-card-content-wrapper");
 
+
     for(let i = 0; i < content.length; i++){
 
         const cElem = UIDiv("info-card-content");

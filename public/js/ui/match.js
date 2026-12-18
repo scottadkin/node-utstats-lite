@@ -465,16 +465,81 @@ function createSpreeRow(player, totalTeams){
     );
 
 
+
     for(let i = 1; i < 6; i++){
 
         const s = player[`spree_${i}`];
         row.push({"display": ignore0(s), "value": s});
+
     }
+
 
     row.push({"display": ignore0(player["spree_best"]), "value": player["spree_best"]});
 
     return row;
 }
+
+/*function createSpreeCard(player, totalTeams){
+
+    const row = [];
+    const teamColorClass = (totalTeams < 2) ? "team-none" : getTeamColorClass(player.team);
+
+    row.push(
+        {
+            "bSkipTD": true,
+            "value": player.name.toLowerCase(),
+            "display": UIPlayerLink({
+                "playerId": player.player_id, 
+                "className": `${teamColorClass} text-left`, 
+                "country": player.country, 
+                "bTableElem": true, 
+                "name": player.name,
+                "seasonId": USED_MATCH_SEASON_ID,
+                "bSkipSeasonLinks": SKIP_SEASON_LINKS
+            })
+        }
+    );
+
+
+    const testElems = [];
+
+    const names = ["Killing Spree", "Rampage", "Dominating", "Unstoppable", "Godlike"];
+    const mNames = ["Double Kill", "Multi Kill", "Ultra Kill", "Monster Kill"];
+
+
+
+     for(let i = 1; i < 5; i++){
+
+        const m = player[`multi_${i}`];
+        if(m > 0){
+            testElems.push(UIInfoBoxLV(mNames[i - 1], m));
+        }
+        row.push({"display": ignore0(m), "value": m});
+    }
+
+    if(player.multi_best > 1){
+        testElems.push(UIInfoBoxLV("Best Multi", player.multi_best));
+    }
+
+    for(let i = 1; i < 6; i++){
+
+        const s = player[`spree_${i}`];
+        row.push({"display": ignore0(s), "value": s});
+
+        if(s > 0){
+            testElems.push(UIInfoBoxLV(names[i - 1], s));
+        }
+    }
+
+    if(player.spree_best > 1){
+        testElems.push(UIInfoBoxLV("Best Spree", player.spree_best));
+    }
+    
+
+    return UIInfoBox(player.name, testElems, true);
+
+}*/
+
 
 function createMultiRow(player, totalTeams){
 
