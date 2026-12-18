@@ -10,6 +10,7 @@ const DEFAULT_PAGE_SETTINGS = [
     {"category": "Players" ,"type": `perPage`, "name": "Results Per Page", "value": "50"},
     {"category": "Players" ,"type": `playersSortBy`, "name": "Default Sort By", "value": "name"},
     {"category": "Players" ,"type": `order`, "name": "Default Order", "value": "ASC"},
+    {"category": "Players" ,"type": `displayMode`, "name": "Default Display Mode", "value": "default"},
     {"category": "Home" ,"type": `bool`, "name": "Display Welcome Message", "value": "1"},
     {"category": "Home" ,"type": `bool`, "name": "Display Season Info", "value": "1"},
     {"category": "Home" ,"type": `bool`, "name": "Display Social Media", "value": "1"},

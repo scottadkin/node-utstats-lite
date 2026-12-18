@@ -1,6 +1,6 @@
 class PlayersSearchForm{
 
-    constructor(parent, seasonId, searchName, sortBy, order, perPage, page, siteName, bSkipSeasonLinks){
+    constructor(parent, seasonId, searchName, sortBy, order, perPage, page, siteName, bSkipSeasonLinks, displayMode){
 
         this.parent = document.querySelector(parent);
         
@@ -12,6 +12,7 @@ class PlayersSearchForm{
         this.perPage = perPage;
         this.page = page;
         this.siteName = siteName;
+        this.displayMode = displayMode;
         this.bSkipSeasonLinks = bSkipSeasonLinks;
 
         this.data = {"players": [], "totalPlayers": 0};
@@ -75,7 +76,7 @@ class PlayersSearchForm{
 
         const baseURL = (this.bSkipSeasonLinks) ? `/players` : `/season/${this.seasonId}/players`
 
-        const url = `${baseURL}?name=${this.searchName}&sortBy=${this.sortBy}&order=${this.order}&perPage=${this.perPage}`;
+        const url = `${baseURL}?name=${this.searchName}&sortBy=${this.sortBy}&order=${this.order}&display=${this.displayMode}&perPage=${this.perPage}`;
 
         history.pushState(null, "", url);
 
@@ -128,7 +129,23 @@ class PlayersSearchForm{
             this.changeSelected();
         });
 
-        this.wrapper.append(searchRow, sortRow, orderRow, perPageRow);
+
+        const displayRow = UIDiv("form-row");
+
+        displayRow.append(UILabel("Display Mode"));
+
+        const displayOptions = [
+            {"display": "Default", "value": "default"},
+            {"display": "Table", "value": "table"},
+            
+        ];
+
+        const displaySelect = new UISelect(displayRow, displayOptions, this.displayMode, (e) =>{
+            this.displayMode = e;
+            this.changeSelected();
+        })
+
+        this.wrapper.append(searchRow, sortRow, orderRow, perPageRow, displayRow);
     }
 
     createPlayerRow(player){
@@ -175,18 +192,44 @@ class PlayersSearchForm{
         this.changeSelected();
     }
 
-    render(){
+    renderCards(){
 
-        this.content.innerHTML = ``;
+        for(let i = 0; i < this.data.players.length; i++){
+
+            const p = this.data.players[i];
+
+            this.content.append(UIInfoBox(UIPlayerLink({
+                "name": p.name,
+                "country": p.country,
+                "playerId": p.id
+            }),
+                [
+                    UIInfoBoxLV("Playtime", toPlaytime(p.playtime)),
+                    UIInfoBoxLV("Matches", p.total_matches),
+                    UIInfoBoxLV("Wins",  `${p.wins} (${p.winrate.toFixed(2)}%)`),
+    
+                    
+                    UIInfoBoxLV("Score", p.score),
+                    UIInfoBoxLV("Kills", p.kills),
+                    UIInfoBoxLV("Deaths", p.deaths),
+                    UIInfoBoxLV("Suicides", p.suicides),
+                    UIInfoBoxLV("Efficiency", `${p.efficiency.toFixed(2)}%`),
+                    UIInfoBoxLV("Last Active", toDateString(p.last_active, TIME_ZONE)),
+
+                ]
+            ));
+
+        }
+    }
+
+    renderTable(){
 
         const tableOptions = {
             "headers": this.headers.map((h) =>{ return {
                 "display": h.display,
                 "callback": (bAscOrder) =>{ 
                     
-
                     this.order = (bAscOrder) ? "ASC": "DESC";
-
                     this.sortByHeader(h.value);
                 }
             }}),
@@ -201,34 +244,25 @@ class PlayersSearchForm{
 
             const p = this.data.players[i];
 
-            
-            
-            this.content.append(UIInfoBox(UIPlayerLink({
-                "name": p.name,
-                "country": p.country,
-                "playerId": p.id
-            }),
-            [
-                UIInfoBoxLV("Playtime", toPlaytime(p.playtime)),
-                UIInfoBoxLV("Matches", p.total_matches),
-                UIInfoBoxLV("Wins",  `${p.wins} (${p.winrate.toFixed(2)}%)`),
- 
-                
-                UIInfoBoxLV("Score", p.score),
-                UIInfoBoxLV("Kills", p.kills),
-                UIInfoBoxLV("Deaths", p.deaths),
-                UIInfoBoxLV("Suicides", p.suicides),
-                UIInfoBoxLV("Efficiency", `${p.efficiency.toFixed(2)}%`),
-                UIInfoBoxLV("Last Active", toDateString(p.last_active, TIME_ZONE)),
-
-            ]
-        ));
-
             rows.push(this.createPlayerRow(p));
         }
 
 
         new TESTUITable(this.content, tableOptions, rows);
+    }
+
+    render(){
+
+        this.content.innerHTML = ``;
+
+        if(this.displayMode === "default"){
+            this.renderCards();
+    
+        }else if(this.displayMode === "table"){
+            this.renderTable();
+        }
+
+        
 
         this.pagination = new UIPagination(this.content, (newPage) =>{
             this.page = newPage;

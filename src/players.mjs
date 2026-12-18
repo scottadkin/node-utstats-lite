@@ -2364,6 +2364,7 @@ export function sanitizePlayersPageParams(req, pageSettings, defaultPerPage){
     let sortBy = req.query?.sortBy ?? pageSettings["Default Sort By"] ?? "name";
     let order = req.query?.order  ?? pageSettings["Default Order"] ?? "ASC";
     let perPage = req.query?.perPage ?? pageSettings["Results Per Page"] ?? defaultPerPage;
+    let displayMode = req.query?.display ?? pageSettings["Default Display Mode"] ?? "table";
     if(perPage != perPage) perPage = defaultPerPage;
     if(perPage < 5 || perPage > 100) perPage = defaultPerPage;
 
@@ -2372,7 +2373,7 @@ export function sanitizePlayersPageParams(req, pageSettings, defaultPerPage){
     if(page !== page) page = 1;
 
 
-    return {searchName, sortBy, order, perPage, page}
+    return {searchName, sortBy, order, perPage, page, displayMode}
 }
 
 

@@ -17,7 +17,7 @@ export async function renderSeasonPlayersPage(req, res){
     const seasonInfo = res.locals.seasonInfo;
 
     
-    const {searchName, sortBy, order, perPage, page} = sanitizePlayersPageParams(req, pageSettings, DEFAULT_PER_PAGE);
+    const {searchName, sortBy, order, perPage, page, displayMode} = sanitizePlayersPageParams(req, pageSettings, DEFAULT_PER_PAGE);
     const {title, description, siteName} = setPlayersPageMetaData(
         brandingSettings, searchName, sortBy, order, seasonInfo,
         res.locals.bSkipSeasonLinks
@@ -40,5 +40,6 @@ export async function renderSeasonPlayersPage(req, res){
             perPage,
             page,
             siteName,
+            displayMode
         });
 }
