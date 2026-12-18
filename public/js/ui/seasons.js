@@ -713,10 +713,11 @@ class SeasonsPage{
             
 
             this.wrapper.append(UIInfoBox(d.name, [
-                [toDateString(d.start_date, TIME_ZONE) , " - ", toDateString(d.end_date, TIME_ZONE)],
-                [toPlaytime(d.total_playtime), UIB(" Playtime")],
-                [d.total_matches, UIB(" Matches Played")],
-                [d.total_players, UIB(" Unique Players")],
+                UIInfoBoxLV("Start Date", toDateString(d.start_date, TIME_ZONE)),
+                UIInfoBoxLV("End Date", toDateString(d.end_date, TIME_ZONE)),
+                UIInfoBoxLV("Playtime", toPlaytime(d.total_playtime)),
+                UIInfoBoxLV("Matches Played", d.total_matches),
+                UIInfoBoxLV("Unique Players", d.total_players)
             ]));
             //this.wrapper.append(link);
         }

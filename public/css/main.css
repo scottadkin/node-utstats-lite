@@ -1504,7 +1504,13 @@ section{
 }
 
 .info-card{
+    margin-left:auto;
+    margin-right:auto;
     background-color:var(--bg-color-dark);
+    margin-bottom:var(--margin-10);
+    border:1px solid var(--border-color-1);
+    max-width:var(--max-text-width);
+    box-shadow: var(--box-shadow-1);
 }
 
 
@@ -1528,6 +1534,8 @@ section{
     font-size:var(--font-size-70);
     background-color:rgba(0,0,0,0.1);
     
+    justify-content: space-between;
+    
 }
 
 .info-card-content{
@@ -1537,26 +1545,31 @@ section{
 }
 
 
-.info-card-lv{
+.info-card-lv-alt{
     display:grid;
     grid-template-columns: auto auto;
-    
-    padding: var(--padding-3);
-    /*color:rgb(115,155,155);*/
     color:rgb(123, 181, 255);
     
-    
-    
+   
+}
+
+.info-card-lv{
+    color:rgb(123, 181, 255);
+   
+}
+
+
+.info-card-lv:nth-child(even){
+    background-color:red;
 }
 
 .info-card-l{
-    font-weight:600;
+    font-weight:700;
     color:inherit;
-    font-family: monospace;
+    padding:0px var(--padding-5);
     
 }
 
 .info-card-v{
-    padding-left:var(--padding-5);
-    font-family: monospace;
+    padding:0px var(--padding-5);
 }

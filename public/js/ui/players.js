@@ -211,7 +211,7 @@ class PlayersSearchForm{
             [
                 UIInfoBoxLV("Playtime", toPlaytime(p.playtime)),
                 UIInfoBoxLV("Matches", p.total_matches),
-                UIInfoBoxLV("Wins",  `${p.wins} (WR ${p.winrate.toFixed(2)}%)`),
+                UIInfoBoxLV("Wins",  `${p.wins} (${p.winrate.toFixed(2)}%)`),
  
                 
                 UIInfoBoxLV("Score", p.score),
