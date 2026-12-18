@@ -255,11 +255,11 @@ export function damageGetPlayerProfile(id, seasonId){
     const vars = [id];
     let where = ``;
 
-    if(seasonId !== 0){
+   // if(seasonId !== 0){
 
         vars.push(seasonId);
         where += ` AND season_id=?`
-    }
+  //  }
 
     const query = `SELECT d.season_id,
     d.gametype_id,

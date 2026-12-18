@@ -35,7 +35,7 @@ export async function renderSeasonPlayerPage(req, res){
                 pageSettings, pageLayout, brandingSettings, playerId, basicPlayerInfo, weaponDamage,
                 generalTotals, ctfTotals, weaponTotals, rankings, 
                 ctfLeagueData, ctfLeagueSettings, activeSeasons, damageData, classicWeaponStats
-            } = await sanitizePlayerPageReq(id, seasonId, seasonInfo);
+            } = sanitizePlayerPageReq(id, seasonId, seasonInfo);
 
             res.render("player.ejs", {
                 "meta": {description, "image": "images/maps/default.jpg"},

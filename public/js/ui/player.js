@@ -2526,7 +2526,7 @@ class PlayerDamageSummary{
             }
 
         }
-        this.mode = "custom";
+        this.mode = "all-time";
         this.createTabs();
 
 

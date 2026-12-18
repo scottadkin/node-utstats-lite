@@ -1573,3 +1573,7 @@ section{
 .info-card-v{
     padding:0px var(--padding-5);
 }
+
+.no-select{
+    user-select: none;
+}

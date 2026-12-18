@@ -2334,7 +2334,7 @@ function UIInfoBoxLV(label, value, labelOnClick){
     lab.append(label);
 
     if(labelOnClick !== undefined){
-        lab.className += ` hover`
+        lab.className += ` hover no-select`;
         lab.addEventListener("click", labelOnClick);
     }
 
