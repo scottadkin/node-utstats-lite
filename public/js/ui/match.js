@@ -2627,7 +2627,7 @@ function renderMatchPings(parent, players, totalTeams){
         rows.push(row);
     }
 
-    new TESTUITable(parentElem, {"className": "t-width-2", headers, footer}, rows);
+    new TESTUITable(parentElem, {"className": "table-no-min-width", headers, footer}, rows);
 }
 
 

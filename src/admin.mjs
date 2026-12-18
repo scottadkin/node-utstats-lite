@@ -55,16 +55,25 @@ const DELETE_TABLES = [
 
 export function clearAllDataTables(){
 
-    for(let i = 0; i < DELETE_TABLES.length; i++){
+    simpleQuery("BEGIN TRANSACTION");
 
-        const t = DELETE_TABLES[i];
-    
-        simpleQuery(`DELETE FROM nstats_${t}`);
-        simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_${t}'`);
+    try{
+        for(let i = 0; i < DELETE_TABLES.length; i++){
+
+            const t = DELETE_TABLES[i];
         
-    }   
+            simpleQuery(`DELETE FROM nstats_${t}`);
+            simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_${t}'`);
+            
+        }   
 
-    simpleQuery(`UPDATE nstats_ctf_league_settings SET value=? WHERE name='Last Whole League Refresh'`, [DEFAULT_DATE]);
+        simpleQuery(`UPDATE nstats_ctf_league_settings SET value=? WHERE name='Last Whole League Refresh'`, [DEFAULT_DATE]);
+        simpleQuery("COMMIT");
+        
+    }catch(err){
+        simpleQuery("ROLLBACK");
+        console.trace(err);
+    }
 }
 
 export async function getAllBackupsInfo(){

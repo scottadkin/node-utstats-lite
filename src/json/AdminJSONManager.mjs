@@ -31,6 +31,7 @@ import { weaponsRecalculateAllPlayerTotals} from "../weapons.mjs";
 import { createSeason, deleteSeason, editSeason, getAllSeasonIds, getAllSeasons, getSeasonsSettings, recalculateSeason, saveSeasonsSettings, SEASON_TIMEFRAME_OPTIONS, seasonsDeleteAllCreateAuto, updateUniqueMatchCominationsPlayerCount } from "../seasons.mjs";
 import { ctfRecalculateAllPlayerTotals } from "../ctf.mjs";
 import { getRejectedLogsInfo } from "../logs.mjs";
+import { simpleQuery } from "../database.mjs";
 
 
 
@@ -86,37 +87,37 @@ export default class AdminJSONManager{
 
             if(this.mode === "load-importer-list"){
 
-                return this.res.json(await getAllFTPSettings());
+                return this.res.json(getAllFTPSettings());
 
             }else if(this.mode === "add-ftp-server"){
 
                 if(this.body.settings === undefined) throw new Error(`No settings supplied`);
-                const insertId = await addFTPServer(this.body.settings);
+                const insertId = addFTPServer(this.body.settings);
               
                 return this.res.json({insertId});
 
             }else if(this.mode === "edit-ftp-server"){
 
                 if(this.body.settings === undefined) throw new Error(`No settings supplied`);
-                await editFTPServer(this.body.settings);
+                editFTPServer(this.body.settings);
 
                 return this.res.json({"message": "passed"});
 
             }else if(this.mode === "delete-ftp-server"){
 
                 if(this.body.serverId === undefined) throw new Error(`No server was selected to delete`);
-                await deleteFTPServer(this.body.serverId);
+                deleteFTPServer(this.body.serverId);
                 return this.res.json({"message": "passed"});
 
             }else if(this.mode === "edit-logs-folder-settings"){
 
                 if(this.body.settings === undefined) throw new Error(`No settings supplied`);
-                await updateLogsFolderSettings(this.body.settings);
+                updateLogsFolderSettings(this.body.settings);
                 return this.res.json({"message": "passed"});
 
             }else if(this.mode === "load-maps"){
 
-                const mapList = await getAllMaps();
+                const mapList = getAllMaps();
 
                 for(let i = 0; i < mapList.length; i++){
 
@@ -125,7 +126,7 @@ export default class AdminJSONManager{
                 }
 
 
-                const thumbnailSettings = await getMapThumbnailSettings();
+                const thumbnailSettings = getMapThumbnailSettings();
 
                 const mapImages = await getAllMapImages();
 
@@ -169,14 +170,14 @@ export default class AdminJSONManager{
 
                 if(settings === null) throw new Error("No settings supplied");
 
-                await saveThumbnailSettings(settings);
+                saveThumbnailSettings(settings);
 
                 return this.res.json({"message": "passed"});
 
             }else if(this.mode === "get-all-page-settings"){
 
-                const settings = await getAllSiteSettings();
-                const layouts = await getAllPagesLayout();
+                const settings = getAllSiteSettings();
+                const layouts = getAllPagesLayout();
                 const validRecordTypes = {"matches": VALID_PLAYER_MATCH_TYPES, "lifetime": VALID_PLAYER_LIFETIME_TYPES};
 
                 return this.res.json({"pageSettings": settings, "pageLayouts": layouts, validRecordTypes});
@@ -187,8 +188,8 @@ export default class AdminJSONManager{
 
                 if(changes === null) throw new Error(`You have not provided an array of changes`);
 
-                const {passed, failed} = await updateSiteSettings(changes);
-                const [lPassed, lFailed] = await savePageLayoutChanges(changes);
+                const {passed, failed} = updateSiteSettings(changes);
+                const [lPassed, lFailed] = savePageLayoutChanges(changes);
 
                 return this.res.json({
                     "passed": passed + lPassed, 
@@ -197,7 +198,7 @@ export default class AdminJSONManager{
 
             }else if(this.mode === "load-ranking-settings"){
 
-                const settings = await getAllRankingSettings();
+                const settings = getAllRankingSettings();
 
                 return this.res.json({settings});
 
@@ -207,25 +208,25 @@ export default class AdminJSONManager{
 
                 if(changes === null) throw new Error(`You have not provided an array of changes`);
 
-                const result = await updateRankingSettings(changes);
+                const result = updateRankingSettings(changes);
 
                 return this.res.json(result);
 
             }else if(this.mode === "recalculate-all-rankings"){
 
-                const message = await recalculateAllRankings();
+                const message = recalculateAllRankings();
 
                 return this.res.json({message});
 
             }else if(this.mode === "clear-database-tables"){
 
-                await clearAllDataTables();
+                clearAllDataTables();
 
                 return this.res.json({"message": "passed"});
 
             }else if(this.mode === "load-ctf-league-settings"){
 
-                return this.res.json({"settings": await adminGetAllCTFLeagueSettings()});
+                return this.res.json({"settings": adminGetAllCTFLeagueSettings()});
 
             }else if(this.mode === "save-ctf-league-settings"){
 
@@ -233,15 +234,15 @@ export default class AdminJSONManager{
 
                 if(changes === null) throw new Error(`No changes supplied`);
                 
-                await adminUpdateCTFLeagueSettings(changes);
+                adminUpdateCTFLeagueSettings(changes);
 
                 return this.res.json({"message": "passed"});
 
             }else if(this.mode === "get-all-matches-names"){
 
-                const servers = await getAllServerNames(true);
-                const gametypes = await getAllGametypeNames(true);
-                const maps = await getAllMapNames(true);
+                const servers = getAllServerNames(true);
+                const gametypes = getAllGametypeNames(true);
+                const maps = getAllMapNames(true);
 
                 return this.res.json({servers, gametypes, maps});
 
@@ -264,24 +265,24 @@ export default class AdminJSONManager{
                 id = parseInt(id);
                 if(id !== id) throw new Error(`Match id must be an integer`);
 
-                await deleteMatch(id, true);
+                deleteMatch(id, true);
 
                 return this.res.json({"message": "passed", "id": id});
 
             }else if(this.mode === "get-duplicate-matches"){
 
-                return this.res.json(await getAllDuplicateMatches());
+                return this.res.json(getAllDuplicateMatches());
 
             }else if(this.mode === "delete-all-match-duplicates"){
 
-                const result = await deleteAllDuplicateMatches();
+                const result = deleteAllDuplicateMatches();
 
                 return this.res.json({"message": "passed"});
 
             }else if(this.mode === "load-servers"){
 
                 
-                return this.res.json({"servers": await getBasicServerList()});
+                return this.res.json({"servers": getBasicServerList()});
 
             }else if(this.mode === "merge-servers"){
 
@@ -292,7 +293,7 @@ export default class AdminJSONManager{
                 const oldServer = this.req.body.oldServer;
                 const newServer = this.req.body.newServer;
 
-                return this.res.json(await mergeServers(oldServer, newServer));
+                return this.res.json(mergeServers(oldServer, newServer));
 
             }else if(this.mode === "rename-server"){
 
@@ -301,15 +302,15 @@ export default class AdminJSONManager{
                     throw new Error("You must specify a target server and a new name.");
                 }
 
-                return this.res.json(await renameServer(this.req.body.id, this.req.body.newName));
+                return this.res.json(renameServer(this.req.body.id, this.req.body.newName));
 
             }else if(this.mode === "load-json-settings"){
 
-                return this.res.json(await loadAllJSONSettings());
+                return this.res.json(loadAllJSONSettings());
 
             }else if(this.mode === "save-json-api-settings"){
 
-                return this.res.json(await saveJSONAPIChanges(this.req.body.changes));
+                return this.res.json(saveJSONAPIChanges(this.req.body.changes));
 
             }else if(this.mode === "load-database-backup-data"){
 
@@ -362,11 +363,11 @@ export default class AdminJSONManager{
 
             }else if(this.mode === "load-admin-force-names-data"){
 
-                const usage = await adminGetForceNamesData();
-                const hwidToNames = await adminGetAllForceHWIDToNames();
-                const macToNames = await adminGetAllForceMacToNames();
-                const bothToNames = await adminGetAllForceNamesByHWIDAndMac();
-                const renameHistory = await adminGetNameOverrideHistory();
+                const usage = adminGetForceNamesData();
+                const hwidToNames = adminGetAllForceHWIDToNames();
+                const macToNames = adminGetAllForceMacToNames();
+                const bothToNames = adminGetAllForceNamesByHWIDAndMac();
+                const renameHistory = adminGetNameOverrideHistory();
                 
 
   
@@ -374,12 +375,12 @@ export default class AdminJSONManager{
 
             }else if(this.mode === "load-admin-player-names"){
 
-                const usage = await adminGetForceNamesData();
-                const hwidToNames = await adminGetAllForceHWIDToNames();
-                const macToNames = await adminGetAllForceMacToNames();
-                const bothToNames = await adminGetAllForceNamesByHWIDAndMac();
-                const playerNames = await getAllNames();
-                const ips = await adminGetAllIps();
+                const usage = adminGetForceNamesData();
+                const hwidToNames = adminGetAllForceHWIDToNames();
+                const macToNames = adminGetAllForceMacToNames();
+                const bothToNames = adminGetAllForceNamesByHWIDAndMac();
+                const playerNames = getAllNames();
+                const ips = adminGetAllIps();
 
                 const uniqueMACs = new Set();
 
@@ -408,53 +409,53 @@ export default class AdminJSONManager{
                 }
 
 
-                const data = await adminGetFullPlayerHistoryByHWIDMACS(hwid, mac, ip);
+                const data = adminGetFullPlayerHistoryByHWIDMACS(hwid, mac, ip);
 
                 return this.res.json(data);
 
             }else if(this.mode === "force-hwid-to-use-name"){
 
 
-                const result = await adminForceNameOnHWID(this.req.body.hwid, this.req.body.name);
+                const result = adminForceNameOnHWID(this.req.body.hwid, this.req.body.name);
            
                 return this.res.json({"message": "passed", "rowId": result});
                 
             }else if(this.mode === "delete-force-hwid-to-name"){
 
-                await adminDeleteForceNameToHWID(this.req.body.hwid);
+                adminDeleteForceNameToHWID(this.req.body.hwid);
                 return this.res.json({"message": "passed"});
 
             }else if(this.mode === "rename-force-hwid-to-name"){
                 
-                await adminRenameForceHWIDToName(this.req.body.hwid, this.req.body.name);
+                adminRenameForceHWIDToName(this.req.body.hwid, this.req.body.name);
                 return this.res.json({"message": "passed"});
                 
             }else if(this.mode === "save-force-name-by-mac-addresses"){
 
-                await adminForceNameOnMacAddresses(this.req.body.mac1, this.req.body.mac2, this.req.body.name);
+                adminForceNameOnMacAddresses(this.req.body.mac1, this.req.body.mac2, this.req.body.name);
 
                 return this.res.json({"message": "passed"});
 
 
             }else if(this.mode === "delete-force-mac-to-name"){
 
-                await adminDeleteForceNameOnMacAddresses(this.req.body.mac1, this.req.body.mac2);
+                adminDeleteForceNameOnMacAddresses(this.req.body.mac1, this.req.body.mac2);
 
                 return this.res.json({"message": "passed"});
             
             }else if(this.mode === "force-name-by-both"){
 
-                await adminForceNameOnBoth(this.req.body.name, this.req.body.hwid, this.req.body.mac1, this.req.body.mac2);
+                adminForceNameOnBoth(this.req.body.name, this.req.body.hwid, this.req.body.mac1, this.req.body.mac2);
                 return this.res.json({"message": "passed"});
 
             }else if(this.mode === "delete-force-name-by-both"){
 
-                await adminDeleteForceNameByBoth(this.req.body.hwid, this.req.body.mac1, this.req.body.mac2);
+                adminDeleteForceNameByBoth(this.req.body.hwid, this.req.body.mac1, this.req.body.mac2);
                 return this.res.json({"message": "passed"});
 
             }else if(this.mode === "load-player-settings"){
 
-                const settings = await adminGetAllPlayerSettings();
+                const settings = adminGetAllPlayerSettings();
                 return this.res.json({settings});
 
             }else if(this.mode === "save-player-settings"){
@@ -465,7 +466,7 @@ export default class AdminJSONManager{
                     throw new Error("Changes must be an array of setting changes.");
                 }
 
-                await updatePlayerSettings(changes);
+                updatePlayerSettings(changes);
 
                 return this.res.json({"message": "passed"});
 
@@ -486,15 +487,16 @@ export default class AdminJSONManager{
 
                 if(type === "layout"){
 
-                    await restoreDefaultPageLayout(page, true);
+                    restoreDefaultPageLayout(page, true);
 
                 }else if(type === "components"){
 
-                    await restorePageSettings(page);
+                    restorePageSettings(page);
 
                 }else if(type === "both"){
 
-                    await Promise.all([restoreDefaultPageLayout(page, true), restorePageSettings(page)]);
+                    restoreDefaultPageLayout(page, true);
+                    restorePageSettings(page);
                 }
 
 
@@ -546,7 +548,7 @@ export default class AdminJSONManager{
                 if(startDate === null || endDate === null) throw new Error(`Start or End Date is undefined`);
    
 
-                const result = await createSeason(name, startDate, endDate);
+                const result = createSeason(name, startDate, endDate);
 
                 return this.res.json(result);
 
@@ -563,7 +565,7 @@ export default class AdminJSONManager{
                  
                 if(startDate === null || endDate === null) throw new Error(`Start or End Date is undefined`);
           
-                const result = await editSeason(id, name, startDate, endDate);
+                const result = editSeason(id, name, startDate, endDate);
 
                 return this.res.json(result);
 
@@ -572,7 +574,7 @@ export default class AdminJSONManager{
                 const id = this.req.body.season ?? null;
                 if(id === null) throw new Error(`no season selected to edit`);
 
-                const result = await deleteSeason(id);
+                const result = deleteSeason(id);
 
                 return this.res.json(result);
 
@@ -585,30 +587,39 @@ export default class AdminJSONManager{
 
                 if(season !== season) throw new Error(`Season must be a valid integer`);
                 if(season === -1) throw new Error(`You have not selected a season`);
-        
-        
-                await recalculateSeason(season);
+                
+                try{
+                    simpleQuery("BEGIN TRANSACTION");
+                    recalculateSeason(season);
+                    simpleQuery("COMMIT");
+   
+                }catch(err){
+                    simpleQuery("ROLLBACK");
+                    console.trace(err);
+                    throw new Error(err);
+                }
+
                 //2.10.0 preview 5
-                await updateUniqueMatchCominationsPlayerCount();
+                updateUniqueMatchCominationsPlayerCount();
 
                 return this.res.json({"message": "passed"});
 
             }else if(this.mode === "delete-all-seasons-create-auto-seasons"){
                 
                 
-                await seasonsDeleteAllCreateAuto();
+                seasonsDeleteAllCreateAuto();
 
                 return this.res.json({"message": "passed"});
             }else if(this.mode === "recalculate-ctf-league-tables"){
 
-                await ctfLeagueRefreshAllLeagueTables();
+                ctfLeagueRefreshAllLeagueTables();
                 
                 return this.res.json({"message": "passed"});
                 
             }else if(this.mode === "recalculate-players-totals"){
 
-                await recalculateAllPlayerTotals();
-                await ctfRecalculateAllPlayerTotals();
+                recalculateAllPlayerTotals();
+                ctfRecalculateAllPlayerTotals();
 
                 return this.res.json({"message": "passed"});
 
@@ -632,7 +643,7 @@ export default class AdminJSONManager{
 
                 if(renameType === undefined) throw new Error(`renameType is argument is missing`);
 
-                await renamePlayerByMatchHistory(name, rowIds, bCreatePlayer, renameType);
+                renamePlayerByMatchHistory(name, rowIds, bCreatePlayer, renameType);
 
 
                 return this.res.json({"message": "passed"});
@@ -640,19 +651,19 @@ export default class AdminJSONManager{
 
             }else if(this.mode === "load-rejected-logs"){
 
-                const data = await getRejectedLogsInfo();
+                const data = getRejectedLogsInfo();
 
                 return this.res.json({data});
 
             }else if(this.mode === "load-player-profile"){
 
-                const data = await adminGetPlayerProfile(this.req.body.id);
+                const data = adminGetPlayerProfile(this.req.body.id);
 
                 return this.res.json({data});
 
             }else if(this.mode === "load-player-profile-history"){
 
-                const data = await adminGetPlayerHistoryById(this.req.body.id);
+                const data = adminGetPlayerHistoryById(this.req.body.id);
 
                 return this.res.json(data);
             }
