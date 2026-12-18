@@ -195,27 +195,32 @@ class PlayersSearchForm{
         };
 
         const rows = [];
+        
 
         for(let i = 0; i < this.data.players.length; i++){
 
             const p = this.data.players[i];
 
+            
+            
             this.content.append(UIInfoBox(UIPlayerLink({
                 "name": p.name,
                 "country": p.country,
                 "playerId": p.id
             }),
             [
-                [UIB("Playtime: "), toPlaytime(p.playtime)],
-                [UIB("Matches: "), p.total_matches],
-                [UIB("Wins: "), p.wins, `(WR ${p.winrate.toFixed(2)}%)`],
+                UIInfoBoxLV("Playtime", toPlaytime(p.playtime)),
+                UIInfoBoxLV("Matches", p.total_matches),
+                UIInfoBoxLV("Wins",  `${p.wins} (WR ${p.winrate.toFixed(2)}%)`),
+ 
                 
-                [UIB("Score: "), p.score],
-                [UIB("Kills: "), p.kills],
-                [UIB("Deaths: "), p.deaths],
-                [UIB("Suicides: "), p.suicides],
-                [UIB("Efficiency: "), `${p.efficiency.toFixed(2)}%`],
-                [UIB("Last Active: "), toDateString(p.last_active, TIME_ZONE)],
+                UIInfoBoxLV("Score", p.score),
+                UIInfoBoxLV("Kills", p.kills),
+                UIInfoBoxLV("Deaths", p.deaths),
+                UIInfoBoxLV("Suicides", p.suicides),
+                UIInfoBoxLV("Efficiency", `${p.efficiency.toFixed(2)}%`),
+                UIInfoBoxLV("Last Active", toDateString(p.last_active, TIME_ZONE)),
+
             ]
         ));
 

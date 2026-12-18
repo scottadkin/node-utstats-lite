@@ -1505,13 +1505,8 @@ section{
 
 .info-card{
     background-color:var(--bg-color-dark);
-
-    padding-bottom:5px;
 }
 
-.info-card:nth-child(even){
-    background-color:var(--bg-color-mid);
-}
 
 
 .info-card:hover{
@@ -1522,6 +1517,7 @@ section{
 .info-card-title{
     padding:5px 5px 5px 5px;
     font-weight: 500;
+    font-size:var(--font-size-90);
 }
 
 .info-card-content-wrapper{
@@ -1530,11 +1526,37 @@ section{
     flex-direction: row;
     flex-wrap:wrap;
     font-size:var(--font-size-70);
+    background-color:rgba(0,0,0,0.1);
     
 }
 
 .info-card-content{
 
-    padding:var(--padding-3) var(--padding-3) 0px var(--padding-3);
-    color:var(--font-color-2)
+    color:var(--font-color-2);
+    
+}
+
+
+.info-card-lv{
+    display:grid;
+    grid-template-columns: auto auto;
+    
+    padding: var(--padding-3);
+    /*color:rgb(115,155,155);*/
+    color:rgb(123, 181, 255);
+    
+    
+    
+}
+
+.info-card-l{
+    font-weight:600;
+    color:inherit;
+    font-family: monospace;
+    
+}
+
+.info-card-v{
+    padding-left:var(--padding-5);
+    font-family: monospace;
 }

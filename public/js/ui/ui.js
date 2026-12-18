@@ -2310,7 +2310,12 @@ function UIInfoBox(title, content){
     for(let i = 0; i < content.length; i++){
 
         const cElem = UIDiv("info-card-content");
-        cElem.append(...content[i]);
+
+        if(Array.isArray(content[i])){
+            cElem.append(...content[i]);
+        }else{
+            cElem.append(content[i]);
+        }
 
         contentWrapper.append(cElem);
     }
@@ -2318,4 +2323,18 @@ function UIInfoBox(title, content){
     elem.append(contentWrapper);
 
     return elem;
+}
+
+function UIInfoBoxLV(label, value){
+
+    const wrapper = UIDiv("info-card-lv");
+
+    const lab = UIDiv("info-card-l");
+    lab.append(label);
+    const val = UIDiv("info-card-v");
+    val.append(value);
+
+    wrapper.append(lab, val);
+
+    return wrapper;
 }
