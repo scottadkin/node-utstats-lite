@@ -4785,6 +4785,7 @@ class AdminSQLiteBackupManager{
         }
 
         const columnsOptions = {
+            "bNoSort": true,
             "headers": [
                 "Name", "Type", "Not NULL", "Default Value"
             ].map((h) =>{
@@ -4799,8 +4800,6 @@ class AdminSQLiteBackupManager{
                 {"value": c.type},
                 {"display": UIStaticTrueFalse(c.notnull, true), "value": c.notnull, "bSkipTD": true},
                 {"value": c.dflt_value},
-
-
             ]
         });
 
