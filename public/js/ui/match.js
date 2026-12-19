@@ -2279,7 +2279,6 @@ class MatchWeaponSummary{
 
     bAnyEventData(playerId){
 
-        const data = {"bAllZero": true};
         for(const [weaponId, weaponName] of Object.entries(this.weaponStats.names)){
 
             if(weaponName === "All") continue;
@@ -2299,7 +2298,7 @@ class MatchWeaponSummary{
         const headers = [{"display": "Player"}];
         const footers = [{"display": "Totals"}];
 
-        for(const [weaponId, weaponName] of Object.entries(this.weaponStats.names)){
+        for(const weaponName of Object.values(this.weaponStats.names)){
 
             if(weaponName === "All") continue;
 

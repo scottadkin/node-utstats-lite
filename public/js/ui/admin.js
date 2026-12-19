@@ -4384,7 +4384,7 @@ class AdminSQLiteBackupManager{
         this.parent = document.querySelector(parent);
 
         this.wrapper = UIDiv();
-        this.mode = "restore-from-backup";
+        this.mode = "stats";
 
         this.bBackupInProgress = false;
         this.selectedBackup = "";
@@ -4443,6 +4443,7 @@ class AdminSQLiteBackupManager{
             if(res.error !== undefined) throw new Error(res.error);
 
             this.dbStats = res;
+            console.log(this.dbStats);
 
             this.render();
 
@@ -4498,42 +4499,46 @@ class AdminSQLiteBackupManager{
 
         const basicRows = [
             [
-                {"content":"File Size", "className": "text-left"},
-                toByteString(this.dbStats.sqliteStats.fileSize)
+                {"value":"File Size", "className": "text-left"},
+                {"value": toByteString(this.dbStats.sqliteStats.fileSize)}
             ],
             [
-                "Last Modified",
-                {"content": toDateString(new Date(this.dbStats.sqliteStats.modifiedTime).toISOString(), TIME_ZONE), "className": "date"}
+                {"value":"Last Modified", "className": "text-left"},
+                {"value": toDateString(new Date(this.dbStats.sqliteStats.modifiedTime).toISOString(), TIME_ZONE), "className": "date"}
             ]
         ];
 
-        new UITable(this.content, {"headers":["Property", "Value"]}, basicRows);
+        new TESTUITable(this.content, {
+            "headers":["Property", "Value"].map((h) =>{ return {"display": h}}),
+            "className": "table-no-min-width",
+            "bNoSort": true
+        }, basicRows);
 
-        const tableOptions = {
-            "headers": [
-                "Table Name", "Total Rows"
-            ]
-        };
 
         let totalRows = 0;
 
-        const rows = this.dbStats.sqliteStats.totalRows.map((r) =>{
+        const rows = this.dbStats.sqliteStats.tableStats.map((r) =>{
 
             totalRows += r.rows;
 
             return [
-                {"content":r.table, "className": "text-left"},
-                r.rows
+                {"value":r.table.toLowerCase(), "display": r.table, "className": "text-left"},
+                {"value": r.info.totalColumns},
+                {"value": r.rows}
             ]
         });
 
-        rows.push([
-            {"className": "team-none", "content": "Totals"},
-            {"className": "team-none", "content": totalRows},
-        ]);
 
 
-        const table = new UITable(this.content, tableOptions, rows);
+        new TESTUITable(this.content, {
+            "className": "table-no-min-width",
+            "headers": ["Table Name", "Total Columns", "Total Rows"].map((r) =>{ return {"display": r}}),
+            "footer": [
+                {"display": "Totals"},
+                {"display": "SUM", "dataType": "int"},
+                {"display": "SUM", "dataType": "int"},
+            ]
+        }, rows);
 
 
     }

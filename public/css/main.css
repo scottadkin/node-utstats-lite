@@ -414,8 +414,9 @@ tr:hover{
 	background-color:var(--bg-color-light);
 }
 
+
 tfoot td{
-    background-color:var(--bg-color-dark);
+    background-color:rgba(0,0,0,0.5)
 }
 
 

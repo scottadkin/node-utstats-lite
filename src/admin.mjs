@@ -1,4 +1,4 @@
-import { bulkInsert, simpleQuery, testChangeDatabase } from "./database.mjs";
+import { bulkInsert, simpleQuery, sqliteGetAllTablesAndColumnsNames, testChangeDatabase } from "./database.mjs";
 import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { createReadStream, createWriteStream, fstat } from "node:fs";
 import { backup, DatabaseSync } from "node:sqlite";
@@ -154,6 +154,19 @@ export async function getAllBackupsInfo(){
 }
 
 
+function getTableInfo(tables, targetName){
+
+
+    for(let i = 0; i < tables.length; i++){
+
+        const t = tables[i];
+
+        if(t.name === targetName) return t;
+
+    }
+    return null;
+}
+
 export async function getSQLiteStats(){
 
     const dbStats = await stat("./data/main.db");
@@ -162,16 +175,20 @@ export async function getSQLiteStats(){
     WHERE type='table' AND name LIKE 'nstats_%'
     ORDER BY name;`);
 
-    const totalRows = [];
+    const tablesLayout = sqliteGetAllTablesAndColumnsNames();
+
+    const tableStats = [];
 
     for(let i = 0; i < tableNames.length; i++){
 
         const result = simpleQuery(`SELECT COUNT(id) as total_rows FROM ${tableNames[i].name}`);
-        totalRows.push({"table": tableNames[i].name, "rows": result[0].total_rows});
+
+        const info = getTableInfo(tablesLayout, tableNames[i].name);
+        tableStats.push({"table": tableNames[i].name, "rows": result[0].total_rows, info});
 
     }
 
-    return {"fileSize": dbStats.size, "modifiedTime": dbStats.mtimeMs, totalRows};
+    return {"fileSize": dbStats.size, "modifiedTime": dbStats.mtimeMs, tableStats};
    
 }
 

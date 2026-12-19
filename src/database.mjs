@@ -550,3 +550,27 @@ export function sqliteGetAllTableNamesWithColumnName(targetName){
     return found;
 
 }
+
+
+export function sqliteGetAllTablesAndColumnsNames(){
+
+    const tablesResult = simpleQuery(`SELECT * FROM pragma_table_list WHERE type='table' AND name LIKE 'nstats_%' ORDER BY name ASC`);
+
+    const tables = [];
+
+    for(let i = 0; i < tablesResult.length; i++){
+
+        const t = tablesResult[i];
+
+        if(t.schema !== "main") continue;
+
+        tables.push({
+            "name": t.name,
+            "totalColumns": t.ncol,
+            "bStrict": t.strict === 1,
+            "columnNames": sqliteGetTableColumns(t.name)
+        });
+    }
+
+    return tables;
+}
