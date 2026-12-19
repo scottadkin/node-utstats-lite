@@ -937,9 +937,11 @@ ul{
 
 .weapon-icon{
 
-    max-width:100%;
+    max-width:64px;
     display:block;
     aspect-ratio: 2.66/1;
+    margin-left:auto;
+    margin-right:auto;
 }
 
 .vertical-text{
