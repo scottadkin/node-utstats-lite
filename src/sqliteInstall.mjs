@@ -1,4 +1,4 @@
-import { simpleQuery, sqliteBTableExists, sqliteGetTableColumns, sqliteGetTableForeignKeys } from "./database.mjs";
+import { simpleQuery, sqliteBTableExists, sqliteGetTableColumnsNames, sqliteGetTableForeignKeys } from "./database.mjs";
 import fs from "fs";
 import Message from "./message.mjs";
 import {createRandomString} from "./generic.mjs";
@@ -1479,7 +1479,7 @@ function updateRankingTables(){
         return;
     }
 
-    const existingColumns = sqliteGetTableColumns("nstats_rankings");
+    const existingColumns = sqliteGetTableColumnsNames("nstats_rankings");
 
     if(existingColumns.indexOf("map_id") !== -1){
         return;       
@@ -1503,7 +1503,7 @@ function dropServerGametypeTotalsColumns(){
 
         if(!sqliteBTableExists(table)) continue;
 
-        const currentColumns = sqliteGetTableColumns(table);
+        const currentColumns = sqliteGetTableColumnsNames(table);
 
         const toDelete = ["matches", "playtime", "first_match", "last_match"];
 

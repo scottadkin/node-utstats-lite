@@ -4389,6 +4389,7 @@ class AdminSQLiteBackupManager{
         this.bBackupInProgress = false;
         this.selectedBackup = "";
         this.bRestoreInProgress = false;
+        this.selectedTable = "";
 
         this.createTabs();
 
@@ -4410,6 +4411,7 @@ class AdminSQLiteBackupManager{
             {"display": "Saved Backups", "value": "saved-backups"},
             {"display": "Create Backup", "value": "create-backup"},
             {"display": "Restore From Backup", "value": "restore-from-backup"},
+            {"display": "Tables", "value": "tables"},
         ];
 
 
@@ -4495,6 +4497,8 @@ class AdminSQLiteBackupManager{
 
         if(this.mode !== "stats") return;
 
+        UIHeader(this.content, "Database Stats");
+
         new UIInfo(this.content, ["These are the current stats of your SQLite database."]);
 
         const basicRows = [
@@ -4547,7 +4551,7 @@ class AdminSQLiteBackupManager{
 
         if(this.mode !== "create-backup") return;
 
-
+        UIHeader(this.content, "Create Backup");
         new UIInfo(this.content, ["Create a backup of your database with SQLite's built in backup creation."]);
 
         const form = UIDiv("form");
@@ -4568,6 +4572,7 @@ class AdminSQLiteBackupManager{
 
         if(this.mode !== "saved-backups") return;
 
+        UIHeader(this.content, "Saved Backups");
         
         new UIInfo(this.content, [
             "These are the backups you currently have for your node-utstats-lite install.",
@@ -4691,6 +4696,8 @@ class AdminSQLiteBackupManager{
 
         if(this.mode !== "restore-from-backup") return;
 
+        UIHeader(this.content, "Restore From Backup");
+
         new UIInfo(this.content, ["Restore the database to a previous backed up state."]);
 
         const warning = UIDiv("error");
@@ -4731,7 +4738,73 @@ class AdminSQLiteBackupManager{
 
         form.append(row);
         this.content.append(form, this.selectedInfoElem);
+    }
 
+
+    getTableStats(target){
+
+        for(let i = 0; i < this.dbStats.sqliteStats.tableStats.length; i++){
+
+            const t = this.dbStats.sqliteStats.tableStats[i];
+
+            if(t.table === target) return t;
+        }
+        return null;
+    }
+
+    renderTables(){
+
+        if(this.mode !== "tables") return;
+
+        UIHeader(this.content, "Tables");
+        const form = UIDiv("form");
+
+        const tableOptions = this.dbStats.sqliteStats.tableStats.map((t) =>{
+            return {"display": t.table, "value": t.table};
+        });
+
+        if(tableOptions.length > 0 && this.selectedTable === ""){
+            this.selectedTable = tableOptions[0].value;
+        }
+
+        const selectRow = UIDiv("form-row");
+        selectRow.append(UILabel("Selected Table"));
+
+        new UISelect(selectRow, tableOptions, this.selectedTable, (e) =>{
+            this.selectedTable = e;
+            this.render();
+        });
+        form.append(selectRow);
+        this.content.append(form);
+
+        const stats = this.getTableStats(this.selectedTable);
+
+        if(stats === null){
+            new UINotification("error", "Failed To Get Table Stats", "stats is null")
+            return;
+        }
+
+        const columnsOptions = {
+            "headers": [
+                "Name", "Type", "Not NULL", "Default Value"
+            ].map((h) =>{
+                return {"display": h}
+            })
+        };
+
+
+        const columnRows = stats.info.columns.map((c) =>{
+            return [
+                {"display": c.name, "value": c.name.toLowerCase(), "className": "text-left"},
+                {"value": c.type},
+                {"display": UIStaticTrueFalse(c.notnull, true), "value": c.notnull, "bSkipTD": true},
+                {"value": c.dflt_value},
+
+
+            ]
+        });
+
+        new TESTUITable(this.content, columnsOptions, columnRows);
     }
 
     render(){
@@ -4742,6 +4815,7 @@ class AdminSQLiteBackupManager{
         this.renderCreateBackup();
         this.renderSavedBackups();
         this.renderRestoreFromBackup();
+        this.renderTables();
     }
 }
 

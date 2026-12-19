@@ -496,6 +496,10 @@ export function sqliteDeleteTable(tableName){
 
 export function sqliteGetTableColumns(table){
 
+    return simpleQuery(`PRAGMA table_info(${table})`); 
+}
+
+export function sqliteGetTableColumnsNames(table){
 
     const result = simpleQuery(`PRAGMA table_info(${table})`);
 
@@ -568,7 +572,7 @@ export function sqliteGetAllTablesAndColumnsNames(){
             "name": t.name,
             "totalColumns": t.ncol,
             "bStrict": t.strict === 1,
-            "columnNames": sqliteGetTableColumns(t.name)
+            "columns": sqliteGetTableColumns(t.name)
         });
     }
 
