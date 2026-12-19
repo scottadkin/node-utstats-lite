@@ -8600,3 +8600,75 @@ class UIPlayerProfileManager{
         }
     }
 }
+
+class AdminInstallHistory{
+
+    constructor(parent){
+
+        this.parent = document.querySelector(parent);
+
+        this.wrapper = UIDiv();
+        this.data = [];
+        
+        UIHeader(this.wrapper, "Installer History");
+
+        this.parent.append(this.wrapper);
+
+        this.loadData();
+    }
+
+    async loadData(){
+
+        try{
+
+            const req = await fetch("/admin", {
+                "headers": {"Content-type": "application/json"},
+                "method": "POST",
+                "body": JSON.stringify({"mode": "install-history"})
+            });
+
+            const res = await req.json();
+
+            if(res.error !== undefined) throw new Error(res.error);
+
+            this.data = res;
+
+            this.render();
+
+        }catch(err){
+            console.trace(err);
+            new UINotification("error", "Failed To Fetch Data", err.toString());
+        }
+    }
+
+    render(){
+        
+        const tableOptions = {
+            "headers": ["Version", "Started", "Ended", "Time Took", "Outcome", "Error Message"].map((h) =>{
+                return {"display": h}
+            })
+        };
+
+        const rows = this.data.map((d) =>{
+
+            let colorClass = "team-none";
+
+            if(d.outcome === "pass"){
+                colorClass = "team-green";
+            }else if(d.outcome === "fail"){
+                colorClass = "team-red";
+            }
+
+            return [
+                {"display": d.version, "value": d.version.toLowerCase()},
+                {"display": toDateString(d.start_date,TIME_ZONE), "value": d.start_date},
+                {"display": toDateString(d.end_date,TIME_ZONE), "value": d.end_date},
+                {"display": toPlaytime(d.time_took, true), "value": d.time_took},
+                {"display": d.outcome.toUpperCase(), "value": d.outcome.toLowerCase(), "className": colorClass},
+                {"display": d.error_message, "value": d.error_message.toLowerCase()},
+            ];
+        }); 
+
+        new TESTUITable(this.wrapper, tableOptions, rows);
+    }
+}

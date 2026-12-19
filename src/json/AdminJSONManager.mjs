@@ -10,6 +10,7 @@ import { getAllSettings as getAllSiteSettings, restoreAllPageSettings, restorePa
 import { getAllPagesLayout, restoreAllPageLayouts, restoreDefaultPageLayout, savePageLayoutChanges } from "../pageLayout.mjs";
 import { getAllSettings as getAllRankingSettings, updateRankingSettings, recalculateAllRankings} from "../rankings.mjs";
 import { 
+    adminGetInstallHistory,
     clearAllDataTables/*, createArchivedBackup, createDatabaseBackup*/, 
     createSQLiteBackup, getAllBackupsInfo, /*getAllDatabaseTableInfo, */
     getSQLiteBackups, getSQLiteStats, /*restoreDatabase*/ 
@@ -664,6 +665,12 @@ export default class AdminJSONManager{
             }else if(this.mode === "load-player-profile-history"){
 
                 const data = adminGetPlayerHistoryById(this.req.body.id);
+
+                return this.res.json(data);
+
+            }else if(this.mode === "install-history"){
+
+                const data = adminGetInstallHistory();
 
                 return this.res.json(data);
             }

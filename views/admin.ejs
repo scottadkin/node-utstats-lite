@@ -55,6 +55,11 @@ const modes = [
         "display": "Seasons Manager",
         "value": "seasons",
         "description": "Create a Season, Edit a Season, Delete a Season, Recalculate Season Stats, Toggle Automatic Seasons."
+    },
+    { 
+        "display": "Installer History",
+        "value": "install-history",
+        "description": "View info about each install/update of your node-utstats-lite website."
     }
 ];
 
@@ -144,6 +149,8 @@ function renderCategory(mode){
         %><script>new AdminPlayersManager("#root", <%- JSON.stringify(reqQuery) %>)</script><%
     }else if(mode === "seasons"){
         %><script>new AdminSeasonsManager("#root")</script><%
+    }else if(mode === "install-history"){
+        %><script>new AdminInstallHistory("#root")</script><%
     }   
 }
 

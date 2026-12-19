@@ -268,3 +268,9 @@ export async function restoreFromSQLiteBackup(backupName){
     await testChangeDatabase(`./data/${backupName}`);
     
 }
+
+
+export function adminGetInstallHistory(){
+
+    return simpleQuery(`SELECT * FROM nstats_install_history ORDER BY start_date DESC`);
+}
