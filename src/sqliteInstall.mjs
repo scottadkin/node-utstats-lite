@@ -14,6 +14,8 @@ import { ctfRecalculateAllPlayerTotals } from "./ctf.mjs";
 import { setAllBGametypeFlags } from "./matches.mjs";
 import { getAllSeasonIds, insertSeasonsSettings, updateSeasonUniqueCombinations, updateUniqueMatchCominationsPlayerCount } from "./seasons.mjs";
 import { bSkipInstallCTFLeagueRefresh } from "../config.mjs";
+import pkg from "../package.json" with {"type": "json"};
+
 
 const rankingsTableQuery = `CREATE TABLE IF NOT EXISTS nstats_rankings (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -65,7 +67,6 @@ export function createTableQueries(){
     
     
     const queries = [
-
         `CREATE TABLE IF NOT EXISTS nstats_pending_updates (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             match_id INTEGER NOT NULL,
@@ -1646,141 +1647,189 @@ function updatePlayerDamageTotalsTable(){
 
 }
 
+function addInstallHistoryGetRowId(){
+
+    simpleQuery(`INSERT INTO nstats_install_history VALUES(NULL,datetime('now', 'subsec'),'',?,'','',0)`, [pkg.version]);
+    const result = simpleQuery(`SELECT id FROM nstats_install_history ORDER BY id DESC LIMIT 1`);
+
+    if(result.length > 0) return result[0].id;
+
+    return null;
+}
+
+function updateInstallHistoryById(id, outcome, errorMessage){
+
+    simpleQuery(`UPDATE nstats_install_history 
+        SET end_date=datetime('now','subsec'), outcome=?,
+        error_message=?, 
+        time_took = unixepoch(datetime('now', 'subsec'), 'subsec') - unixepoch(start_date, 'subsec') 
+        WHERE id=?`, [outcome, errorMessage, id]);
+}
+
+function createInstallHistoryTable(){
+
+    if(sqliteBTableExists("nstats_install_history")) return;
+
+
+    simpleQuery(`CREATE TABLE IF NOT EXISTS nstats_install_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        start_date TEXT NOT NULL,
+        end_date TEXT NOT NULL,
+        version TEXT NOT NULL,
+        outcome TEXT NOT NULL,
+        error_message TEXT NOT NULL,  
+        time_took REAL NOT NULL
+    ) STRICT`);
+
+    
+}
+
 export function sqliteInstall(bOnlyCreateTables){
 
     new Message(`Node UTStats Lite - SQLite Installer Started`,"note");
 
-    //2.10.0 preview 5
-    updateRankingTables();
 
-    //2.10.0 preview 6// moved here in preview 7 as fix duplicatePlayerProfiles needs to new column
-    addColumnsToPlayerCTFLeague();
+    //we want this to be created first if it doesn't already exist
+    createInstallHistoryTable();
 
-    fixDuplicatePlayerProfiles();
-    dropServerGametypeTotalsColumns();
-    dropSeasonTotalsColumns();
-    //2.10.0 preview 6
-    addSeasonAutoColumn();
+    const installId = addInstallHistoryGetRowId();
+    try{
+        //2.10.0 preview 5
+        updateRankingTables();
 
-    //2.10.0 preview 8
-    updatePlayerDamageTotalsTable();
-    
+        //2.10.0 preview 6// moved here in preview 7 as fix duplicatePlayerProfiles needs to new column
+        addColumnsToPlayerCTFLeague();
 
-    const queries = createTableQueries("");
-    for(let i = 0; i < queries.length; i++){
+        fixDuplicatePlayerProfiles();
+        dropServerGametypeTotalsColumns();
+        dropSeasonTotalsColumns();
+        //2.10.0 preview 6
+        addSeasonAutoColumn();
 
-        new Message(`Attempting Query ${i + 1} out of ${queries.length}`,"note");
- 
-        simpleQuery(queries[i]);
-        new Message(`Query passed`,"pass");
-    }
-
-    //add index here incase the database was using an older rankings table layout
-    //otherwise will throw sql error for unknown column for map_id
-    simpleQuery(rankingsIndexQuery);
-
-   //2.7.0
-    updatePlayerCTFTotalsTable();
-    updatePlayerTotalsTable();
-    addColumn("nstats_match_players", "dom_caps", "INTEGER NOT NULL DEFAULT 0");
-
-    simpleQuery(`DROP TABLE IF EXISTS nstats_player_map_minute_averages`);
-
-    addColumn("nstats_matches", "absolute_time", `TEXT NOT NULL DEFAULT "1999.11.22.01.01.01.000.0"`);
-
-    //2.9.0
-    addBCTFBDOMMapGametypes();
-
-    //2.10.0
-    addSeasonColumnToMatches();
-    addSeasonColumnToPlayerTotals();
-    //await addSeasonColumnsToRankings();
-    addSeasonColumnToCTFLeague();
-
-    //2.6.0
-    updatePlayerWeaponTotalsTable();
-    //2.6.0 & 2.10.0
-    updateMapWeaponTotalsTable();
-
-
-    //2.10.0 preview 6
-    updateCTFLeagueSettingsTable();
-    
-    insertSeasonsSettings();
-
-    new Message("Inserting Default Rankings Settings", "note");
-    insertDefaultRankingSettings();
-    new Message("Inserting Default CTF League Settings", "note");
-    insertDefaultCTFLeagueSettings();
+        //2.10.0 preview 8
+        updatePlayerDamageTotalsTable();
         
-    new Message("Inserting Default Player Settings", "note");
-    installPlayerSettings();
 
-    new Message("Inserting Default Site Settings", "note");
-    cleanPageSettings();
-    new Message("Inserting Default Site Page Layout Settings", "note");
-    cleanDefaultPageLayouts();
+        const queries = createTableQueries("");
+        for(let i = 0; i < queries.length; i++){
 
-    new Message("Creating Default Logs Folder Settings", "note");
-    createDefaultLogsFolderSettings();
+            new Message(`Attempting Query ${i + 1} out of ${queries.length}`,"note");
+    
+            simpleQuery(queries[i]);
+            new Message(`Query passed`,"pass");
+        }
 
-    new Message("Creating JSON API Settings","note");
-    updateJSONApiSettings();
-
-    if(!bOnlyCreateTables){
-        setAllMapTotals();   
-    }
+        //add index here incase the database was using an older rankings table layout
+        //otherwise will throw sql error for unknown column for map_id
+        simpleQuery(rankingsIndexQuery);
 
     //2.7.0
-    new Message(`Calculating player totals.`,"note");
-    recalculateAllPlayerTotals();
+        updatePlayerCTFTotalsTable();
+        updatePlayerTotalsTable();
+        addColumn("nstats_match_players", "dom_caps", "INTEGER NOT NULL DEFAULT 0");
+
+        simpleQuery(`DROP TABLE IF EXISTS nstats_player_map_minute_averages`);
+
+        addColumn("nstats_matches", "absolute_time", `TEXT NOT NULL DEFAULT "1999.11.22.01.01.01.000.0"`);
+
+        //2.9.0
+        addBCTFBDOMMapGametypes();
+
+        //2.10.0
+        addSeasonColumnToMatches();
+        addSeasonColumnToPlayerTotals();
+        //await addSeasonColumnsToRankings();
+        addSeasonColumnToCTFLeague();
+
+        //2.6.0
+        updatePlayerWeaponTotalsTable();
+        //2.6.0 & 2.10.0
+        updateMapWeaponTotalsTable();
 
 
-    new Message(`Calculating player ctf totals`, "note");
-    ctfRecalculateAllPlayerTotals();
-    
-    //2.9.0
-    new Message(`Marking Gametypes And Maps as BCTF or BDOM`, "note");
-    setAllBGametypeFlags();
+        //2.10.0 preview 6
+        updateCTFLeagueSettingsTable();
+        
+        insertSeasonsSettings();
 
-    //2.10.0 preview 5
-    checkUniqueSeasonsMatchCombinations();
-    recalculateAllRankings();
-    //2.10.0 preview 5
-    if(!bAnyUniqueComboPlayerTotalsData()){
-        updateUniqueMatchCominationsPlayerCount();
+        new Message("Inserting Default Rankings Settings", "note");
+        insertDefaultRankingSettings();
+        new Message("Inserting Default CTF League Settings", "note");
+        insertDefaultCTFLeagueSettings();
+            
+        new Message("Inserting Default Player Settings", "note");
+        installPlayerSettings();
+
+        new Message("Inserting Default Site Settings", "note");
+        cleanPageSettings();
+        new Message("Inserting Default Site Page Layout Settings", "note");
+        cleanDefaultPageLayouts();
+
+        new Message("Creating Default Logs Folder Settings", "note");
+        createDefaultLogsFolderSettings();
+
+        new Message("Creating JSON API Settings","note");
+        updateJSONApiSettings();
+
+        if(!bOnlyCreateTables){
+            setAllMapTotals();   
+        }
+
+        //2.7.0
+        new Message(`Calculating player totals.`,"note");
+        recalculateAllPlayerTotals();
+
+
+        new Message(`Calculating player ctf totals`, "note");
+        ctfRecalculateAllPlayerTotals();
+        
+        //2.9.0
+        new Message(`Marking Gametypes And Maps as BCTF or BDOM`, "note");
+        setAllBGametypeFlags();
+
+        //2.10.0 preview 5
+        checkUniqueSeasonsMatchCombinations();
+        recalculateAllRankings();
+        //2.10.0 preview 5
+        if(!bAnyUniqueComboPlayerTotalsData()){
+            updateUniqueMatchCominationsPlayerCount();
+        }
+
+        new Message(`Checking for map image thumbnail settings`, "note");
+
+        createThumbnailSettings();
+
+        if(!fs.existsSync("./salt.mjs")){
+
+            new Message(`Creating password salt`,"note");
+
+            const seed = createRandomString(10000);
+            const fileContents = `export const salt = \`${seed}\`;`;
+
+            fs.writeFileSync("./salt.mjs", fileContents);
+        }
+
+        if(!fs.existsSync("./secret.mjs")){
+
+            new Message(`Creating session secret`, "note");
+            const seed2 = createRandomString(2048);
+            const fileContents2 = `export const SESSION_SECRET = \`${seed2}\`;`;
+            fs.writeFileSync("./secret.mjs", fileContents2);
+        }
+
+
+        if(!bSkipInstallCTFLeagueRefresh){
+
+            new Message("Refreshing CTF league tables");
+            ctfLeagueRefreshAllLeagueTables();
+        }
+
+        updateInstallHistoryById(installId, "pass", "");
+        simpleQuery("VACUUM");
+
+    }catch(err){
+        updateInstallHistoryById(installId, "fail", err.toString());
+        console.trace(err);
     }
-
-    new Message(`Checking for map image thumbnail settings`, "note");
-
-    createThumbnailSettings();
-
-    if(!fs.existsSync("./salt.mjs")){
-
-        new Message(`Creating password salt`,"note");
-
-        const seed = createRandomString(10000);
-        const fileContents = `export const salt = \`${seed}\`;`;
-
-        fs.writeFileSync("./salt.mjs", fileContents);
-    }
-
-    if(!fs.existsSync("./secret.mjs")){
-
-        new Message(`Creating session secret`, "note");
-        const seed2 = createRandomString(2048);
-        const fileContents2 = `export const SESSION_SECRET = \`${seed2}\`;`;
-        fs.writeFileSync("./secret.mjs", fileContents2);
-    }
-
-
-    if(!bSkipInstallCTFLeagueRefresh){
-
-        new Message("Refreshing CTF league tables");
-        ctfLeagueRefreshAllLeagueTables();
-    }
-
-
-    simpleQuery("VACUUM");
 
 }

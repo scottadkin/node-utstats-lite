@@ -14,7 +14,9 @@
     "utstats",
     "unreal",
     "tournament",
-    "node"
+    "node",
+    "ut99",
+    "ut"
   ],
   "author": "Scott Adkin",
   "license": "ISC",
