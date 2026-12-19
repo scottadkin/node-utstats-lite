@@ -1164,8 +1164,13 @@ class UIBasicMouseOver{
 
 
         if(content !== null){
+
             const contentElem = UIDiv("basic-mouse-over-content");
-            contentElem.append(content);
+            if(!Array.isArray(content)){
+                contentElem.append(content);
+            }else{
+                contentElem.append(...content);
+            }
             this.wrapper.append(contentElem);
         }
 

@@ -75,13 +75,21 @@ function createAverageCompareTD(averageValue, value, bForceDecPlaces){
 
     const icon = UIAveragesCompareIcon(averageValue, value);
 
+    let string = "";
+    let testContent = [];
+
+    let offset = (value - averageValue).toFixed(2);
+
     if(averageValue < value){
-        icon.title = `Above player's average of ${averageValue.toFixed(2)}`;
+
+        testContent = [`Above player's average of `, UIB(averageValue.toFixed(2)),  UISpan(` (+${offset})`, "compare-up-font")];
+
     }else if(averageValue > value){
 
-        icon.title = `Below player's average of ${averageValue.toFixed(2)}`;
+        testContent = [`Below player's average of `, UIB(averageValue.toFixed(2)),  UISpan(` (${offset})`, "compare-down-font")];
+
     }else{
-        icon.title = "Matches player's average";
+        testContent = ["Matches player's average"];
     }
 
 
@@ -89,6 +97,8 @@ function createAverageCompareTD(averageValue, value, bForceDecPlaces){
     
 
     const elem = document.createElement("td");
+
+    const test = new UIBasicMouseOver(elem, null, testContent);
 
     elem.append(value, icon);
     return elem;
@@ -284,7 +294,9 @@ class MatchFragsSummary{
                     "display": MMSS(p.time_on_server), 
                     "className": `playtime`
                 },
-                {"value": p.score, "display": createAverageCompareTD(averages?.avg_score ?? -999, p.score), "bSkipTD": true},
+                {
+                    "value": p.score, 
+                    "display": createAverageCompareTD(averages?.avg_score ?? -999, p.score), "bSkipTD": true},
                 {"value": p.frags, "display": createAverageCompareTD(averages?.avg_frags ?? -999, p.frags), "bSkipTD": true }, 
                 {"value": p.kills, "display": createAverageCompareTD(averages?.avg_kills ?? -999, p.kills), "bSkipTD": true },
                 {"value": p.deaths, "display": createAverageCompareTD(averages?.avg_deaths ?? -999, p.deaths), "bSkipTD": true },
