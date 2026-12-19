@@ -1,4 +1,4 @@
-import { simpleQuery, sqliteBTableExists, sqliteGetTableColumnsNames, sqliteGetTableForeignKeys } from "./database.mjs";
+import { simpleQuery, sqliteBTableExists, sqliteBTableHaveColumn, sqliteGetTableColumnsNames, sqliteGetTableForeignKeys } from "./database.mjs";
 import fs from "fs";
 import Message from "./message.mjs";
 import {createRandomString} from "./generic.mjs";
@@ -730,7 +730,12 @@ export function createTableQueries(){
                 epm_flag_return_mid REAL NOT NULL,
                 epm_flag_return_enemy_base REAL NOT NULL,
                 epm_flag_return_save REAL NOT NULL,
-                season_id INTEGER NOT NULL DEFAULT 0
+                season_id INTEGER NOT NULL DEFAULT 0,
+                carry_time REAL NOT NULL DEFAULT 0,
+                carry_time_min REAL NOT NULL DEFAULT 0,
+                carry_time_avg REAL NOT NULL DEFAULT 0,
+                carry_time_max REAL NOT NULL DEFAULT 0
+                
             ) STRICT`,
             `DROP INDEX IF EXISTS nptc_pgm_idx`,
             `DROP INDEX IF EXISTS nptc_psgm_idx`,
@@ -1192,6 +1197,17 @@ function updatePlayerCTFTotalsTable(){
 
         addColumn(table, c, "REAL NOT NULL DEFAULT 0");
     }
+
+
+    //2.10.0 preview 9
+
+    if(sqliteBTableHaveColumn(table, "carry_time")) return;
+    
+    new Message(`Adding new columns to ${table}(2.10.0 preview 9)`,"note");
+    addColumn(table, "carry_time", "REAL NOT NULL DEFAULT 0");
+    addColumn(table, "carry_time_min", "REAL NOT NULL DEFAULT 0");
+    addColumn(table, "carry_time_avg", "REAL NOT NULL DEFAULT 0");
+    addColumn(table, "carry_time_max", "REAL NOT NULL DEFAULT 0");
 }
 
 
@@ -1684,6 +1700,7 @@ function createInstallHistoryTable(){
     
 }
 
+
 export function sqliteInstall(bOnlyCreateTables){
 
     new Message(`Node UTStats Lite - SQLite Installer Started`,"note");
@@ -1723,8 +1740,9 @@ export function sqliteInstall(bOnlyCreateTables){
         //otherwise will throw sql error for unknown column for map_id
         simpleQuery(rankingsIndexQuery);
 
-    //2.7.0
+        //2.7.0 & 2.10.0 preview 9
         updatePlayerCTFTotalsTable();
+        //2.7.0
         updatePlayerTotalsTable();
         addColumn("nstats_match_players", "dom_caps", "INTEGER NOT NULL DEFAULT 0");
 

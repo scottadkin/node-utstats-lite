@@ -197,8 +197,13 @@ function insertPlayerTotals(data){
         "epm_flag_return_mid",
         "epm_flag_return_enemy_base",
         "epm_flag_return_save",
-        "season_id"
+        "season_id",
+        "carry_time",
+        "carry_time_min",
+        "carry_time_avg",
+        "carry_time_max"
     ];
+
 
     const insertVars = [];
 
@@ -330,8 +335,10 @@ function createTotalsForPTQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
     ${totals.flag_return_save} / ${totalMatches} as avg_flag_return_save,
     SUM(playtime) as playtime,
 
-    MIN(flag_carry_time_min) as flag_carry_time_min,
-    MAX(flag_carry_time_max) as flag_carry_time_max,
+    MIN(flag_carry_time_min) as carry_time_min,
+    MAX(flag_carry_time_max) as carry_time_max,
+    SUM(flag_carry_time) as carry_time,
+    AVG(flag_carry_time) as carry_time_avg,
     SUM(total_matches) as total_matches
     FROM pt GROUP BY player_id${(bGroupSeasons)? ",season_id": ""}${(bGroupGametypes) ? ",gametype_id" : ""}${(bGroupMaps) ? ",map_id" : ""}`;
 }
@@ -1431,7 +1438,6 @@ export function ctfRecalculateAllPlayerTotals(){
     try{
 
         const sumString = createSumQueryString("totals");
-
 
         const query = `WITH pt AS MATERIALIZED (SELECT c.player_id,
             c.gametype_id,
