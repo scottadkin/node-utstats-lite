@@ -4812,7 +4812,7 @@ class AdminSQLiteBackupManager{
         const test = document.createElement("textarea");
         test.className = "select-all";
 
-        const names = stats.info.columns.map((c) => { return c.name});
+        const names = stats.info.columns.map((c) => { return `"${c.name}"`});
         test.append(names.toString().replaceAll(",", ", "));
 
         this.content.append(test);

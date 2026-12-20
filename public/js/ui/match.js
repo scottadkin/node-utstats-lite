@@ -67,8 +67,7 @@ function renderBasicInfo(parent, data, players){
 }
 
 
-function createAverageCompareTD(averageValue, value, bForceDecPlaces){
-
+function createAverageCompareTD(averageValue, value, bForceDecPlaces, className, formatValueCallback){
 
     averageValue = parseFloat(averageValue);
     value = parseFloat(value);
@@ -80,13 +79,21 @@ function createAverageCompareTD(averageValue, value, bForceDecPlaces){
 
     let offset = (value - averageValue).toFixed(2);
 
+    let avgValueDisplay = averageValue;
+
+    if(formatValueCallback !== undefined){
+        avgValueDisplay = formatValueCallback(averageValue);
+    }else{
+        avgValueDisplay = averageValue.toFixed(2);
+    }
+
     if(averageValue < value){
 
-        testContent = [`Above player's average of `, UIB(averageValue.toFixed(2)),  UISpan(` (+${offset})`, "compare-up-font")];
+        testContent = [`Above player's average of `, UIB(avgValueDisplay),  UISpan(` (+${offset})`, "compare-up-font")];
 
     }else if(averageValue > value){
 
-        testContent = [`Below player's average of `, UIB(averageValue.toFixed(2)),  UISpan(` (${offset})`, "compare-down-font")];
+        testContent = [`Below player's average of `, UIB(avgValueDisplay),  UISpan(` (${offset})`, "compare-down-font")];
 
     }else{
         testContent = ["Matches player's average"];
@@ -98,7 +105,16 @@ function createAverageCompareTD(averageValue, value, bForceDecPlaces){
 
     const elem = document.createElement("td");
 
+    //null or undefined
+    if(className != undefined){
+        elem.className = className;
+    }
+
     const test = new UIBasicMouseOver(elem, null, testContent);
+
+    if(formatValueCallback !== undefined){
+        value = formatValueCallback(value);
+    }
 
     elem.append(value, icon);
     return elem;
@@ -296,14 +312,14 @@ class MatchFragsSummary{
                 },
                 {
                     "value": p.score, 
-                    "display": createAverageCompareTD(averages?.avg_score ?? -999, p.score), "bSkipTD": true},
-                {"value": p.frags, "display": createAverageCompareTD(averages?.avg_frags ?? -999, p.frags), "bSkipTD": true }, 
-                {"value": p.kills, "display": createAverageCompareTD(averages?.avg_kills ?? -999, p.kills), "bSkipTD": true },
-                {"value": p.deaths, "display": createAverageCompareTD(averages?.avg_deaths ?? -999, p.deaths), "bSkipTD": true },
+                    "display": createAverageCompareTD(averages?.avg_score ?? -999, p.score, false), "bSkipTD": true},
+                {"value": p.frags, "display": createAverageCompareTD(averages?.avg_frags ?? -999, p.frags, false), "bSkipTD": true }, 
+                {"value": p.kills, "display": createAverageCompareTD(averages?.avg_kills ?? -999, p.kills, false), "bSkipTD": true },
+                {"value": p.deaths, "display": createAverageCompareTD(averages?.avg_deaths ?? -999, p.deaths, false), "bSkipTD": true },
                 {"display": net, "value": p.kills - p.deaths},
-                {"value": p.suicides, "display": createAverageCompareTD(averages?.avg_suicides ?? -999, p.suicides), "bSkipTD": true},
-                {"value": p.team_kills, "display": createAverageCompareTD(averages?.avg_team_kills ?? -999, p.team_kills), "bSkipTD": true},
-                {"value": p.headshots, "display": createAverageCompareTD(averages?.avg_headshots ?? -999, p.headshots), "bSkipTD": true},
+                {"value": p.suicides, "display": createAverageCompareTD(averages?.avg_suicides ?? -999, p.suicides, false), "bSkipTD": true},
+                {"value": p.team_kills, "display": createAverageCompareTD(averages?.avg_team_kills ?? -999, p.team_kills, false), "bSkipTD": true},
+                {"value": p.headshots, "display": createAverageCompareTD(averages?.avg_headshots ?? -999, p.headshots, false), "bSkipTD": true},
                 {"value": p.efficiency, "display": `${p.efficiency.toFixed(2)}%` },
                 {"value": p.ttl, "display": MMSS(p.ttl), "className": "playtime"}
             ]
@@ -1417,26 +1433,37 @@ class MatchCTFSummary{
 
                 for(let z = 0; z < dataKeys.length; z++){
 
-                    totals[dataKeys[z]] += p[dataKeys[z]];
+                    const key = dataKeys[z];
 
-                    const value = (dataKeys[z] !== "times_held") ? p[dataKeys[z]] : p.flag_taken + p.flag_pickup;
+                    totals[dataKeys[z]] += p[key];
+
+                    const value = (key !== "times_held") ? p[key] : p.flag_taken + p.flag_pickup;
 
                     let avgValue = 0;
 
-                    if(dataKeys[z] !== "times_held" && playtimeTypes.indexOf(dataKeys[z]) === -1){
+                    if(key !== "times_held" && playtimeTypes.indexOf(key) === -1){
 
-                        avgValue =  avg[`avg_${dataKeys[z]}`] ?? 0;
-
-                      
+                        avgValue =  avg[`avg_${key}`] ?? 0;
 
                     }else{
                         avgValue = (avg?.[`avg_flag_taken`] ?? 0) + (avg?.[`avg_flag_pickup`] ?? 0);
                     }
 
-                    if(playtimeTypes.indexOf(dataKeys[z]) === -1){
-                        row.push({"value": p[dataKeys[z]], "bSkipTD": true, "display": createAverageCompareTD(avgValue, value)});
+                    if(playtimeTypes.indexOf(key) === -1){
+                        row.push({"value": p[key], "bSkipTD": true, "display": createAverageCompareTD(avgValue, value, false)});
                     }else{
-                        row.push({"value": p[dataKeys[z]], "display": toPlaytime(p[dataKeys[z]], true), "className": "playtime"});
+
+                        if(key === "flag_carry_time" || key === "flag_carry_time_avg" || key === "flag_carry_time_min" || key === "flag_carry_time_max"){
+                            row.push({
+                                "value": p[key], 
+                                "bSkipTD": true, 
+                                "display": createAverageCompareTD(avgValue, value, false, "playtime", (v) => { return toPlaytime(v, true)})
+                            });
+                        }else{
+                            row.push({"value": p[key], "display": toPlaytime(p[key], true), "className": "playtime"});
+                        }
+
+                        
                     }
                 }
 
@@ -1548,6 +1575,84 @@ class MatchCTFSummary{
         }
     }
 }
+
+/*
+class MatchCTFSummary{
+
+    constructor(parent, matchBasicInfo, data, players, playerAverages){
+
+
+        this.parent = document.querySelector(parent);
+        this.matchBasicInfo = matchBasicInfo;
+        this.data = data;
+        this.players = players;
+        this.playerAverages = playerAverages;
+        this.mode = "general";
+
+        this.wrapper = UIDiv();
+        this.parent.append(this.wrapper);
+        UIHeader(this.wrapper, "Capture The Flag Summary");
+        console.log(this);
+
+        this.createTabs();
+
+        this.render();
+
+    }
+
+    createTabs(){
+
+        this.tabs = new UITabs(this.wrapper, [
+            {"display": "General", "value": "general"},
+            {"display": "Returns", "value": "returns"},
+            {"display": "Carry Time", "value": "carry time"},
+            {"display": "Player Match Records", "value": "records"},
+        ]);
+
+
+        this.tabs.wrapper.addEventListener("tabChanged", (e) =>{
+
+            this.mode = e.detail.newTab;
+            this.render();
+        });
+    }
+
+    renderGeneralTable(){
+
+        const dataKeys = {
+            "flag_taken": "Taken", 
+            "flag_pickup": "Pickup", 
+            "flag_drop": "Drop",
+            "flag_assist": "Assist", 
+            "flag_cover": "Cover", 
+            "flag_seal": "Seal", 
+            "flag_cap": "Capture", 
+            "flag_kill": "Kill", 
+            "flag_return": "Return", 
+            "flag_carry_time": "Carry Time"
+        };
+
+        const headers = Object.values(dataKeys).map((h) => { return {"display": h}});
+
+        headers.unshift({"display": "Player"});
+
+        const rows = [];
+
+        this.table.updateRows([], headers);
+          
+    }
+
+    render(){
+
+        if(this.table === undefined){
+            this.table = new TESTUITable(this.wrapper, {}, []);
+        }
+
+        this.renderGeneralTable();
+
+    }
+
+}*/
 
 class CTFCaps{
 

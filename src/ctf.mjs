@@ -54,9 +54,9 @@ const PLAYER_PROFILE_CTF_COLUMNS = [
     "epm_flag_return_enemy_base",
     "epm_flag_return_save",
     "carry_time",
-    "carry_time_min",
-    "carry_time_avg",
-    "carry_time_max"
+    "min_carry_time",
+    "avg_carry_time",
+    "max_carry_time"
     
 ];
 
@@ -203,9 +203,9 @@ function insertPlayerTotals(data){
         "epm_flag_return_save",
         "season_id",
         "carry_time",
-        "carry_time_min",
-        "carry_time_avg",
-        "carry_time_max"
+        "min_carry_time",
+        "avg_carry_time",
+        "max_carry_time"
     ];
 
 
@@ -339,10 +339,10 @@ function createTotalsForPTQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
     ${totals.flag_return_save} / ${totalMatches} as avg_flag_return_save,
     SUM(playtime) as playtime,
 
-    MIN(flag_carry_time_min) as carry_time_min,
-    MAX(flag_carry_time_max) as carry_time_max,
+    MIN(flag_carry_time_min) as min_carry_time,
+    MAX(flag_carry_time_max) as max_carry_time,
     SUM(flag_carry_time) as carry_time,
-    AVG(flag_carry_time) as carry_time_avg,
+    AVG(flag_carry_time) as avg_carry_time,
     SUM(total_matches) as total_matches
     FROM pt GROUP BY player_id${(bGroupSeasons)? ",season_id": ""}${(bGroupGametypes) ? ",gametype_id" : ""}${(bGroupMaps) ? ",map_id" : ""}`;
 }
@@ -1355,7 +1355,7 @@ export function getCTFPlayersAverages(playerIds, gametypeId, mapId, seasonId){
         if(i < columns.length - 1) query += `,`;
     }
 
-    query += `,carry_time,carry_time_min,carry_time_avg,carry_time_max`
+    query += `,carry_time,min_carry_time,avg_carry_time,max_carry_time`
 
 
 
@@ -1487,6 +1487,7 @@ export function ctfRecalculateAllPlayerTotals(){
     }catch(err){
 
         simpleQuery("ROLLBACK");
+        console.trace(err);
     }
 
 }

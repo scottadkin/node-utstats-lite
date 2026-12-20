@@ -1583,9 +1583,7 @@ section{
     user-select: none;
 }
 
-.select-all{
-    user-select: all;
-}
+
 
 .compare-up-font{
     color:rgb(17, 185, 17);
@@ -1600,4 +1598,8 @@ textarea{
     width:100%;
     padding:5px;
     line-height:2;
+}
+
+.select-all{
+    user-select: all;
 }

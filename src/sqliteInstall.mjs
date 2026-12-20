@@ -732,9 +732,9 @@ export function createTableQueries(){
                 epm_flag_return_save REAL NOT NULL,
                 season_id INTEGER NOT NULL DEFAULT 0,
                 carry_time REAL NOT NULL DEFAULT 0,
-                carry_time_min REAL NOT NULL DEFAULT 0,
-                carry_time_avg REAL NOT NULL DEFAULT 0,
-                carry_time_max REAL NOT NULL DEFAULT 0
+                min_carry_time REAL NOT NULL DEFAULT 0,
+                avg_carry_time REAL NOT NULL DEFAULT 0,
+                max_carry_time REAL NOT NULL DEFAULT 0
                 
             ) STRICT`,
             `DROP INDEX IF EXISTS nptc_pgm_idx`,
@@ -1205,9 +1205,9 @@ function updatePlayerCTFTotalsTable(){
     
     new Message(`Adding new columns to ${table}(2.10.0 preview 9)`,"note");
     addColumn(table, "carry_time", "REAL NOT NULL DEFAULT 0");
-    addColumn(table, "carry_time_min", "REAL NOT NULL DEFAULT 0");
-    addColumn(table, "carry_time_avg", "REAL NOT NULL DEFAULT 0");
-    addColumn(table, "carry_time_max", "REAL NOT NULL DEFAULT 0");
+    addColumn(table, "min_carry_time", "REAL NOT NULL DEFAULT 0");
+    addColumn(table, "avg_carry_time", "REAL NOT NULL DEFAULT 0");
+    addColumn(table, "max_carry_time", "REAL NOT NULL DEFAULT 0");
 
 }
 
