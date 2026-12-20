@@ -1583,6 +1583,9 @@ section{
     user-select: none;
 }
 
+.select-all{
+    user-select: all;
+}
 
 .compare-up-font{
     color:rgb(17, 185, 17);
@@ -1590,4 +1593,11 @@ section{
 
 .compare-down-font{
     color:red;
+}
+
+textarea{
+    background-color:var(--bg-color-mid);
+    width:100%;
+    padding:5px;
+    line-height:2;
 }

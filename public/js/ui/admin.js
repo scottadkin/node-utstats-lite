@@ -4384,7 +4384,7 @@ class AdminSQLiteBackupManager{
         this.parent = document.querySelector(parent);
 
         this.wrapper = UIDiv();
-        this.mode = "stats";
+        this.mode = "tables";
 
         this.bBackupInProgress = false;
         this.selectedBackup = "";
@@ -4445,7 +4445,6 @@ class AdminSQLiteBackupManager{
             if(res.error !== undefined) throw new Error(res.error);
 
             this.dbStats = res;
-            console.log(this.dbStats);
 
             this.render();
 
@@ -4759,6 +4758,8 @@ class AdminSQLiteBackupManager{
         UIHeader(this.content, "Tables");
         const form = UIDiv("form");
 
+       
+
         const tableOptions = this.dbStats.sqliteStats.tableStats.map((t) =>{
             return {"display": t.table, "value": t.table};
         });
@@ -4784,6 +4785,8 @@ class AdminSQLiteBackupManager{
             return;
         }
 
+        new UIInfo(form, [UIUnorderedList([`Total Rows: ${stats.rows}`])]);
+
         const columnsOptions = {
             "bNoSort": true,
             "headers": [
@@ -4798,12 +4801,21 @@ class AdminSQLiteBackupManager{
             return [
                 {"display": c.name, "value": c.name.toLowerCase(), "className": "text-left"},
                 {"value": c.type},
-                {"display": UIStaticTrueFalse(c.notnull, true), "value": c.notnull, "bSkipTD": true},
+                {"display": (c.notnull === 1).toString().toUpperCase(), "value": c.notnull},
                 {"value": c.dflt_value},
             ]
         });
 
         new TESTUITable(this.content, columnsOptions, columnRows);
+
+        UIHeader(this.content, "Column List");
+        const test = document.createElement("textarea");
+        test.className = "select-all";
+
+        const names = stats.info.columns.map((c) => { return c.name});
+        test.append(names.toString().replaceAll(",", ", "));
+
+        this.content.append(test);
     }
 
     render(){

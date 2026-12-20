@@ -1208,6 +1208,7 @@ function updatePlayerCTFTotalsTable(){
     addColumn(table, "carry_time_min", "REAL NOT NULL DEFAULT 0");
     addColumn(table, "carry_time_avg", "REAL NOT NULL DEFAULT 0");
     addColumn(table, "carry_time_max", "REAL NOT NULL DEFAULT 0");
+
 }
 
 

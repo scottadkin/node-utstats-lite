@@ -1271,6 +1271,8 @@ class MatchCTFSummary{
         this.playerAverages = playerAverages;
         this.data = data;
 
+        console.log(this.playerAverages);
+
         this.parent = document.querySelector(parent);
 
         this.wrapper = UIDiv();
@@ -1358,7 +1360,6 @@ class MatchCTFSummary{
                 {"display": "Totals"},
             ]
         }
-
 
         for(let i = 0; i < dataKeys.length; i++){
 

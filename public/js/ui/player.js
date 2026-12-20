@@ -1037,6 +1037,15 @@ class PlayerCTFSummary{
             row.push({"display": value, "value": data[key]});
         }
 
+        if(type === "totals"){
+            row.push({"display": MMSS(data.carry_time), "value": data.carry_time});
+        }else if(type === "avg"){
+            row.push({"display": toPlaytime(data.carry_time_avg, true), "value": data.carry_time_avg, "className": "playtime"});
+        }else{
+            //lazy
+            row.push({"display": "N/A", "value": 0});
+        }
+
         return row;
     }
 
@@ -1083,8 +1092,9 @@ class PlayerCTFSummary{
         const generalHeaders = [
             "Gametype", "Matches", "Taken", "Pickup",
             "Drop", "Assist", "Cover", "Seal", "Capture",
-            "Kill", "Return"
+            "Kill", "Return", "Carry Time"
         ];
+        
 
         const returnHeaders = [
             "Gametype", "Matches", "Return", "Return Home Base", "Return Mid",

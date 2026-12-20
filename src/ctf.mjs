@@ -52,7 +52,11 @@ const PLAYER_PROFILE_CTF_COLUMNS = [
     "epm_flag_return_base",
     "epm_flag_return_mid",
     "epm_flag_return_enemy_base",
-    "epm_flag_return_save"
+    "epm_flag_return_save",
+    "carry_time",
+    "carry_time_min",
+    "carry_time_avg",
+    "carry_time_max"
     
 ];
 
@@ -1338,7 +1342,7 @@ export function getCTFPlayersAverages(playerIds, gametypeId, mapId, seasonId){
         "flag_return_base",
         "flag_return_mid",
         "flag_return_enemy_base",
-        "flag_return_save"
+        "flag_return_save",
     ];
 
     let query = `SELECT player_id,playtime,total_matches,`;
@@ -1350,6 +1354,9 @@ export function getCTFPlayersAverages(playerIds, gametypeId, mapId, seasonId){
         query += `max_${c},avg_${c},epm_${c}`;
         if(i < columns.length - 1) query += `,`;
     }
+
+    query += `,carry_time,carry_time_min,carry_time_avg,carry_time_max`
+
 
 
     query += ` FROM nstats_player_totals_ctf WHERE player_id IN (?) AND gametype_id=? AND map_id=? AND season_id=?`;
