@@ -132,7 +132,7 @@ export function getMatchData(matchId, bReturnJSON){
     
     const query = `SELECT player_id,flag_taken,flag_pickup,flag_drop,flag_assist,flag_cover,
     flag_seal,flag_cap,flag_kill,flag_return,flag_return_base,flag_return_mid,flag_return_enemy_base,
-    flag_return_save,flag_carry_time,flag_carry_time_min,flag_carry_time_max
+    flag_return_save,flag_carry_time,flag_carry_time_min,flag_carry_time_max,flag_held
     FROM nstats_match_ctf WHERE match_id=?`;
 
     const result = simpleQuery(query, [matchId]);

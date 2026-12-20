@@ -12,7 +12,7 @@ export async function renderSeasonMatchPage(req, res){
 
         if(matchId === null) throw new Error(`MatchId was not supplied`);
 
-        const timeZone = await getSiteWideTimeZone();
+        const timeZone = getSiteWideTimeZone();
         let desc = `Match Doesn't Exist - Node UTStats Lite`;
 
         const seasonId = res.locals.season;

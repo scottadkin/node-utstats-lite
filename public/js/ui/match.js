@@ -1287,8 +1287,6 @@ class MatchCTFSummary{
         this.playerAverages = playerAverages;
         this.data = data;
 
-        console.log(this.playerAverages);
-
         this.parent = document.querySelector(parent);
 
         this.wrapper = UIDiv();
@@ -1441,30 +1439,34 @@ class MatchCTFSummary{
 
                     let avgValue = 0;
 
+
                     if(playtimeTypes.indexOf(key) === -1){
-
-
-
                         avgValue =  avg[`avg_${key}`] ?? 0;
+                    }else{
 
-                        console.log(key, avgValue, p[key]);
-
-                    }/*else{
-                        avgValue = (avg?.[`avg_flag_taken`] ?? 0) + (avg?.[`avg_flag_pickup`] ?? 0);
-                    }*/
+                        if(key === "flag_carry_time"){
+                            avgValue = avg[`avg_carry_time`];
+                        }else if(key === "flag_carry_time_max"){
+                            avgValue = avg[`max_carry_time`];
+                        }else if(key === "flag_carry_time_avg"){
+                            avgValue = avg["avg_carry_time_single"];
+                        }
+                    }
 
                     if(playtimeTypes.indexOf(key) === -1){
-                        row.push({"value": p[key], "bSkipTD": true, "display": createAverageCompareTD(avgValue, value, false)});
+                        row.push({value, "bSkipTD": true, "display": createAverageCompareTD(avgValue, value, false)});
                     }else{
 
                         if(key === "flag_carry_time" || key === "flag_carry_time_avg" || key === "flag_carry_time_min" || key === "flag_carry_time_max"){
+                            
                             row.push({
-                                "value": p[key], 
+                                value, 
                                 "bSkipTD": true, 
                                 "display": createAverageCompareTD(avgValue, value, false, "playtime", (v) => { return toPlaytime(v, true)})
                             });
+
                         }else{
-                            row.push({"value": p[key], "display": toPlaytime(p[key], true), "className": "playtime"});
+                            row.push({value, "display": toPlaytime(value, true), "className": "playtime"});
                         }
 
                         
@@ -1485,7 +1487,7 @@ class MatchCTFSummary{
     renderGeneralCTFTab(){
 
         let headers = [
-            "Player", "Taken", "Pickup", "Drop", "Assist", "Cover", 
+            "Player", "Taken", "Pickup", "Held", "Drop", "Assist", "Cover", 
             "Seal", "Capture", "Kill", "Return", "Carry Time"
         ];
 
@@ -1494,6 +1496,7 @@ class MatchCTFSummary{
         const dataKeys = [
             "flag_taken",
             "flag_pickup",
+            "flag_held",
             "flag_drop",
             "flag_assist",
             "flag_cover",
