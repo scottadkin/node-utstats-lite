@@ -56,7 +56,12 @@ const PLAYER_PROFILE_CTF_COLUMNS = [
     "carry_time",
     "min_carry_time",
     "avg_carry_time",
-    "max_carry_time"
+    "max_carry_time",
+    "flag_held",
+    "max_flag_held",
+    "avg_flag_held",
+    "epm_flag_held"
+    
     
 ];
 
@@ -205,7 +210,12 @@ function insertPlayerTotals(data){
         "carry_time",
         "min_carry_time",
         "avg_carry_time",
-        "max_carry_time"
+        "avg_carry_time_single",
+        "max_carry_time",
+        "flag_held",
+        "max_flag_held",
+        "avg_flag_held",
+        "epm_flag_held"
     ];
 
 
@@ -268,6 +278,9 @@ function createSumQueryString(type){
         }
 
     }
+
+    sumString += `SUM(flag_taken) + SUM(flag_pickup) as flag_held,`;
+    sumString += `MAX(flag_taken) + MAX(flag_pickup) as max_flag_held,`;
 
     return sumString;
 }
@@ -342,7 +355,12 @@ function createTotalsForPTQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
     MIN(flag_carry_time_min) as min_carry_time,
     MAX(flag_carry_time_max) as max_carry_time,
     SUM(flag_carry_time) as carry_time,
-    AVG(flag_carry_time) as avg_carry_time,
+    SUM(flag_carry_time) / ${totalMatches} as avg_carry_time,
+    COALESCE(SUM(flag_carry_time) / NULLIF(SUM(flag_taken) + SUM(flag_pickup), 0), 0) as avg_carry_time_single,
+    SUM(flag_held) as flag_held,
+    MAX(max_flag_held) as max_flag_held,
+    SUM(flag_held) / ${totalMatches} as avg_flag_held,
+    COALESCE(SUM(flag_held) / ${minutes}, 0) as epm_flag_held,
     SUM(total_matches) as total_matches
     FROM pt GROUP BY player_id${(bGroupSeasons)? ",season_id": ""}${(bGroupGametypes) ? ",gametype_id" : ""}${(bGroupMaps) ? ",map_id" : ""}`;
 }
@@ -1438,6 +1456,7 @@ export function ctfRecalculatePlayerTotals(seasonId){
    
     updatePlayerTotals(playerIds, seasonId);
 }
+
 
 export function ctfRecalculateAllPlayerTotals(){
 

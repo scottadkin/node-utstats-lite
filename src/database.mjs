@@ -370,7 +370,7 @@ export function getConnectedDatabases(){
 
 export async function bDatabaseConnected(databaseName){
 
-    const connected = await getConnectedDatabases();
+    const connected = getConnectedDatabases();
 
     for(let i = 0; i < connected.length; i++){
 
