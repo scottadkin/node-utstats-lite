@@ -418,7 +418,7 @@ class RecordsPage{
             ]
         };
 
-        const timeParseKeys = ["playtime", "max_playtime"];
+        const timeParseKeys = ["playtime", "max_playtime", "carry_time", "avg_carry_time", "max_carry_time"];
 
         const bNeedTimeParse = timeParseKeys.indexOf(this.selectedRecordType) !== -1;
 

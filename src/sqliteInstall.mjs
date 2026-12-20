@@ -506,7 +506,8 @@ export function createTableQueries(){
                 flag_carry_time REAL NOT NULL,
                 flag_carry_time_min REAL NOT NULL,
                 flag_carry_time_max REAL NOT NULL,
-                flag_held INTEGER NOT NULL
+                flag_held INTEGER NOT NULL DEFAULT 0,
+                flag_carry_time_avg REAL NOT NULL DEFAULT 0
             ) STRICT`,
 
             `CREATE INDEX IF NOT EXISTS nmc_match_idx ON nstats_match_ctf(match_id)`,
@@ -1717,12 +1718,14 @@ function updatePlayerMatchCTFTable(){
 
 
 
+
     if(sqliteBTableHaveColumn("nstats_match_ctf", "flag_held")) return;
 
     addColumn("nstats_match_ctf", "flag_held", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_match_ctf", "flag_carry_time_avg", "REAL NOT NULL DEFAULT 0");
 
     //need to update existing data!
-    simpleQuery(`UPDATE nstats_match_ctf SET flag_held = flag_taken+flag_pickup`);
+    simpleQuery(`UPDATE nstats_match_ctf SET flag_held = flag_taken+flag_pickup, flag_carry_time_avg=COALESCE(flag_carry_time / NULLIF(flag_taken+flag_pickup, 0), 0)`);
 }
 
 

@@ -87,7 +87,7 @@ export function insertPlayerMatchData(players, matchId, gametypeId, mapId){
     flag_assist,flag_cover,flag_seal,flag_cap,flag_kill,
     flag_return,flag_return_base,flag_return_mid,
     flag_return_enemy_base,flag_return_save,flag_carry_time,flag_carry_time_min,
-    flag_carry_time_max, flag_held) VALUES ?`;
+    flag_carry_time_max, flag_held,flag_carry_time_avg) VALUES ?`;
 
     const insertVars = [];
 
@@ -97,33 +97,19 @@ export function insertPlayerMatchData(players, matchId, gametypeId, mapId){
         if(p.playtime === 0) continue;
         const s = p.stats.ctf;
 
+        const flagHeld = s.taken + s.pickedup;
+
         insertVars.push([
             matchId, mapId, gametypeId, p.masterId, s.taken, s.pickedup, s.dropped,
             s.assist, s.cover, s.seal, s.capture, s.kill,
             s.return, s.returnBase, s.returnMid, s.returnEnemyBase,
             s.returnSave, s.flagCarryTime.total, s.flagCarryTime.min, s.flagCarryTime.max ,
-            s.taken + s.pickedup
+            flagHeld, flagHeld > 0 && (s.flagCarryTime.total > 0) ? s.flagCarryTime.total / flagHeld : 0
         ]);
     }
 
 
     bulkInsert(query, insertVars);
-}
-
-/**
- * 
- * @param {*} playerStats mysql row from nstats_match_ctf
- */
-function setAverageCarryTime(playerStats){
-
-    playerStats.flag_carry_time_avg = 0;
-
-    playerStats.times_held = playerStats.flag_pickup + playerStats.flag_taken;
-
-    if(playerStats.times_held > 0 && playerStats.flag_carry_time > 0){
-        playerStats.flag_carry_time_avg = playerStats.flag_carry_time / playerStats.times_held;
-    }
-
 }
 
 export function getMatchData(matchId, bReturnJSON){
@@ -132,7 +118,7 @@ export function getMatchData(matchId, bReturnJSON){
     
     const query = `SELECT player_id,flag_taken,flag_pickup,flag_drop,flag_assist,flag_cover,
     flag_seal,flag_cap,flag_kill,flag_return,flag_return_base,flag_return_mid,flag_return_enemy_base,
-    flag_return_save,flag_carry_time,flag_carry_time_min,flag_carry_time_max,flag_held
+    flag_return_save,flag_carry_time,flag_carry_time_min,flag_carry_time_max,flag_held,flag_carry_time_avg
     FROM nstats_match_ctf WHERE match_id=?`;
 
     const result = simpleQuery(query, [matchId]);
@@ -142,12 +128,6 @@ export function getMatchData(matchId, bReturnJSON){
         return EMPTY;
     }
 
-    for(let i = 0; i < result.length; i++){
-
-        const r = result[i];
-        setAverageCarryTime(r);
-    }
-    
 
     const caps = getMatchCaps(matchId);
 
@@ -1190,7 +1170,7 @@ export function getMatchCTFJSON(id){
         "flag_return_base", "flag_return_mid",
         "flag_return_enemy_base", "flag_return_save",
         "flag_carry_time", "flag_carry_time_min",
-        "flag_carry_time_max"
+        "flag_carry_time_max","flag_held","flag_carry_time_avg"
     ];
 
     const table = "nstats_match_ctf";
@@ -1230,7 +1210,6 @@ export function getMatchCTFJSON(id){
         }
 
         r.team = getTeamName(r.team);
-        setAverageCarryTime(r);
 
         toJSONAPIKeyNames(r);
 
