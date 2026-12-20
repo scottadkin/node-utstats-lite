@@ -261,8 +261,8 @@ function createSumQueryString(type){
 
     }
 
-    sumString += `SUM(flag_taken) + SUM(flag_pickup) as flag_held,`;
-    sumString += `MAX(flag_taken) + MAX(flag_pickup) as max_flag_held,`;
+    sumString += `SUM(flag_held) as flag_held,`;
+    sumString += `MAX(flag_held) as max_flag_held,`;
 
     return sumString;
 }
@@ -341,7 +341,7 @@ function createTotalsForPTQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
     COALESCE(SUM(flag_carry_time) / NULLIF(SUM(flag_taken) + SUM(flag_pickup), 0), 0) as avg_carry_time_single,
     SUM(flag_held) as flag_held,
     MAX(max_flag_held) as max_flag_held,
-    SUM(flag_held) / ${totalMatches} as avg_flag_held,
+    SUM(flag_held) * 1.0 / ${totalMatches} as avg_flag_held,
     COALESCE(SUM(flag_held) / ${minutes}, 0) as epm_flag_held,
     SUM(total_matches) as total_matches
     FROM pt GROUP BY player_id${(bGroupSeasons)? ",season_id": ""}${(bGroupGametypes) ? ",gametype_id" : ""}${(bGroupMaps) ? ",map_id" : ""}`;

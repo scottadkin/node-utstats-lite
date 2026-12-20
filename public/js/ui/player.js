@@ -1004,7 +1004,7 @@ class PlayerCTFSummary{
         const row = [];
 
         const ignore0Keys = [
-            "taken", "pickup", "drop", "assist", "cover", "seal",
+            "taken", "pickup", "held", "drop", "assist", "cover", "seal",
             "cap", "kill", "return"
         ];
 
@@ -1040,7 +1040,9 @@ class PlayerCTFSummary{
         if(type === "totals"){
             row.push({"display": MMSS(data.carry_time), "value": data.carry_time});
         }else if(type === "avg"){
-            row.push({"display": toPlaytime(data.carry_time_avg, true), "value": data.carry_time_avg, "className": "playtime"});
+            row.push({"display": toPlaytime(data.avg_carry_time, true), "value": data.avg_carry_time, "className": "playtime"});
+        }else if(type === "max"){
+            row.push({"display": toPlaytime(data.max_carry_time, true), "value": data.max_carry_time, "className": "playtime"});
         }else{
             //lazy
             row.push({"display": "N/A", "value": 0});
@@ -1090,7 +1092,7 @@ class PlayerCTFSummary{
     render(){
 
         const generalHeaders = [
-            "Gametype", "Matches", "Taken", "Pickup",
+            "Gametype", "Matches", "Taken", "Pickup", "Held",
             "Drop", "Assist", "Cover", "Seal", "Capture",
             "Kill", "Return", "Carry Time"
         ];
