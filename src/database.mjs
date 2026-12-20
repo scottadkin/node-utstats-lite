@@ -125,27 +125,33 @@ function createSqlLiteQuery(originalQuery, originalVars){
 
 export function simpleQuery(query, vars){
 
-    if(query === undefined) throw new Error("No query specified.");
+    try{
+        if(query === undefined) throw new Error("No query specified.");
 
 
-    if(vars === undefined){
+        if(vars === undefined){
 
-        const prepare = database.prepare(query);
+            const prepare = database.prepare(query);
 
-        return prepare.all();         
+            return prepare.all();         
+        }
+
+        if(!Array.isArray(vars)){
+
+            const prepare = database.prepare(query);
+
+            return prepare.all(vars);
+        }
+
+        const sqliteQuery = createSqlLiteQuery(query, vars);
+            
+        const prepare = database.prepare(sqliteQuery.query);
+        return prepare.all(...sqliteQuery.vars);
+    }catch(err){
+
+        //new Message(`SQLITE error: ${err.toString()}`,"error");
+        throw new Error(err);
     }
-
-    if(!Array.isArray(vars)){
-
-        const prepare = database.prepare(query);
-
-        return prepare.all(vars);
-    }
-
-    const sqliteQuery = createSqlLiteQuery(query, vars);
-        
-    const prepare = database.prepare(sqliteQuery.query);
-    return prepare.all(...sqliteQuery.vars);
 
 }
 

@@ -1437,17 +1437,21 @@ class MatchCTFSummary{
 
                     totals[dataKeys[z]] += p[key];
 
-                    const value = (key !== "times_held") ? p[key] : p.flag_taken + p.flag_pickup;
+                    const value = p[key];
 
                     let avgValue = 0;
 
-                    if(key !== "times_held" && playtimeTypes.indexOf(key) === -1){
+                    if(playtimeTypes.indexOf(key) === -1){
+
+
 
                         avgValue =  avg[`avg_${key}`] ?? 0;
 
-                    }else{
+                        console.log(key, avgValue, p[key]);
+
+                    }/*else{
                         avgValue = (avg?.[`avg_flag_taken`] ?? 0) + (avg?.[`avg_flag_pickup`] ?? 0);
-                    }
+                    }*/
 
                     if(playtimeTypes.indexOf(key) === -1){
                         row.push({"value": p[key], "bSkipTD": true, "display": createAverageCompareTD(avgValue, value, false)});
@@ -1539,7 +1543,7 @@ class MatchCTFSummary{
         headers = headers.map((h) =>{ return {"display": h}} );
 
         const dataKeys = [
-            "times_held",
+            "flag_held",
             "flag_carry_time",
             "flag_carry_time_max",
             "flag_carry_time_avg",

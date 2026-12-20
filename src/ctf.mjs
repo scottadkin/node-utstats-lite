@@ -86,7 +86,8 @@ export function insertPlayerMatchData(players, matchId, gametypeId, mapId){
     match_id,map_id,gametype_id,player_id,flag_taken,flag_pickup,flag_drop,
     flag_assist,flag_cover,flag_seal,flag_cap,flag_kill,
     flag_return,flag_return_base,flag_return_mid,
-    flag_return_enemy_base,flag_return_save,flag_carry_time,flag_carry_time_min,flag_carry_time_max) VALUES ?`;
+    flag_return_enemy_base,flag_return_save,flag_carry_time,flag_carry_time_min,
+    flag_carry_time_max, flag_held) VALUES ?`;
 
     const insertVars = [];
 
@@ -100,7 +101,8 @@ export function insertPlayerMatchData(players, matchId, gametypeId, mapId){
             matchId, mapId, gametypeId, p.masterId, s.taken, s.pickedup, s.dropped,
             s.assist, s.cover, s.seal, s.capture, s.kill,
             s.return, s.returnBase, s.returnMid, s.returnEnemyBase,
-            s.returnSave, s.flagCarryTime.total, s.flagCarryTime.min, s.flagCarryTime.max 
+            s.returnSave, s.flagCarryTime.total, s.flagCarryTime.min, s.flagCarryTime.max ,
+            s.taken + s.pickedup
         ]);
     }
 
@@ -1361,6 +1363,7 @@ export function getCTFPlayersAverages(playerIds, gametypeId, mapId, seasonId){
         "flag_return_mid",
         "flag_return_enemy_base",
         "flag_return_save",
+        "flag_held"
     ];
 
     let query = `SELECT player_id,playtime,total_matches,`;
@@ -1373,7 +1376,7 @@ export function getCTFPlayersAverages(playerIds, gametypeId, mapId, seasonId){
         if(i < columns.length - 1) query += `,`;
     }
 
-    query += `,carry_time,min_carry_time,avg_carry_time,max_carry_time`
+    query += `,carry_time,min_carry_time,avg_carry_time,avg_carry_time_single,max_carry_time`
 
 
 

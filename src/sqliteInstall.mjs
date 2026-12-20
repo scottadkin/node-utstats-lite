@@ -505,7 +505,8 @@ export function createTableQueries(){
                 flag_return_save INTEGER NOT NULL,
                 flag_carry_time REAL NOT NULL,
                 flag_carry_time_min REAL NOT NULL,
-                flag_carry_time_max REAL NOT NULL
+                flag_carry_time_max REAL NOT NULL,
+                flag_held INTEGER NOT NULL
             ) STRICT`,
 
             `CREATE INDEX IF NOT EXISTS nmc_match_idx ON nstats_match_ctf(match_id)`,
@@ -1712,6 +1713,18 @@ function createInstallHistoryTable(){
     
 }
 
+function updatePlayerMatchCTFTable(){
+
+
+
+    if(sqliteBTableHaveColumn("nstats_match_ctf", "flag_held")) return;
+
+    addColumn("nstats_match_ctf", "flag_held", "INTEGER NOT NULL DEFAULT 0");
+
+    //need to update existing data!
+    simpleQuery(`UPDATE nstats_match_ctf SET flag_held = flag_taken+flag_pickup`);
+}
+
 
 export function sqliteInstall(bOnlyCreateTables){
 
@@ -1738,6 +1751,9 @@ export function sqliteInstall(bOnlyCreateTables){
         //2.10.0 preview 8
         updatePlayerDamageTotalsTable();
         
+
+        //2.10.0 preview 9
+        updatePlayerMatchCTFTable();
 
         const queries = createTableQueries("");
         for(let i = 0; i < queries.length; i++){
