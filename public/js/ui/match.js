@@ -3776,6 +3776,8 @@ class MatchPlayerPersonalBests{
                 "max_flag_return_mid": {"display": "Return Mid", "type": "h"},
                 "max_flag_return_enemy_base": {"display": "Return Enemy Base", "type": "h"},
                 "max_flag_return_save": {"display": "Return Close Save", "type": "h"},
+                "max_carry_time": {"display": "Flag Carry Time", "type": "h"},
+                "max_flag_held": {"display": "Flag Held", "type": "h"},
             }
         };
 
@@ -3797,8 +3799,7 @@ class MatchPlayerPersonalBests{
 
         for(const [maxColumn, info] of Object.entries(this.dataTargets[this.type])){
 
-            const {display, type, matchColumn} = info;
-
+            let {display, type, matchColumn} = info;
 
             if(matchColumn !== undefined){
 
@@ -3826,20 +3827,33 @@ class MatchPlayerPersonalBests{
                 continue;
             }
 
-            const targetColumn = regResult[1];
+            let targetColumn = regResult[1];
+            
 
-            if(matchData[targetColumn] === 0) continue;
+            if(targetColumn === "carry_time"){
+                targetColumn = "flag_carry_time";
+            }
+
+           
+
+            let currentValue = matchData[targetColumn];
+
+            if(currentValue === 0) continue;
+
+            if(targetColumn === "flag_carry_time"){
+                currentValue = toPlaytime(currentValue, true);     
+            }
 
             if(type === "h"){
 
                 if(matchData[targetColumn] >= playerAverages[maxColumn]){
-                    pbs.push({"display": display, "value": matchData[targetColumn], "bBad": false});
+                    pbs.push({"display": display, "value": currentValue, "bBad": false});
                 }
 
             }else if(type === "l"){
                 
                 if(matchData[targetColumn] >= playerAverages[maxColumn]){
-                    pbs.push({"display": display, "value": matchData[targetColumn], "bBad": true});
+                    pbs.push({"display": display, "value": currentValue, "bBad": true});
                 }
 
             }
