@@ -6,7 +6,7 @@ import { toMYSQLDateTime } from "./src/generic.mjs";
 import { PLAYER_TOTAL_COLUMNS_270_UPDATE, PLAYER_TOTAL_CTF_COLUMNS_270_UPDATE, PLAYER_TOTAL_WEAPONS_COLUMNS_260, PLAYER_TOTAL_WEAPONS_COLUMNS_270, sqliteInstall } from "./src/sqliteInstall.mjs";
 import { closeDatabase, createNewDatabase, bulkInsert, simpleQuery } from "./src/database.mjs";
 import { mysqlInstall } from "./src/mysqlInstall.mjs";
-import { weaponsRecalculateAllPlayerTotals, setAllMapTotals } from "./src/weapons.mjs";
+import { weaponsRecalculateAllPlayerTotals, weaponsRecalculateAllMapTotals } from "./src/weapons.mjs";
 import { cleanDefaultPageLayouts } from "./src/pageLayout.mjs";
 import { cleanPageSettings } from "./src/siteSettings.mjs";
 import { calculateAllPlayerTotals } from "./src/players.mjs";
@@ -508,7 +508,7 @@ async function init(){
 
     await restoreDatabase(backupName);
     new Message("Attempting to set all map weapon totals", "note");
-    await setAllMapTotals();
+    await weaponsRecalculateAllMapTotals();
     new Message("Attempting to set all player map weapon totals", "note");
     await weaponsRecalculateAllPlayerTotals();
 

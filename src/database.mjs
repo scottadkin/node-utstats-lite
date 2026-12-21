@@ -493,7 +493,10 @@ export async function bulkUpdate(query, vars, bUseTransaction){
 
 }
 
-
+/**
+ * Deletes all data in table and resets autoincrement id
+ * @param {*} tableName 
+ */
 export function sqliteDeleteTable(tableName){
 
     simpleQuery(`DELETE FROM nstats_${tableName}`);

@@ -13,7 +13,7 @@ import { getMultipleFTPServerSettings } from "./src/ftp.mjs";
 import { bAutoForceNameToHWID, recalculateAllPlayerTotals } from "./src/players.mjs";
 import { calculateSeasonStats, getAllSeasonIds, getSeasonsSettings, seasonsCalculateUniqueMatchCombinations, updateUniqueMatchCominationsPlayerCount } from "./src/seasons.mjs";
 import { recalculateSeasonRankings } from "./src/rankings.mjs";
-import { setAllMapTotals as setAllMapWeaponTotals, updatePlayerTotals as updatePlayerWeaponTotals } from "./src/weapons.mjs";
+import { weaponsRecalculateAllMapTotals, updatePlayerTotals as updatePlayerWeaponTotals } from "./src/weapons.mjs";
 import { ctfRecalculateAllPlayerTotals } from "./src/ctf.mjs";
 import { classicWeaponStatsRecalculateAll } from "./src/classicWeaponStats.mjs";
 
@@ -464,7 +464,7 @@ function calculateTotalsFromPendingUpdates(){
         }
         
 
-        setAllMapWeaponTotals();
+        weaponsRecalculateAllMapTotals();
 
         recalculateAllPlayerTotals(true);
         ctfRecalculateAllPlayerTotals();

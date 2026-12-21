@@ -691,7 +691,7 @@ function recalculateMapTotals(seasonId, bAllTime){
 }
 
 
-export function setAllMapTotals(){
+export function weaponsRecalculateAllMapTotals(){
 
 
     sqliteDeleteTable("map_weapon_totals");

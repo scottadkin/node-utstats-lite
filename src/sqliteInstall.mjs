@@ -9,7 +9,7 @@ import {insertDefaultRankingSettings, recalculateAllRankings } from "./rankings.
 import { updateJSONApiSettings } from "./json.mjs";
 import { createDefaultLogsFolderSettings} from "./logsfoldersettings.mjs";
 import { fixDuplicatePlayerProfiles, installPlayerSettings, recalculateAllPlayerTotals } from "./players.mjs";
-import { setAllMapTotals } from "./weapons.mjs";
+import { weaponsRecalculateAllMapTotals } from "./weapons.mjs";
 import { ctfRecalculateAllPlayerTotals } from "./ctf.mjs";
 import { setAllBGametypeFlags } from "./matches.mjs";
 import { getAllSeasonIds, insertSeasonsSettings, updateSeasonUniqueCombinations, updateUniqueMatchCominationsPlayerCount } from "./seasons.mjs";
@@ -1821,7 +1821,7 @@ export function sqliteInstall(bOnlyCreateTables){
         updateJSONApiSettings();
 
         if(!bOnlyCreateTables){
-            setAllMapTotals();   
+            weaponsRecalculateAllMapTotals();   
         }
 
         //2.7.0

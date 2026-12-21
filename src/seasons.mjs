@@ -6,7 +6,7 @@ import { getMapImages, setMatchResultsMapImages } from "./maps.mjs";
 import { recalculateAllPlayerTotals, updateAllPlayerTotalsSingleSeason } from "./players.mjs";
 import { playerWeaponDamageRecalculateAll, playerWeaponDamageRecalculateSeasonTotals } from "./playerWeaponDamage.mjs";
 import { recalculateAllRankings, recalculateSeasonRankings } from "./rankings.mjs";
-import { deleteAllMapWeaponsTotals, updatePlayerTotals as weaponsUpdatePlayerTotals, weaponsRecalculateAllPlayerTotals } from "./weapons.mjs";
+import { deleteAllMapWeaponsTotals, updatePlayerTotals as weaponsUpdatePlayerTotals, weaponsRecalculateAllPlayerTotals, weaponsRecalculateAllMapTotals } from "./weapons.mjs";
 import Message from "./message.mjs";
 
 
@@ -1122,6 +1122,8 @@ export function recalculateSeason(seasonId){
     if(seasonId === 0){
 
         calculateSeasonStats(seasonId);
+        //lazy as this does it for all seasons not just the one we want
+        weaponsRecalculateAllMapTotals();
         return;
         //throw new Error(`You can not delete season 0.`);
 
@@ -1151,6 +1153,8 @@ export function recalculateSeason(seasonId){
     ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings);
  
     recalculateSeasonRankings(seasonId);
+    //lazy as this does it for all seasons not just the one we want
+    weaponsRecalculateAllMapTotals();
 
     new Message(`Finished recalculating season data for ${seasonInfo.name}`,"pass");
 
@@ -1640,6 +1644,8 @@ export function seasonsRecalculateAll(){
 
         recalculateAllPlayerTotals(true);
         weaponsRecalculateAllPlayerTotals();
+
+        weaponsRecalculateAllMapTotals();
 
         //must be called as recalculate season itself doesnt calculate this
         updateUniqueMatchCominationsPlayerCount(true);

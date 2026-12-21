@@ -1,5 +1,4 @@
 import { setMatchMapGametypeIds } from "./players.mjs";
-import { setAllMapTotals as setAllMapWeaponTotals } from "./weapons.mjs";
 import { setMatchMapGametypeIds as damageSetMatchMapGametypeIds } from "./damage.mjs";
 import Message from "./message.mjs";
 import mysql from "mysql2/promise";
