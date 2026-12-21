@@ -248,11 +248,22 @@ export function getUniqueGametypes(){
 //use for rankings main page instead of just using the latest
 export function getMostActiveInTimeRange(seasonId, type, timeRange){
 
+    let column = "";
+    let where = ``;
 
-    const column = (type === "gametype") ? "gametype_id" : "map_id";
+    if(type === "gametype"){
+        column = "gametype_id";
+        where = ` AND gametype_id !=0 `;
+    }else if(type === "map"){
+        column = "map_id";
+        where = `AND map_id != 0`;
+    }else if(type === "custom"){
+        column = "gametype_id";
+        where = ` AND gametype_id !=0 `;
+    }
 
     const query = `SELECT ${column} as id,COUNT(*) as total_players FROM nstats_rankings 
-    WHERE last_active>=? AND season_id=? GROUP BY ${column} ORDER BY total_players DESC LIMIT 1`;
+    WHERE last_active>=? AND season_id=?${where} GROUP BY ${column} ORDER BY total_players DESC LIMIT 1`;
 
     const minDate = new Date(Date.now() - 60 * 60 * 24 * 1000 * timeRange);
 
@@ -326,31 +337,38 @@ export function sanitizeRankingsPageReq(req, pageSettings, seasonInfo){
     const gametypeKeys = Object.keys(gametypeNames);
     const mapKeys = Object.keys(mapNames);
     
+    let typeName = "Not Found";
     let targetId = 0;
 
     if(mode === "gametype" && gametypeId === 0){
+
         targetId = getMostActiveInTimeRange(seasonId, "gametype", timeRange);
+        gametypeId = targetId;
+        typeName = gametypeNames[targetId];
+
     }else if(mode === "map" && mapId === 0){
+
         targetId = getMostActiveInTimeRange(seasonId, "map", timeRange);
+        mapId = targetId;
+        typeName = mapNames[targetId];
+
     }else if(mode === "custom" && gametypeId === 0 && mapId === 0){
-        targetId = getMostActiveInTimeRange(seasonId, "gametype", timeRange);
+
+        targetId = getMostActiveInTimeRange(seasonId, "custom", timeRange);
+        gametypeId = targetId;
+        //typeName = gametypeNames[targetId];
+        typeName = "Custom";
+
+    }else if(mode === "gametype"){
+        typeName = gametypeNames[gametypeId];
+    }else if(mode === "map"){
+        typeName = mapNames[mapId];
+    }else if(mode === "custom"){
+        typeName = "Custom";
     }
 
 
-    let typeName = "Not Found";
 
-    if(targetId === 0){
-
-        if((mode === "gametype" || mode === "custom") && gametypeKeys.length > 0){
-
-            typeName = gametypeNames[gametypeKeys[0]];
-
-        }else if(mode === "map" && mapKeys.length > 0){
-
-            typeName = mapNames[mapKeys[0]];
-        }
-
-    }
     
     return {mode, gametypeNames, mapNames, gametypeId, mapId, timeRange, typeName, page, perPage, seasonId}
 }
