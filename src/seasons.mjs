@@ -330,7 +330,7 @@ export function createSeason(name, startDate, endDate){
     recalculateSeason(seasonInfo.id);
     //2.10.0 preview 5
     //must be called as recalculate season itself doesnt calculate this
-    updateUniqueMatchCominationsPlayerCount();
+    updateUniqueMatchCominationsPlayerCount(false);
 
     return {"message": "passed"}
 }
@@ -431,7 +431,7 @@ export function editSeason(seasonId, name, startDate, endDate){
 
     //2.10.0 preview 5
     //must be called as recalculate season itself doesnt calculate this
-    updateUniqueMatchCominationsPlayerCount();
+    updateUniqueMatchCominationsPlayerCount(false);
 
     return {"message": "passed"}
 }
@@ -528,11 +528,13 @@ function getTotalPlayersQuery(bGroupSeasons, bGroupServers, bGroupGametypes, bGr
 }
 
 
-export function updateUniqueMatchCominationsPlayerCount(){
+export function updateUniqueMatchCominationsPlayerCount(bSkipTransaction){
 
     try{
 
-        simpleQuery("BEGIN TRANSACTION");
+        if(!bSkipTransaction){
+            simpleQuery("BEGIN TRANSACTION");
+        }
 
         const query = `
         WITH match_rows AS MATERIALIZED (
@@ -595,12 +597,15 @@ export function updateUniqueMatchCominationsPlayerCount(){
         }
 
         bulkUpdate(updateQuery, insertVars, false);
-
-        simpleQuery("COMMIT");
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
 
     }catch(err){
         console.trace(err);
-        simpleQuery("ROLLBACK");
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
     }
 
 
@@ -1420,28 +1425,18 @@ function deleteAllSeasonsData(){
     }
 }
 
-function recalculateSeasonAlt(seasonId){
-
-
+/**
+ * Assigns season_id to matches table by id, function 
+ * @param {*} seasonId 
+ */
+function assignSeasonIdToMatches(seasonId){
 
     const seasonInfo = getSeasonById(seasonId);
     if(seasonInfo === null) throw new Error(`season doesn't exist`);
 
-    new Message(`recalculateSeasons ${seasonInfo.name}`,"note");
-
-
-    //just incase season start and or end date have been modified to avoid stragglers
-
     assignSeasonIdToMatchesInRange(seasonId, seasonInfo.start_date, seasonInfo.end_date);
 
-
-    const ctfLeagueSettings = getLeagueSiteSettings();
-    ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings);
-
-
-    new Message(`Finished recalculating season data for ${seasonInfo.name}`,"pass");
-
-    
+   
 }
 
 function createAllUMCTotalsQuery(bGroupSeasons, bGroupServers, bGroupGametypes, bGroupMaps){
@@ -1498,6 +1493,8 @@ function createAllUMCTotalsQuery(bGroupSeasons, bGroupServers, bGroupGametypes, 
 function createAllSeasonsUniqueMatchCombinations(){
 
 
+    simpleQuery(`DELETE FROM nstats_seasons_unique_match_combinations`);
+
     const query = `WITH combo_totals AS (
         SELECT NULL as id,m.season_id,m.server_id,m.gametype_id,m.map_id, 
         COUNT(*) as matches,
@@ -1546,37 +1543,20 @@ export function seasonsDeleteAllCreateAuto(){
         const seasonsSettings = getSeasonsSettings();
         createAutoSeasonFromExistingData(seasonsSettings);
 
-    
-
-        
-
-
         const newSeasons = getAllSeasonIds(true);
 
         for(let i = 0; i < newSeasons.length; i++){
             
-            recalculateSeasonAlt(newSeasons[i]);
+            assignSeasonIdToMatches(newSeasons[i]);
+            const ctfLeagueSettings = getLeagueSiteSettings();
+            ctfLeagueRecalculateSeasonAllTables(newSeasons[i], ctfLeagueSettings);
         }
 
-        //create all at once instead of season by season
-        createAllSeasonsUniqueMatchCombinations();
-
-       // nned to recalculate player weapon totals
-       // need to recalculate player damage totals
-        
-        recalculateAllRankings();
-        playerWeaponDamageRecalculateAll();
 
         simpleQuery("COMMIT");
-
-        recalculateAllPlayerTotals();
-        weaponsRecalculateAllPlayerTotals();
-
-        //must be called as recalculate season itself doesnt calculate this
-        updateUniqueMatchCominationsPlayerCount();
-
-        
-        return;
+        //if there is an error we can just skip this
+        seasonsRecalculateAll();
+    
         
 
     }catch(err){
@@ -1634,14 +1614,39 @@ export function seasonsCalculateUniqueMatchCombinations(){
 
 export function seasonsRecalculateAll(){
 
-    const seasonIds = getAllSeasonIds(false);
+    simpleQuery("BEGIN TRANSACTION");
+    try{
+        const seasonIds = getAllSeasonIds(false);
 
-    for(let i = 0; i < seasonIds.length; i++){
+        for(let i = 0; i < seasonIds.length; i++){
 
-        const sId = seasonIds[i];
+            const sId = seasonIds[i];
+            
+            assignSeasonIdToMatches(sId);
+        }
+
+        //TODO: relcalculate all totals,ctfleagues ect
+
+
+        //create all at once instead of season by season
+        createAllSeasonsUniqueMatchCombinations();
+
+        // nned to recalculate player weapon totals
+        // need to recalculate player damage totals
         
-        recalculateSeasonAlt(sId);
-    }
+        recalculateAllRankings();
+        playerWeaponDamageRecalculateAll();
 
-    //TODO: relcalculate all totals,ctfleagues ect
+
+        recalculateAllPlayerTotals(true);
+        weaponsRecalculateAllPlayerTotals();
+
+        //must be called as recalculate season itself doesnt calculate this
+        updateUniqueMatchCominationsPlayerCount(true);
+
+        simpleQuery("COMMIT");
+    }catch(err){
+        console.trace(err);
+        simpleQuery("ROLLBACK");
+    }
 }

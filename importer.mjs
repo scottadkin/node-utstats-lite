@@ -466,7 +466,7 @@ function calculateTotalsFromPendingUpdates(){
 
         setAllMapWeaponTotals();
 
-        recalculateAllPlayerTotals();
+        recalculateAllPlayerTotals(true);
         ctfRecalculateAllPlayerTotals();
         classicWeaponStatsRecalculateAll();
 
@@ -513,7 +513,7 @@ async function startImport(){
 
         new Message(`Updating unique match combinations player count`,"note")
         const a = performance.now();
-        updateUniqueMatchCominationsPlayerCount();
+        updateUniqueMatchCominationsPlayerCount(false);
         const b = performance.now();
         new Message(`UMCP took ${(b - a) * 0.001 }`,"note");
    

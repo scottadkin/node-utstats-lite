@@ -28,7 +28,7 @@ import { getMatchDamage, deleteMatch as deleteMatchDamage } from "./damage.mjs";
 import { recalculateGametype as rankingRecalculateGametype, recalculateMap as rankingRecalculateMap} from "./rankings.mjs";
 import { ctfLeagueDeleteMatch, ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings } from "./ctfLeague.mjs";
 import { toJSONAPIKeyNames } from "./json.mjs";
-import { calculateSeasonStats, updateUniqueMatchCominationsPlayerCount } from "./seasons.mjs";
+import { calculateSeasonStats, seasonsRecalculateAll, updateUniqueMatchCominationsPlayerCount } from "./seasons.mjs";
 
 
 const MATCH_TABLE_COLUMNS_VERBOSE = `nstats_matches.id,
@@ -1733,7 +1733,7 @@ export function deleteMatch(id, bUpdateUniqueCombos){
 
     //2.10.0 preview 5
     if(bUpdateUniqueCombos){
-        updateUniqueMatchCominationsPlayerCount();
+        updateUniqueMatchCominationsPlayerCount(false);
     }
 
 
@@ -2139,7 +2139,6 @@ export function deleteAllDuplicateMatches(){
         const hashes = [...new Set(data.map((d) =>{ return d.hash}))];
         const ignoreIds = [...new Set(data.map((d) =>{ return d.latest_id}))];
 
-
         const result = simpleQuery(`SELECT id FROM nstats_matches WHERE hash IN(?) AND id NOT IN(?)`, [hashes, ignoreIds]);
 
         const deleteIds = result.map((r) => r.id);
@@ -2157,11 +2156,17 @@ export function deleteAllDuplicateMatches(){
         //delete the actual match
         simpleQuery(`DELETE FROM nstats_matches WHERE id IN (?)`, [deleteIds]);
 
+
         simpleQuery("COMMIT");
+
+        
+
     }catch(err){
         simpleQuery("ROLLBACK");
         throw new Error(err);
     }
+
+    seasonsRecalculateAll();
     const b = performance.now();
     console.log((b - a) * 0.001);
     return;
@@ -2191,7 +2196,7 @@ export function deleteAllDuplicateMatches(){
         simpleQuery("ROLLBACK");
     }
 
-    updateUniqueMatchCominationsPlayerCount();
+    updateUniqueMatchCominationsPlayerCount(true);
 }
 
 

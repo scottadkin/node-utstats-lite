@@ -592,6 +592,8 @@ export default class AdminJSONManager{
                 try{
                     simpleQuery("BEGIN TRANSACTION");
                     recalculateSeason(season);
+                    //2.10.0 preview 5
+                    updateUniqueMatchCominationsPlayerCount(true);
                     simpleQuery("COMMIT");
    
                 }catch(err){
@@ -600,8 +602,7 @@ export default class AdminJSONManager{
                     throw new Error(err);
                 }
 
-                //2.10.0 preview 5
-                updateUniqueMatchCominationsPlayerCount();
+                
 
                 return this.res.json({"message": "passed"});
 

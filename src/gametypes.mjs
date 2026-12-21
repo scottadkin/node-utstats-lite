@@ -287,7 +287,7 @@ export function appendTeamsToAllGametypes(){
 
     //recalcualte all gametype,player totals
 
-    recalculateAllPlayerTotals();
+    recalculateAllPlayerTotals(false);
     //await recalcAllPlayerTotals();
     calcAllTotalsFromMatchesData();
     //recalc gametype totals delete ones with 0 matches played

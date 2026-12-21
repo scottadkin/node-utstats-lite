@@ -141,7 +141,7 @@ export function mergeServers(oldId, newId){
 
     deleteServer(oldId);
     //2.10.0 preview 5
-    updateUniqueMatchCominationsPlayerCount();
+    updateUniqueMatchCominationsPlayerCount(false);
     
     return {rowsChanged}
 }

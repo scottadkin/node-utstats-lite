@@ -1826,7 +1826,7 @@ export function sqliteInstall(bOnlyCreateTables){
 
         //2.7.0
         new Message(`Calculating player totals.`,"note");
-        recalculateAllPlayerTotals();
+        recalculateAllPlayerTotals(false);
 
 
         new Message(`Calculating player ctf totals`, "note");
@@ -1841,7 +1841,7 @@ export function sqliteInstall(bOnlyCreateTables){
         recalculateAllRankings();
         //2.10.0 preview 5
         if(!bAnyUniqueComboPlayerTotalsData()){
-            updateUniqueMatchCominationsPlayerCount();
+            updateUniqueMatchCominationsPlayerCount(false);
         }
 
         new Message(`Checking for map image thumbnail settings`, "note");

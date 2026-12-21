@@ -864,42 +864,44 @@ function calculateAllSingleSeason(seasonId){
     return simpleQuery(query, vars);
 }
 
-function playersCalculateAllSeasons(){
+function playersCalculateAllSeasons(bSkipTransaction){
 
-    simpleQuery("BEGIN TRANSACTION");
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
 
     try{
 
         const query = `WITH pt AS MATERIALIZED (SELECT
-                nstats_matches.season_id,
-                mp.gametype_id,
-                mp.map_id,
-                ${PLAYER_TOTALS_COLUMNS_MATCHES},
-                ${PLAYER_TOTALS_MAX_COLUMNS}
-                FROM nstats_match_players AS mp
-                INNER JOIN nstats_matches ON nstats_matches.id = mp.match_id
-                WHERE mp.spectator=0
-                GROUP BY mp.player_id,nstats_matches.season_id,mp.gametype_id,mp.map_id
-            )
-                
-            --all time
-            ${getPlayerTotalsCTEQuery(false, false, false)}
-            --gametype totals
-            UNION ALL ${getPlayerTotalsCTEQuery(false, true, false)}
-            --map totals
-            UNION ALL ${getPlayerTotalsCTEQuery(false, false, true)}
-            --map gametype totals
-            UNION ALL ${getPlayerTotalsCTEQuery(false, true, true)}
+            nstats_matches.season_id,
+            mp.gametype_id,
+            mp.map_id,
+            ${PLAYER_TOTALS_COLUMNS_MATCHES},
+            ${PLAYER_TOTALS_MAX_COLUMNS}
+            FROM nstats_match_players AS mp
+            INNER JOIN nstats_matches ON nstats_matches.id = mp.match_id
+            WHERE mp.spectator=0
+            GROUP BY mp.player_id,nstats_matches.season_id,mp.gametype_id,mp.map_id
+        )
+            
+        --all time
+        ${getPlayerTotalsCTEQuery(false, false, false)}
+        --gametype totals
+        UNION ALL ${getPlayerTotalsCTEQuery(false, true, false)}
+        --map totals
+        UNION ALL ${getPlayerTotalsCTEQuery(false, false, true)}
+        --map gametype totals
+        UNION ALL ${getPlayerTotalsCTEQuery(false, true, true)}
 
-            --seasons all time
-            UNION ALL ${getPlayerTotalsCTEQuery(true, false, false)}
-            --seasons gametype totals
-            UNION ALL ${getPlayerTotalsCTEQuery(true, true, false)}
-            --seasons map totals
-            UNION ALL ${getPlayerTotalsCTEQuery(true, false, true)}
-            --seasons map gametype totals
-            UNION ALL ${getPlayerTotalsCTEQuery(true, true, true)}
-            `;
+        --seasons all time
+        UNION ALL ${getPlayerTotalsCTEQuery(true, false, false)}
+        --seasons gametype totals
+        UNION ALL ${getPlayerTotalsCTEQuery(true, true, false)}
+        --seasons map totals
+        UNION ALL ${getPlayerTotalsCTEQuery(true, false, true)}
+        --seasons map gametype totals
+        UNION ALL ${getPlayerTotalsCTEQuery(true, true, true)}
+        `;
 
 
         const totals = simpleQuery(query);
@@ -910,11 +912,16 @@ function playersCalculateAllSeasons(){
         bulkInsertPlayerTotals(totals);
         bulkInsertPlayerTotalsMaxValues(totals);
 
-        simpleQuery("COMMIT");
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
 
     }catch(err){
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
 
-        simpleQuery("ROLLBACK");
+        console.trace(err);
     }
 }
 
@@ -1034,10 +1041,10 @@ function bulkInsertPlayerTotalsMaxValues(data){
 /**
  * delete all current totals, and replace with new data.
  */
-export function recalculateAllPlayerTotals(){
+export function recalculateAllPlayerTotals(bSkipTransaction){
 
     const start = performance.now();
-    playersCalculateAllSeasons();
+    playersCalculateAllSeasons(bSkipTransaction);
     const end = performance.now();
 
     new Message(`Recalculated all player totals in ${(end - start) * 0.001} seconds`,"pass");
