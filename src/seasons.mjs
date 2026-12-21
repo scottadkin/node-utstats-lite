@@ -1630,3 +1630,18 @@ export function seasonsCalculateUniqueMatchCombinations(){
     simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_seasons_unique_match_combinations'`);
     createAllSeasonsUniqueMatchCombinations();
 }
+
+
+export function seasonsRecalculateAll(){
+
+    const seasonIds = getAllSeasonIds(false);
+
+    for(let i = 0; i < seasonIds.length; i++){
+
+        const sId = seasonIds[i];
+        
+        recalculateSeasonAlt(sId);
+    }
+
+    //TODO: relcalculate all totals,ctfleagues ect
+}

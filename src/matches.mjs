@@ -1,4 +1,4 @@
-import {simpleQuery, sqlInsertReturnRowId} from "./database.mjs";
+import {simpleQuery, sqlInsertReturnRowId, sqliteGetAllTableNamesWithColumnName} from "./database.mjs";
 import {getMapNames, getNameById, setMatchResultsMapImages} from "./maps.mjs";
 import { getGametypeNames } from "./gametypes.mjs";
 import { getAllNames, getServerNames } from "./servers.mjs";
@@ -2094,9 +2094,77 @@ function getDuplicateNonLatestIds(hash, id){
 /**
  * We only want to keep the latest_id and delete all older imports
  */
-export function deleteAllDuplicateMatches(){
+/*export function deleteAllDuplicateMatches(){
 
     const data = getAllDuplicateMatches(true);
+
+    const start = performance.now();
+
+    try{
+
+        simpleQuery("BEGIN TRANSACTION");
+
+        for(let i = 0; i < data.length; i++){
+
+            const d = data[i];
+
+            const toDelete = getDuplicateNonLatestIds(d.hash, d.latest_id);
+
+            for(let x = 0; x < toDelete.length; x++){
+
+                deleteMatch(toDelete[x], false);
+                console.log(`deleted matchId ${toDelete[x]}`);
+            }
+        }
+        simpleQuery("COMMIT");
+        const end = performance.now();
+        console.log((end - start) * 0.001);
+    }catch(err){
+        simpleQuery("ROLLBACK");
+    }
+
+    updateUniqueMatchCominationsPlayerCount();
+}*/
+
+
+export function deleteAllDuplicateMatches(){
+
+    simpleQuery("BEGIN TRANSACTION");
+
+    const a = performance.now();
+
+    try{
+        const data = getAllDuplicateMatches(true);
+
+        const hashes = [...new Set(data.map((d) =>{ return d.hash}))];
+        const ignoreIds = [...new Set(data.map((d) =>{ return d.latest_id}))];
+
+
+        const result = simpleQuery(`SELECT id FROM nstats_matches WHERE hash IN(?) AND id NOT IN(?)`, [hashes, ignoreIds]);
+
+        const deleteIds = result.map((r) => r.id);
+
+        const targetTables = sqliteGetAllTableNamesWithColumnName("match_id");
+
+        //delete all match data
+        for(let i = 0; i < targetTables.length; i++){
+
+            const t = targetTables[i];
+
+            simpleQuery(`DELETE FROM ${t} WHERE match_id IN (?)`, [deleteIds]);
+        }
+
+        //delete the actual match
+        simpleQuery(`DELETE FROM nstats_matches WHERE id IN (?)`, [deleteIds]);
+
+        simpleQuery("COMMIT");
+    }catch(err){
+        simpleQuery("ROLLBACK");
+        throw new Error(err);
+    }
+    const b = performance.now();
+    console.log((b - a) * 0.001);
+    return;
 
     const start = performance.now();
 
