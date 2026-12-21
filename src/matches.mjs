@@ -2098,17 +2098,29 @@ export function deleteAllDuplicateMatches(){
 
     const data = getAllDuplicateMatches(true);
 
-    for(let i = 0; i < data.length; i++){
+    const start = performance.now();
 
-        const d = data[i];
+    try{
 
-        const toDelete = getDuplicateNonLatestIds(d.hash, d.latest_id);
+        simpleQuery("BEGIN TRANSACTION");
 
-        for(let x = 0; x < toDelete.length; x++){
+        for(let i = 0; i < data.length; i++){
 
-            deleteMatch(toDelete[x], false);
-            console.log(`deleted matchId ${toDelete[x]}`);
+            const d = data[i];
+
+            const toDelete = getDuplicateNonLatestIds(d.hash, d.latest_id);
+
+            for(let x = 0; x < toDelete.length; x++){
+
+                deleteMatch(toDelete[x], false);
+                console.log(`deleted matchId ${toDelete[x]}`);
+            }
         }
+        simpleQuery("COMMIT");
+        const end = performance.now();
+        console.log((end - start) * 0.001);
+    }catch(err){
+        simpleQuery("ROLLBACK");
     }
 
     updateUniqueMatchCominationsPlayerCount();
