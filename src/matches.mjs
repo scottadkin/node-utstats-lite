@@ -25,7 +25,7 @@ import { getWinner, getTeamName, sanitizePagePerPage,
     createYYMMDDBetween
  } from "./generic.mjs";
 import { getMatchDamage, deleteMatch as deleteMatchDamage } from "./damage.mjs";
-import { recalculateGametype as rankingRecalculateGametype, recalculateMap as rankingRecalculateMap} from "./rankings.mjs";
+import { rankingsRecalculateSeason} from "./rankings.mjs";
 import { ctfLeagueDeleteMatch, ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings } from "./ctfLeague.mjs";
 import { toJSONAPIKeyNames } from "./json.mjs";
 import { calculateSeasonStats, seasonsRecalculateAll, updateUniqueMatchCominationsPlayerCount } from "./seasons.mjs";
@@ -1703,13 +1703,8 @@ export function deleteMatch(id, bUpdateUniqueCombos){
         weaponCalcMapWeaponsTotals(0, basic.map_id, basic.gametype_id); 
     }
 
-    rankingRecalculateGametype(basic.season_id, basic.gametype_id);
-    rankingRecalculateMap(basic.season_id, basic.map_id);
-
-    if(basic.season_id !== 0){
-        rankingRecalculateGametype(0, basic.gametype_id);
-        rankingRecalculateMap(0, basic.map_id);
-    }
+    rankingsRecalculateSeason(basic.season_id, false);
+    rankingsRecalculateSeason(0, false);
 
     if(playerIds.length > 0){
         weaponUpdatePlayerTotals(playerIds, basic.season_id);

@@ -17,7 +17,7 @@ import { getPageLayout } from "./pageLayout.mjs";
 import { getPlayerTotals as getPlayerWeaponTotals } from "./weapons.mjs";
 import { ctfLeagueRefreshAllLeagueTables, getLeagueSiteSettings, getPlayerMapsLeagueData } from "./ctfLeague.mjs";
 import { getPlayerWeaponDamageTotals } from "./playerWeaponDamage.mjs";
-import { getPlayerRankings, rankingsRecalculatePlayers } from "./rankings.mjs";
+import { getPlayerRankings, rankingsRecalculateAll } from "./rankings.mjs";
 import { damageGetPlayerProfile } from "./damage.mjs";
 import { classicWeaponsGetPlayerProfile } from "./classicWeaponStats.mjs";
 const DEFAULT_PLAYER_SETTINGS = [
@@ -2836,7 +2836,8 @@ export function renamePlayerByMatchHistory(playerName, matchPlayerRowIds, bCreat
 
     recalculatePlayerTotals(matchesInfo.uniquePlayers, matchesInfo.uniqueSeasons);
 
-    rankingsRecalculatePlayers(matchesInfo.uniquePlayers);
+    //lazy way until write variant for all seasons with player ids
+    rankingsRecalculateAll();
 
     ctfLeagueRefreshAllLeagueTables();
 

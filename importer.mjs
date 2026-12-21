@@ -12,7 +12,7 @@ import { ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings, updateSetti
 import { getMultipleFTPServerSettings } from "./src/ftp.mjs";
 import { bAutoForceNameToHWID, recalculateAllPlayerTotals } from "./src/players.mjs";
 import { calculateSeasonStats, getAllSeasonIds, getSeasonsSettings, seasonsCalculateUniqueMatchCombinations, updateUniqueMatchCominationsPlayerCount } from "./src/seasons.mjs";
-import { recalculateSeasonRankings } from "./src/rankings.mjs";
+import { rankingsRecalculateAll, rankingsRecalculateSeason } from "./src/rankings.mjs";
 import { weaponsRecalculateAllMapTotals, updatePlayerTotals as updatePlayerWeaponTotals } from "./src/weapons.mjs";
 import { ctfRecalculateAllPlayerTotals } from "./src/ctf.mjs";
 import { classicWeaponStatsRecalculateAll } from "./src/classicWeaponStats.mjs";
@@ -458,7 +458,8 @@ function calculateTotalsFromPendingUpdates(){
             const sId = seasons[i];
 
         // seasonStatPromises.push(ctfLeagueRecalculateSeason(sId));
-            recalculateSeasonRankings(sId);
+    
+            rankingsRecalculateSeason(sId);
             updatePlayerWeaponTotals(null, sId);
             ctfLeagueRecalculateSeasonAllTables(sId, leagueSettings);
         }
@@ -505,6 +506,9 @@ async function startImport(){
     //only do it when at least 1 log passed import
     if(importTotals.passed > 0){
 
+
+        //2.10.0 preview 9, do it here once instead of once per log
+        rankingsRecalculateAll();
 
         //2.10.0 preview 9 update all unique match combinations at once instead of during each log for season and then all time
 

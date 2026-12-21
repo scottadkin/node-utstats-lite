@@ -5,7 +5,7 @@ import {  getMonthName, sanitizePagePerPage } from "./generic.mjs";
 import { getMapImages, setMatchResultsMapImages } from "./maps.mjs";
 import { recalculateAllPlayerTotals, updateAllPlayerTotalsSingleSeason } from "./players.mjs";
 import { playerWeaponDamageRecalculateAll, playerWeaponDamageRecalculateSeasonTotals } from "./playerWeaponDamage.mjs";
-import { rankingsRecalculateAll, recalculateSeasonRankings } from "./rankings.mjs";
+import { rankingsRecalculateAll, rankingsRecalculateSeason } from "./rankings.mjs";
 import { deleteAllMapWeaponsTotals, updatePlayerTotals as weaponsUpdatePlayerTotals, weaponsRecalculateAllPlayerTotals, weaponsRecalculateAllMapTotals } from "./weapons.mjs";
 import Message from "./message.mjs";
 
@@ -1152,7 +1152,7 @@ export function recalculateSeason(seasonId){
     const ctfLeagueSettings = getLeagueSiteSettings();
     ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings);
  
-    recalculateSeasonRankings(seasonId);
+    rankingsRecalculateSeason(seasonId);
     //lazy as this does it for all seasons not just the one we want
     weaponsRecalculateAllMapTotals();
 

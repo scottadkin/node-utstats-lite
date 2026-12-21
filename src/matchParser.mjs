@@ -11,7 +11,6 @@ import { scalePlaytime } from "./generic.mjs";
 import { CTF } from "./importer/ctf.mjs";
 import { Domination } from "./importer/domination.mjs";
 import Items from "./importer/items.mjs";
-import {calculateRankings} from "./rankings.mjs";
 import DamageManager from "./importer/damageManager.mjs";
 import ClassicWeaponStats from "./importer/classicWeaponStats.mjs";
 import PlayerWeaponDamage from "./importer/playerWeaponDamage.mjs";
@@ -267,11 +266,7 @@ export class MatchParser{
 
         this.ctf.processFlagEvents(this.players, this.kills, this.matchId, this.map.id, this.gametype.id);
     
-        
-        if(!bBatchUpdateLogs){
-            const uniquePlayerIds = this.players.getUniquePlayerIds();
-            calculateRankings(seasonId, this.gametype.id, this.map.id, uniquePlayerIds);
-        }
+    
 
 
 
