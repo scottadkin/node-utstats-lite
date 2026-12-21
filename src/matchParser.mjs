@@ -293,9 +293,9 @@ export class MatchParser{
             this.damageManager.updatePlayerTotals(this.players.players, seasonId);
         }
 
-        if(!bBatchUpdateLogs){
-            this.weapons.updateMapTotals(seasonId, this.map.id);
-        }
+       // if(!bBatchUpdateLogs){
+         //   this.weapons.updateMapTotals(seasonId, this.map.id);
+       // }
       
 
         

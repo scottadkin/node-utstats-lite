@@ -426,41 +426,6 @@ function createMapTotalsQuery(bGroupSeasons, bGroupGametypes){
     ${(bGroupGametypes) ? ",gametype_id" : "" }`
   
 }
-
-function createMapTotalsQueryDeleteInsert(bGroupSeasons, bGroupGametypes){
-
-    const kills = `SUM(kills)`;
-    const deaths = `SUM(deaths)`;
-    const suicides = `SUM(suicides)`;
-    const teamKills = `SUM(team_kills)`;
-
-    const playtime = `SUM(playtime)`
-
-    return `SELECT map_id,
-   
-    COUNT(DISTINCT match_id) as total_matches,
-    SUM(playtime) as total_playtime,
-     weapon_id,
-    ${kills} as kills,
-    ${deaths} as deaths,
-    ${suicides} as suicides,
-    ${teamKills} as team_kills,
-    COALESCE(${kills} / (NULLIF(${playtime}, 0) / 60) , 0)as kills_per_min,
-    COALESCE(${deaths} / (NULLIF(${playtime}, 0) / 60) , 0) as deaths_per_min,
-     COALESCE(${teamKills} / (NULLIF(${playtime}, 0) / 60),  0) as team_kills_per_min,
-    COALESCE(${suicides} / (NULLIF(${playtime}, 0) / 60) , 0) as suicides_per_min,
-    ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"}, 
-    MAX(kills) as max_kills,
-    MAX(deaths) as max_deaths,
-    MAX(suicides) as max_suicides,
-    MAX(team_kills) as max_team_kills,
-    ${(bGroupSeasons) ? "season_id" : "0 as season_id"} 
-    
-    FROM weapon_stats GROUP BY 
-    ${(bGroupSeasons) ? "season_id," : "" }weapon_id
-    ${(bGroupGametypes) ? ",gametype_id" : "" }`
-  
-}
  
 /**
  * Update all time totals and season totals if seasonId is not 0
@@ -561,153 +526,90 @@ export function getMapWeaponStats(seasonId, mapId){
 
 }
 
-//this version weapon stats(playtime, matches) aren't counted for just matches used but all matches with mapId
-/*export async function setAllMapTotals(){
 
-    const seasonIds = await getAllSeasonIds(false);
+//with bGroupMaps we can then also have weapon gametype and season totals
+function createMapTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
 
-    for(let i = 0; i < seasonIds.length; i++){
+    const minutes = `NULLIF(SUM(playtime) / 60,0)`;
 
-        const seasonId = seasonIds[i];
+    return `SELECT 
+    NULL as id,
+    ${(bGroupMaps) ? "map_id" : "0 as map_id"},
+    COUNT(*) as total_matches,
+    SUM(playtime) as total_playtime,
+    weapon_id,
+    SUM(kills) as kills,
+    SUM(deaths) as deaths,
+    SUM(suicides) as suicides,
+    SUM(team_kills) as team_kills,
+    COALESCE(SUM(kills) / ${minutes}, 0) as kills_per_min,
+    COALESCE(SUM(deaths) / ${minutes}, 0) as deaths_per_min,
+    COALESCE(SUM(team_kills) / ${minutes}, 0) as team_kills_per_min,
+    COALESCE(SUM(suicides) / ${minutes}, 0) as suicides_per_min,
+    ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
+    MAX(max_kills) as max_kills,
+    MAX(max_deaths) as max_deaths,
+    MAX(max_suicides) as max_suicides,
+    MAX(max_team_kills) as max_team_kills,
+    ${(bGroupSeasons) ? "season_id" : "0 as season_id"}
 
-        let where = ``;
-        const vars = [seasonId];
-
-        if(seasonId !== 0){
-            where = `WHERE ws.match_id IN(SELECT id FROM nstats_matches WHERE season_id=?)`;
-            vars.push(seasonId);
-        }
-
-
-        //cant use nstats_seasons_unique_match_combinations as it's not been updated until log has been imported
-        //gametype_id isn't used yet
-        const query = `WITH playtime_stats AS (
-                SELECT map_id,SUM(playtime) as total_playtime, COUNT(*) as total_matches 
-                FROM nstats_matches WHERE season_id=? GROUP BY map_id
-            ),
-        
-        
-        map_totals AS (SELECT ws.match_id,ws.map_id,ws.weapon_id,
-        ${seasonId} as season_id,
-        SUM(ws.kills) as total_kills,
-        SUM(ws.deaths) as total_deaths,
-        SUM(ws.team_kills) as total_team_kills,
-        SUM(ws.suicides) as total_suicides,
-        MAX(ws.kills) as max_kills,
-        MAX(ws.deaths) as max_deaths,
-        MAX(ws.team_kills) as max_team_kills,
-        MAX(ws.suicides) as max_suicides,
-        COALESCE(playtime_stats.total_matches, 0) as total_matches,
-        COALESCE(playtime_stats.total_playtime, 0) as total_playtime
-        FROM nstats_match_weapon_stats as ws
-        LEFT JOIN playtime_stats ON playtime_stats.map_id = ws.map_id
-        ${where}
-        GROUP BY ws.map_id,ws.weapon_id)
-  
-        SELECT *, 
-        COALESCE(total_kills / (NULLIF(total_playtime, 0) / 60), 0) as kpm,
-        COALESCE(total_deaths / (NULLIF(total_playtime, 0) / 60), 0) as dpm,
-        COALESCE(total_team_kills / (NULLIF(total_playtime, 0) / 60), 0) as tkpm,
-        COALESCE(total_suicides / (NULLIF(total_playtime, 0) / 60), 0) as spm
-        FROM map_totals
-        `;
-
-        const result = await simpleQuery(query, vars);
-
-        const columns = ["map_id", "total_matches", "total_playtime", "weapon_id", "kills", "deaths", "suicides", "team_kills",
-            "kills_per_min", "deaths_per_min", "team_kills_per_min", "suicides_per_min", "gametype_id", 
-            "max_kills", "max_deaths", "max_team_kills", "max_suicides", "season_id"];
-
-        const insertVars = result.map((r) =>{
-            
-            return [
-                r.map_id, r.total_matches, r.total_playtime, r.weapon_id, r.total_kills, 
-                r.total_deaths, r.total_suicides, r.total_team_kills, r.kpm, r.dpm, r.tkpm,
-                r.spm, 0, r.max_kills, r.max_deaths, r.max_team_kills, r.max_suicides, seasonId
-            ]
-        });
-
-        await sqlInsertOnDuplicateUpdate("nstats_map_weapon_totals", columns, insertVars, ["map_id","season_id","gametype_id","weapon_id"]);
-    }
-}*/
-
-
-
-function recalculateMapTotals(seasonId, bAllTime){
-
-    const query = `WITH weapon_stats AS (SELECT 
-    ${seasonId} as season_id,
-    ${((bAllTime) ? "0 as gametype_id," : "ws.gametype_id,")}
-    ws.map_id,
-    ws.weapon_id,
-    SUM(ws.kills) as total_kills,
-    SUM(ws.deaths) as total_deaths,
-    SUM(ws.suicides) as total_suicides,
-    SUM(ws.team_kills) as total_team_kills,
-    MAX(ws.kills) as max_kills,
-    MAX(ws.deaths) as max_deaths,
-    MAX(ws.suicides) as max_suicides,
-    MAX(ws.team_kills) as max_team_kills,
-    m.total_playtime,
-    m.total_matches
-    FROM nstats_match_weapon_stats AS ws
-    INNER JOIN (
-        SELECT id,map_id,${(bAllTime) ? "" : "gametype_id,"}SUM(playtime) as total_playtime, 
-        COUNT(*) as total_matches 
-        FROM nstats_matches 
-        ${((seasonId === 0) ? "" : "WHERE season_id=?")} GROUP BY ${(bAllTime) ? "" : "gametype_id,"}map_id
-    ) as m ON ws.match_id=m.id
-    GROUP BY ${((bAllTime) ? "" : "ws.gametype_id,")} ws.map_id, ws.weapon_id)
+    FROM match_totals 
     
-    SELECT *,
-    COALESCE(total_kills / (NULLIF(total_playtime, 0) / 60), 0) as kpm,
-    COALESCE(total_deaths / (NULLIF(total_playtime, 0) / 60), 0) as dpm,
-    COALESCE(total_team_kills / (NULLIF(total_playtime, 0) / 60), 0) as tkpm,
-    COALESCE(total_suicides / (NULLIF(total_playtime, 0) / 60), 0) as spm
-    FROM weapon_stats
-    `;
-
-    const vars = [];
-
-    if(seasonId !== 0) vars.push(seasonId);
-
-    const result = simpleQuery(query, vars);
-
-
-    const columns = ["map_id", "total_matches", "total_playtime", "weapon_id", "kills", "deaths", "suicides", "team_kills",
-        "kills_per_min", "deaths_per_min", "team_kills_per_min", "suicides_per_min", "gametype_id", 
-        "max_kills", "max_deaths", "max_team_kills", "max_suicides", "season_id"];
-
-    const insertVars = result.map((r) =>{
-        
-        return [
-            r.map_id, r.total_matches, r.total_playtime, r.weapon_id, r.total_kills, 
-            r.total_deaths, r.total_suicides, r.total_team_kills, r.kpm, r.dpm, r.tkpm,
-            r.spm, r.gametype_id, r.max_kills, r.max_deaths, r.max_team_kills, r.max_suicides, seasonId
-        ]
-    });
-
-    sqlInsertOnDuplicateUpdate("nstats_map_weapon_totals", columns, insertVars, ["map_id","season_id","gametype_id","weapon_id"]);
+    GROUP BY 
+    ${(bGroupSeasons) ? "season_id," : ""}
+    ${(bGroupGametypes) ? "gametype_id," : ""}
+    ${(bGroupMaps) ? "map_id," : ""}
+    weapon_id`;
 }
-
 
 export function weaponsRecalculateAllMapTotals(){
 
+    simpleQuery("BEGIN TRANSACTION");
+    try{
+        
+        sqliteDeleteTable("map_weapon_totals");
 
-    sqliteDeleteTable("map_weapon_totals");
+        const query = `WITH match_totals as MATERIALIZED (SELECT m.season_id,m.id as match_id,m.playtime,mw.gametype_id,mw.map_id,mw.weapon_id,
+        SUM(mw.kills) as kills,
+        MAX(mw.kills) as max_kills,
+        SUM(mw.deaths) as deaths,
+        MAX(mw.deaths) as max_deaths,
+        SUM(mw.team_kills) as team_kills,
+        MAX(mw.team_kills) as max_team_kills,
+        SUM(mw.suicides) as suicides,
+        MAX(mw.suicides) as max_suicides
+        FROM nstats_match_weapon_stats as mw 
+        INNER JOIN nstats_matches as m ON m.id = mw.match_id
+        
+        GROUP BY m.id,mw.gametype_id,mw.map_id,mw.weapon_id)
+        INSERT INTO nstats_map_weapon_totals
+        --season gametype map
+        ${createMapTotalsUnion(true, true, true)}
+        -- season gametype
+        UNION ALL ${createMapTotalsUnion(true, true, false)}
+        --season map
+        UNION ALL ${createMapTotalsUnion(true, false, true)}
+        --season all time
+        UNION ALL ${createMapTotalsUnion(true, false, false)}
 
-    const seasonIds = getAllSeasonIds(false);
+        --all time gametype map
+        UNION ALL ${createMapTotalsUnion(false, true, true)}
+        -- all time gametype
+        UNION ALL ${createMapTotalsUnion(false, true, false)}
+        --all time map
+        UNION ALL ${createMapTotalsUnion(false, false, true)}
+        -- all time
+        UNION ALL ${createMapTotalsUnion(false, false, false)}
+        
+        `;
 
-    for(let i = 0; i < seasonIds.length; i++){
+        simpleQuery(query);
 
-        const seasonId = seasonIds[i];
-
-        //gametypeTotals
-        recalculateMapTotals(seasonId, false);
-        //map all time totals
-        recalculateMapTotals(seasonId, true);
+        simpleQuery("COMMIT");
+    }catch(err){
+        console.trace(err);
+        simpleQuery("ROLLBACK");
     }
-
 }
 
 

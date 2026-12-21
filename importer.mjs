@@ -513,6 +513,8 @@ async function startImport(){
         //2.10.0 preview 9 update all unique match combinations at once instead of during each log for season and then all time
 
         seasonsCalculateUniqueMatchCombinations();
+
+        weaponsRecalculateAllMapTotals();
    
 
         new Message(`Updating unique match combinations player count`,"note")
