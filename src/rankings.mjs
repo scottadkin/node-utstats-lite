@@ -450,59 +450,6 @@ export function recalculateSeasonRankings(seasonId){
 }
 
 
-export function recalculateAllRankings(){
-
-    
-
-    const seasonIds = getAllSeasonIds(false);
-
-    for(let i = 0; i < seasonIds.length; i++){
-
-        recalculateSeasonRankings(seasonIds[i]);
-    }
-    return;
-
-    let totalGametypesRecalculated = 0;
-    let totalMapsRecalculated = 0;
-
-
-    for(let i = 0; i < seasonIds.length; i++){
-
-        const seasonId = seasonIds[i];
-
-        new Message(`Recalculating rankings for season ${seasonId}`, "note");
-
-        const gametypeIds = (seasonId !== 0) ? seasonGetAllGametypeIds(seasonId) : getAllGametypeIds();
-
-        for(let x = 0; x < gametypeIds.length; x++){
-
-            const gametypeId = gametypeIds[x];
-
-            totalGametypesRecalculated++;
-
-            new Message(`Recalculating rankings for gametypeId ${gametypeId}(season ${seasonId})`, "note");
-            recalculateGametype(seasonId, gametypeId);
-        }
-
-
-        
-        const mapIds = (seasonId !== 0) ? seasonGetAllMapIds(seasonId) : getAllMapIds();
-        
-
-        for(let x = 0; x < mapIds.length; x++){
-
-            totalMapsRecalculated++;
-            new Message(`Recalculating rankings for mapId ${mapIds[x]}(season ${seasonId})`, "note");
-            recalculateMap(seasonId, mapIds[x]);
-        }
-
-
-    }
-
-    return `Recalculated ${seasonIds.length} season rankings, ${totalGametypesRecalculated} gametypes, and ${totalMapsRecalculated} map rankings`;
-
-}
-
 export function recalculateGametype(seasonId, id){
 
    
@@ -862,73 +809,72 @@ function createSQLPenaltyCase(penalties){
 }
 
 export function rankingsRecalculateAll(){
-
-    const seasonIds = getAllSeasonIds(false);
-
-
-    const settings = getRankingSettings(false);
-
-    console.log(settings);
-   
-    const penalties = getPenaltiesByMinutes(settings);
-
-    //console.log(createSQLPenaltyCase(penalties));
-  
-    const minMatches = settings.penalty.min_matches;
-
-    const ctf = settings.ctf;
-    const general = settings.general;
-
-   // const penalties = settings.penalties;
-
-
-
-    const query = `WITH points_totals AS (SELECT pt.player_id,pt.season_id,pt.gametype_id,pt.map_id,
-    pt.total_matches,
-    pt.playtime,
-    pt.playtime / 60 as minutes_played,
-    pt.kills * ${general.kills} +
-    pt.suicides * ${general.suicides} +
-    pt.team_kills * ${general.team_kills} +
-    pt.spree_1 * ${general.spree_1} +
-    pt.spree_2 * ${general.spree_2} +
-    pt.spree_3 * ${general.spree_3} +
-    pt.spree_4 * ${general.spree_4} +
-    pt.spree_5 * ${general.spree_5} +
-    pt.multi_1 * ${general.multi_1} +
-    pt.multi_2 * ${general.multi_2} +
-    pt.multi_3 * ${general.multi_3} +
-    pt.multi_4 * ${general.multi_4} +
-    COALESCE(ctf.flag_taken, 0) * ${ctf.flag_taken} +
-    COALESCE(ctf.flag_pickup, 0) * ${ctf.flag_pickup} +
-    COALESCE(ctf.flag_drop, 0) * ${ctf.flag_drop} +
-    COALESCE(ctf.flag_assist, 0) * ${ctf.flag_assist} +
-    COALESCE(ctf.flag_cover, 0) * ${ctf.flag_cover} +
-    COALESCE(ctf.flag_seal, 0) * ${ctf.flag_seal} +
-    COALESCE(ctf.flag_cap, 0) * ${ctf.flag_cap} +
-    COALESCE(ctf.flag_kill, 0) * ${ctf.flag_kill} +
-    COALESCE(ctf.flag_return, 0) * ${ctf.flag_return} +
-    COALESCE(ctf.flag_return_base, 0) * ${ctf.flag_return_base} +
-    COALESCE(ctf.flag_return_mid, 0) * ${ctf.flag_return_mid} +
-    COALESCE(ctf.flag_return_enemy_base, 0) * ${ctf.flag_return_enemy_base} +
-    COALESCE(ctf.flag_return_save, 0) * ${ctf.flag_return_save} as total_points
     
-    FROM nstats_player_totals AS pt 
-    LEFT JOIN nstats_player_totals_ctf as ctf ON 
-        ctf.player_id = pt.player_id AND 
-        ctf.season_id = pt.season_id AND 
-        ctf.gametype_id = pt.gametype_id AND 
-        ctf.map_id = pt.map_id
-    WHERE pt.total_matches >= ?)
-    
-    SELECT player_id,season_id,gametype_id,map_id,total_matches,
-    ${createSQLPenaltyCase(penalties)} as points
-     FROM points_totals`;
+    simpleQuery("BEGIN TRANSACTION");
 
-    /*player_id,season_id,gametype_id,map_id,total_matches,
-    CASE(
-        WHEN
-    ) FROM points ORDER BY points DESC*/
-     console.log(query);
-    console.log(simpleQuery(query, [minMatches]));
+    try{
+
+        simpleQuery("DELETE FROM nstats_rankings");
+
+        const settings = getRankingSettings(false);
+    
+        const penalties = getPenaltiesByMinutes(settings);
+    
+        const minMatches = settings.penalty.min_matches;
+
+        const ctf = settings.ctf;
+        const general = settings.general;
+
+
+        const query = `WITH points_totals AS (SELECT pt.player_id,pt.season_id,pt.gametype_id,pt.map_id,
+        pt.total_matches as matches,
+        pt.playtime,
+        pt.playtime / 60 as minutes_played,
+        pt.last_active,
+        pt.kills * ${general.kills} +
+        pt.suicides * ${general.suicides} +
+        pt.team_kills * ${general.team_kills} +
+        pt.spree_1 * ${general.spree_1} +
+        pt.spree_2 * ${general.spree_2} +
+        pt.spree_3 * ${general.spree_3} +
+        pt.spree_4 * ${general.spree_4} +
+        pt.spree_5 * ${general.spree_5} +
+        pt.multi_1 * ${general.multi_1} +
+        pt.multi_2 * ${general.multi_2} +
+        pt.multi_3 * ${general.multi_3} +
+        pt.multi_4 * ${general.multi_4} +
+        COALESCE(ctf.flag_taken, 0) * ${ctf.flag_taken} +
+        COALESCE(ctf.flag_pickup, 0) * ${ctf.flag_pickup} +
+        COALESCE(ctf.flag_drop, 0) * ${ctf.flag_drop} +
+        COALESCE(ctf.flag_assist, 0) * ${ctf.flag_assist} +
+        COALESCE(ctf.flag_cover, 0) * ${ctf.flag_cover} +
+        COALESCE(ctf.flag_seal, 0) * ${ctf.flag_seal} +
+        COALESCE(ctf.flag_cap, 0) * ${ctf.flag_cap} +
+        COALESCE(ctf.flag_kill, 0) * ${ctf.flag_kill} +
+        COALESCE(ctf.flag_return, 0) * ${ctf.flag_return} +
+        COALESCE(ctf.flag_return_base, 0) * ${ctf.flag_return_base} +
+        COALESCE(ctf.flag_return_mid, 0) * ${ctf.flag_return_mid} +
+        COALESCE(ctf.flag_return_enemy_base, 0) * ${ctf.flag_return_enemy_base} +
+        COALESCE(ctf.flag_return_save, 0) * ${ctf.flag_return_save} as total_points
+        
+        FROM nstats_player_totals AS pt 
+        LEFT JOIN nstats_player_totals_ctf as ctf ON 
+            ctf.player_id = pt.player_id AND 
+            ctf.season_id = pt.season_id AND 
+            ctf.gametype_id = pt.gametype_id AND 
+            ctf.map_id = pt.map_id
+        WHERE pt.total_matches >= ? AND (pt.season_id != 0 OR pt.gametype_id != 0 OR pt.map_id != 0))
+        
+        INSERT INTO nstats_rankings SELECT NULL as id,player_id,season_id,gametype_id,map_id,matches,playtime,
+        ${createSQLPenaltyCase(penalties)} as score,
+        last_active FROM points_totals`;
+
+        simpleQuery(query, [minMatches]);
+
+        simpleQuery("COMMIT");
+    }catch(err){
+        console.trace(err);
+        simpleQuery("ROLLBACK");
+    }
+
 }

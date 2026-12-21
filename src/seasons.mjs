@@ -5,7 +5,7 @@ import {  getMonthName, sanitizePagePerPage } from "./generic.mjs";
 import { getMapImages, setMatchResultsMapImages } from "./maps.mjs";
 import { recalculateAllPlayerTotals, updateAllPlayerTotalsSingleSeason } from "./players.mjs";
 import { playerWeaponDamageRecalculateAll, playerWeaponDamageRecalculateSeasonTotals } from "./playerWeaponDamage.mjs";
-import { recalculateAllRankings, recalculateSeasonRankings } from "./rankings.mjs";
+import { rankingsRecalculateAll, recalculateSeasonRankings } from "./rankings.mjs";
 import { deleteAllMapWeaponsTotals, updatePlayerTotals as weaponsUpdatePlayerTotals, weaponsRecalculateAllPlayerTotals, weaponsRecalculateAllMapTotals } from "./weapons.mjs";
 import Message from "./message.mjs";
 
@@ -1644,7 +1644,7 @@ export function seasonsRecalculateAll(){
 
         recalculateAllPlayerTotals(true);
         weaponsRecalculateAllPlayerTotals();
-        recalculateAllRankings();
+        rankingsRecalculateAll();
 
         weaponsRecalculateAllMapTotals();
 

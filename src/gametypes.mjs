@@ -3,7 +3,7 @@ import { getKey } from "./generic.mjs";
 import { changeMatchGametype, getAllMatchesGametypesPlayersTotalTeams } from "./matches.mjs";
 import Message from "./message.mjs";
 import { recalculateAllPlayerTotals } from "./players.mjs";
-import { recalculateAllRankings } from "./rankings.mjs";
+import { rankingsRecalculateAll } from "./rankings.mjs";
 
 
 
@@ -293,7 +293,7 @@ export function appendTeamsToAllGametypes(){
     //recalc gametype totals delete ones with 0 matches played
 
     ///recalc all rankings
-    recalculateAllRankings();
+    rankingsRecalculateAll();
     return true;
 }
 

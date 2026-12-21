@@ -8,7 +8,7 @@ import { writeFile, rm } from 'node:fs/promises';
 import { mapScreenshotQuality } from "../../config.mjs";
 import { getAllSettings as getAllSiteSettings, restoreAllPageSettings, restorePageSettings, updateSiteSettings } from "../siteSettings.mjs";
 import { getAllPagesLayout, restoreAllPageLayouts, restoreDefaultPageLayout, savePageLayoutChanges } from "../pageLayout.mjs";
-import { getAllSettings as getAllRankingSettings, updateRankingSettings, recalculateAllRankings} from "../rankings.mjs";
+import { getAllSettings as getAllRankingSettings, updateRankingSettings, rankingsRecalculateAll} from "../rankings.mjs";
 import { 
     adminGetInstallHistory,
     clearAllDataTables/*, createArchivedBackup, createDatabaseBackup*/, 
@@ -215,9 +215,9 @@ export default class AdminJSONManager{
 
             }else if(this.mode === "recalculate-all-rankings"){
 
-                const message = recalculateAllRankings();
+                rankingsRecalculateAll();
 
-                return this.res.json({message});
+                return this.res.json({"message": "passed"});
 
             }else if(this.mode === "clear-database-tables"){
 

@@ -5,7 +5,7 @@ import {createRandomString} from "./generic.mjs";
 import { cleanPageSettings } from "./siteSettings.mjs";
 import { cleanDefaultPageLayouts} from "./pageLayout.mjs";
 import { insertDefaultCTFLeagueSettings, ctfLeagueRefreshAllLeagueTables } from "./ctfLeague.mjs";
-import {insertDefaultRankingSettings, recalculateAllRankings } from "./rankings.mjs";
+import {insertDefaultRankingSettings, rankingsRecalculateAll } from "./rankings.mjs";
 import { updateJSONApiSettings } from "./json.mjs";
 import { createDefaultLogsFolderSettings} from "./logsfoldersettings.mjs";
 import { fixDuplicatePlayerProfiles, installPlayerSettings, recalculateAllPlayerTotals } from "./players.mjs";
@@ -1838,7 +1838,7 @@ export function sqliteInstall(bOnlyCreateTables){
 
         //2.10.0 preview 5
         checkUniqueSeasonsMatchCombinations();
-        recalculateAllRankings();
+        rankingsRecalculateAll();
         //2.10.0 preview 5
         if(!bAnyUniqueComboPlayerTotalsData()){
             updateUniqueMatchCominationsPlayerCount(false);
