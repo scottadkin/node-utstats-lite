@@ -1337,15 +1337,10 @@ export function getAllPlayerMapIds(seasonId, mapId){
 
     let query = `SELECT DISTINCT player_id FROM 
     nstats_player_totals 
-    WHERE map_id=?`;
+    WHERE map_id=? AND season_id=?`;
 
-    const vars = [mapId];
+    const vars = [mapId, seasonId];
 
-
-
-    query += ` AND season_id=?`;
-    vars.push(seasonId);
-    
 
     const result = simpleQuery(query, vars);
 

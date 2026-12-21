@@ -1638,12 +1638,13 @@ export function seasonsRecalculateAll(){
         // nned to recalculate player weapon totals
         // need to recalculate player damage totals
         
-        recalculateAllRankings();
+        
         playerWeaponDamageRecalculateAll();
 
 
         recalculateAllPlayerTotals(true);
         weaponsRecalculateAllPlayerTotals();
+        recalculateAllRankings();
 
         weaponsRecalculateAllMapTotals();
 

@@ -778,7 +778,13 @@ class UIMapPlayerRankings{
 
         if(this.totalMatches === 0){
 
-            new UIInfo(this.content, [`There are no player rankings data within the timeframe.`]);
+            const noInfoContent = [`There are no player rankings data within the timeframe.`];
+
+            if(this.noDataInfo === undefined){
+                this.noDataInfo = new UIInfo(this.content, noInfoContent);
+            }else{
+                this.noDataInfo.updateContent(noInfoContent);
+            }
             return;
         }
         
