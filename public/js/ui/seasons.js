@@ -334,7 +334,7 @@ class SeasonPage{
 
         const wrapper = UIDiv();
 
-        UIHeader(wrapper, title)
+        UIHeader(wrapper, title, "welcome");
         const messageElem = UIDiv("welcome-message");
 
         if(message.length > 0){
@@ -373,7 +373,7 @@ class SeasonPage{
 
         const wrapper = UIDiv();
 
-        UIHeader(wrapper, this.basicInfo.name);
+        UIHeader(wrapper, this.basicInfo.name, "basic-info");
         wrapper.append(elems);
 
         return wrapper;
@@ -387,7 +387,7 @@ class SeasonPage{
 
         const wrapper = UIDiv();
         wrapper.id = "home-recent-matches";
-        UIHeader(wrapper, "Recent Matches");
+        UIHeader(wrapper, "Recent Matches","recent-matches");
 
         if(displayMode === "default"){
             new MatchesRichView(wrapper, this.recentMatches, this.basicInfo.id, this.bSkipSeasonLinks);
@@ -421,7 +421,7 @@ class SeasonPage{
         if(!bFoundLink) return;
 
         const wrapper = UIDiv("text-center");
-        UIHeader(wrapper, "Find Us On Social Media");
+        UIHeader(wrapper, "Find Us On Social Media", "social-media");
 
 
         if(settings["Discord Link"] !== ""){
@@ -439,7 +439,7 @@ class SeasonPage{
 
         if(settings["External Site"] !== ""){
 
-            UIHeader(wrapper, "Find Us On Our Website");
+            UIHeader(wrapper, "Find Us On Our Website","external-link");
 
             const link = document.createElement("a");
             link.href = settings["External Site"];
@@ -454,15 +454,15 @@ class SeasonPage{
     }
 
     createServerList(){
-        return this.createObjectList("Most Active Servers", "servers", "sid")
+        return this.createObjectList("Most Active Servers", "servers", "sid","most-active-servers")
     }
 
 
     createGametypeList(){
-        return this.createObjectList("Most Active Gametypes", "gametypes", "gid");
+        return this.createObjectList("Most Active Gametypes", "gametypes", "gid","most-active-gametypes");
     }
 
-    createObjectList(title, objectStatsKey, urlKey){
+    createObjectList(title, objectStatsKey, urlKey, headerId){
 
         const tableOptions = {
             "className": "t-width-1",
@@ -490,7 +490,7 @@ class SeasonPage{
         }
 
 
-        new UIHeader(wrapper, title);
+        new UIHeader(wrapper, title, headerId);
         new TESTUITable(wrapper, tableOptions, rows);
 
         return wrapper;
@@ -500,7 +500,7 @@ class SeasonPage{
 
         const wrapper = UIDiv();
 
-        new UIHeader(wrapper, "Most Active Maps");
+        new UIHeader(wrapper, "Most Active Maps", "most-active-maps");
         
         if(this.pageSettings["Most Played Maps Display Mode"] === "default"){
 
@@ -525,7 +525,7 @@ class SeasonPage{
         }else{
 
 
-            return this.createObjectList("Most Active Maps", "maps", "mid");
+            return this.createObjectList("Most Active Maps", "maps", "mid", "most-active-maps");
 
         }
     }
@@ -536,7 +536,7 @@ class SeasonPage{
 
         const wrapper = UIDiv();
 
-        UIHeader(wrapper, "Most Active Players");
+        UIHeader(wrapper, "Most Active Players", "most-active-players");
 
         const rows = [];
 
@@ -596,6 +596,7 @@ class SeasonPage{
         
         new UIMatchesActivtyHeatmap(wrapper, {
             "header": "Activity HeatMap", 
+            "headerId": "heatmap",
             "gametype": 0,
             "map": 0, 
             "defaultMode": this.activityHeatmapDefaultSetting,
@@ -613,7 +614,7 @@ class SeasonPage{
     createActivityGraph(){
 
         const wrapper = UIDiv();
-        UIHeader(wrapper,"Activity Graph");
+        UIHeader(wrapper,"Activity Graph","activity-graph");
 
         const graphWrapper = UIDiv("new-canvas");
 
@@ -633,7 +634,7 @@ class SeasonPage{
 
         const wrapper = UIDiv();
 
-        UIMatchScreenshot(wrapper, this.screenshotData, true);
+        UIMatchScreenshot(wrapper, this.screenshotData, true, "latest-sshot");
 
         return wrapper;
     }
@@ -642,7 +643,7 @@ class SeasonPage{
     createWeaponTotals(){
 
         const wrapper = UIDiv();
-        UIHeader(wrapper, "Weapon Totals");
+        UIHeader(wrapper, "Weapon Totals", "weapon-totals");
         
         new UISeasonWeaponTotals(wrapper, this.weaponTotals);
 
@@ -747,7 +748,7 @@ class UISeasonWeaponTotals{
         const headers = [
             "Weapon", "Matches", "Playtime",
             "Team Kills", "Suicides", "Kills", 
-            "Deaths", "Efficiency", "% Of All Kills", "KPM", "Max Kills"
+            "Deaths", "Efficiency", "% Of Kills", "KPM", "Max Kills(P)", "Max Kills"
         ].map((h) =>{ return {"display": h}});
 
         headers[9].display = document.createElement("span");
@@ -755,8 +756,12 @@ class UISeasonWeaponTotals{
         headers[9].display.append("KPM");
 
         headers[10].display = document.createElement("span");
-        new UIBasicMouseOver(headers[10].display, "Max Kills", "The most amount of kills a single player got in a match.");
-        headers[10].display.append("Max Kills");
+        new UIBasicMouseOver(headers[10].display, "Max Kills(Single Player)", "The most amount of kills a single player got in a match.");
+        headers[10].display.append("Max Kills(P)");
+
+        headers[11].display = document.createElement("span");
+        new UIBasicMouseOver(headers[11].display, "Max Total Kills", "The most amount of total kills in a single match.");
+        headers[11].display.append("Max Kills");
 
         this.table = new TESTUITable(this.parent, {headers}, []);
 
@@ -802,7 +807,7 @@ class UISeasonWeaponTotals{
             return [
                 {"display": d.name, "value": d.name.toLowerCase(), "className": "text-left"},
                 {"value": d.total_matches},
-                {"display": toPlaytime(d.total_playtime, true), "value": d.total_playtime, "className": "playtime"},
+                {"display": toPlaytime(d.total_playtime, true), "value": d.total_playtime, "className": "playtime tiny-font"},
                 {"display": ignore0(d.team_kills), "value": d.team_kills},
                 {"display": ignore0(d.suicides), "value": d.suicides},
                 {"display": ignore0(d.kills), "value": d.kills},
@@ -811,6 +816,7 @@ class UISeasonWeaponTotals{
                 {"display": `${kp.toFixed(3)}%`, "value": kp},
                 {"display": d.kills_per_min.toFixed(2), "value": d.kills_per_min},
                 {"display": d.max_kills, "value": d.max_kills},
+                {"display": d.max_total_kills, "value": d.max_total_kills},
             ];
         });
 

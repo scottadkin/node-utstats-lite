@@ -561,7 +561,7 @@ function UIHeader(parent, text, id, bUseHeaderDom){
         elem.className = "header";
     }
 
-    if(id !== undefined && id !== null){
+    if(id != undefined){
 
         elem.id = id;
         const a = document.createElement("a");
@@ -1236,6 +1236,10 @@ class UICalendarHeatMap{
 
     constructor(parent, options){
 
+        if(options == undefined){
+            throw new Error(`Options must be an object`);
+        }
+
         if(typeof parent === "string"){
             this.parent = document.querySelector(parent);
         }else{
@@ -1243,7 +1247,7 @@ class UICalendarHeatMap{
         }
         
 
-        this.jsonURL = options?.jsonURL ?? "/json/unkown/";
+        this.jsonURL = options.jsonURL ?? "/json/unkown/";
         this.div = UIDiv("text-center");
         this.parent.append(this.div);
 
@@ -1262,14 +1266,14 @@ class UICalendarHeatMap{
         this.selectedYear = this.now.getFullYear();
         this.selectedMonth = this.now.getMonth();
 
-        this.selectedMode = options?.defaultMode ?? "playtime";
+        this.selectedMode = options.defaultMode ?? "playtime";
         if(options.seasonId === undefined) throw new Error(`You need to provide seasonId`);
         this.seasonId = parseInt(options.seasonId);
 
         //cache data instead of fetching the same data twice
         this.data = {};
 
-        UIHeader(this.div, options?.header ?? "Heatmap");
+        UIHeader(this.div, options.header ?? "Heatmap", options.headerId ?? null);
 
     }
 
@@ -1619,7 +1623,7 @@ class UIPlayerActivityHeatmap extends UICalendarHeatMap{
     }
 }
 
-function UIMatchScreenshot(parent, matchData, bLatest){
+function UIMatchScreenshot(parent, matchData, bLatest, headerId){
 
     if(matchData === null) return;
     if(bLatest === undefined) bLatest = false;
@@ -1629,7 +1633,7 @@ function UIMatchScreenshot(parent, matchData, bLatest){
     }
 
     const wrapper = UIDiv("margin-bottom-2 text-center");
-    UIHeader(wrapper, `${(bLatest) ? "Latest " : ""}Match Screenshot`);
+    UIHeader(wrapper, `${(bLatest) ? "Latest " : ""}Match Screenshot`, headerId);
     const canvas = document.createElement("canvas"); 
     canvas.className = "match-sshot";
     canvas.width = 2560;

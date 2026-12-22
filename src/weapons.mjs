@@ -664,6 +664,7 @@ export function weaponsGetSeasonTotals(seasonId){
     t.max_deaths,
     t.max_suicides,
     t.max_team_kills,
+    t.max_total_kills,
     COALESCE(w.name, 'Not Found') as name,
     IF(t.gametype_id != 0, COALESCE(g.name, 'Not Found'), '') as gametype_name 
     FROM nstats_map_weapon_totals as t 
