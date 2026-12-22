@@ -251,13 +251,6 @@ export class MatchParser{
         this.weapons.insertPlayerMatchStats(this.matchId, this.gametype.id, this.map.id);  
 
         
-        
-        if(!bBatchUpdateLogs){
-            this.weapons.updatePlayerTotals(this.players.players, seasonId);
-        }
-
-
-        
         //methods themselves checks what bBatchUpdateLogs is set to
 
         this.players.updatePlayerTotals(seasonId, this.gametype.id, this.map.id);
@@ -265,9 +258,6 @@ export class MatchParser{
        
 
         this.ctf.processFlagEvents(this.players, this.kills, this.matchId, this.map.id, this.gametype.id);
-    
-    
-
 
 
         const hashVars = [this.map.name, 
@@ -292,11 +282,6 @@ export class MatchParser{
             this.damageManager.insertMatchData(this.players.players, this.matchId, this.map.id, this.gametype.id);
             this.damageManager.updatePlayerTotals(this.players.players, seasonId);
         }
-
-       // if(!bBatchUpdateLogs){
-         //   this.weapons.updateMapTotals(seasonId, this.map.id);
-       // }
-      
 
         
         if(this.classicWeaponStats.lines.length > 0){

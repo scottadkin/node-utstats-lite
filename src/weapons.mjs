@@ -640,7 +640,8 @@ function deleteAllPlayerWeaponTotals(){
 export function weaponsRecalculateAllPlayerTotals(){
 
 
-    deleteAllPlayerWeaponTotals();
+   // deleteAllPlayerWeaponTotals();
+    sqliteDeleteTable("player_totals_weapons");
     updatePlayerTotals(null, 0); 
 }
 
