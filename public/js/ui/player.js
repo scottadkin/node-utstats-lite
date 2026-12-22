@@ -22,7 +22,7 @@ class PlayerRecentMatches{
 
         this.wrapper = document.createElement("div");
 
-        UIHeader(this.wrapper, "Recent Matches");
+        UIHeader(this.wrapper, "Recent Matches", "recent-matches");
 
         this.parent.append(this.wrapper);
 
@@ -269,7 +269,7 @@ class PlayerGeneralSummary{
         this.selectedMap = 0;
 
         this.wrapper = UIDiv();
-        UIHeader(this.wrapper, "General Summary");
+        UIHeader(this.wrapper, "General Summary", "gernal-summary");
 
         this.parent.append(this.wrapper);
 
@@ -687,7 +687,7 @@ class PlayerSpecialEvents{
 
         this.parent = document.querySelector(parent);
         this.data = data;
-        UIHeader(parent, "Special Events");
+        UIHeader(parent, "Special Events", "special-events");
         this.mode = "all";
         this.dataCat = "totals";
 
@@ -932,7 +932,7 @@ class PlayerCTFSummary{
         this.type = "lifetime";
         this.mode = "general";
 
-        UIHeader(this.parent, "Capture The Flag Summary");
+        UIHeader(this.parent, "Capture The Flag Summary", "ctf-sum");
         
         this.createTabs();
         this.render();
@@ -1193,7 +1193,7 @@ class PlayerItemsSummary{
 
         this.parent.append(this.wrapper);
 
-        UIHeader(this.wrapper, "Items Summary");
+        UIHeader(this.wrapper, "Items Summary", "items-sum");
 
         this.createTabs();
         this.createDropDowns();
@@ -1489,7 +1489,7 @@ class PlayerWeaponsSummary{
         this.wrapper = UIDiv();
 
         this.parent.append(this.wrapper);
-        UIHeader(this.wrapper, "Weapons Summary");
+        UIHeader(this.wrapper, "Weapons Summary", "weapons-sum");
 
         this.getAllUniqueNames();
         this.createTabs();
@@ -1885,7 +1885,7 @@ class PlayerRankingSummary{
         this.selectedGametype = 0;
         this.selectedMap = 0;
 
-        UIHeader(this.parent, "Ranking Summary");
+        UIHeader(this.parent, "Ranking Summary", "rankings-sum");
 
         const infoContent = `Ranking positions based on gametypes or maps where the player has been active in the last ${data.maxDays} Days.`;
 
@@ -2071,7 +2071,7 @@ class PlayerCTFLeague{
         this.data = data;
         this.settings = settings;
 
-        UIHeader(this.parent, "CTF League");
+        UIHeader(this.parent, "CTF League", "ctf-league");
 
         this.mode = "gametypes";
         this.createTabs();
@@ -2238,7 +2238,7 @@ class PlayerWeaponDamage{
         this.parent = document.querySelector(parent);
 
         this.wrapper = UIDiv()//new UISection(this.parent, "Weapon Damage Totals");
-        UIHeader(this.wrapper, "Weapon Damage Totals")
+        UIHeader(this.wrapper, "Weapon Damage Totals", "weapon-damage-totals")
         this.parent.append(this.wrapper);
         this.data = data;
 
@@ -2522,7 +2522,7 @@ class PlayerDamageSummary{
 
         this.parent.append(this.wrapper);
 
-        UIHeader(this.wrapper, "Damage Summary");
+        UIHeader(this.wrapper, "Damage Summary", "damage-sum");
 
         this.selectedGametype = 0;
         this.selectedMap = 0;
@@ -2766,7 +2766,7 @@ class PlayerClassicWeapons{
 
         this.wrapper = UIDiv();
 
-        UIHeader(this.wrapper, "Classic Weapon Stats");
+        UIHeader(this.wrapper, "Classic Weapon Stats", "classic-weapons");
 
         this.parent.append(this.wrapper);
 

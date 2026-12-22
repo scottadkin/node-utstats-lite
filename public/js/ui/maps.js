@@ -379,7 +379,7 @@ function UIMapBasicSummary(parent, data){
 
     parent = document.querySelector(parent);
 
-    UIHeader(parent, "Basic Summary");
+    UIHeader(parent, "Basic Summary", "basic");
 
     const headers = ["First Match", "Last Match", "Matches Played", "Playtime"];
 
@@ -417,7 +417,7 @@ class UIMapRecentMatches{
         this.bSkipSeasonLinks = bSkipSeasonLinks;
 
 
-        UIHeader(this.parent, "Recent Matches");
+        UIHeader(this.parent, "Recent Matches", "recent-matches");
         this.wrapper = UIDiv();
         this.wrapper.id = "map-recent-matches";
         this.parent.append(this.wrapper);
@@ -525,7 +525,7 @@ class UIMapWeaponsSummary{
 
     createElems(){
 
-        UIHeader(this.parent, "Weapons Summary");
+        UIHeader(this.parent, "Weapons Summary", "weapons-sum");
 
         
 
@@ -636,7 +636,7 @@ class UIMapPlayerRankings{
         this.selectedGametype = 0;
 
         this.wrapper = UIDiv();
-        UIHeader(this.wrapper, "Player Rankings");
+        UIHeader(this.wrapper, "Player Rankings", "player-rankings");
 
         this.parent.append(this.wrapper);
 
@@ -828,7 +828,7 @@ class UIMapPlayerAverages{
         this.totalResults = 0;
 
         this.wrapper = UIDiv();
-        UIHeader(this.wrapper, "Top Player Averages");
+        UIHeader(this.wrapper, "Top Player Averages", "player-averages");
         this.createTabs();
         this.info = new UIInfo(this.wrapper, this.getInfoContent());
 
@@ -1116,7 +1116,7 @@ class UIMapCTFLeague{
         if(this.pageSettings["Display CTF League"] === "0") return;
 
         this.wrapper = UIDiv("hidden");
-        UIHeader(this.wrapper, "Player CTF League");
+        UIHeader(this.wrapper, "Player CTF League", "player-ctf-league");
         
         this.parent.append(this.wrapper);
         this.createInfo();
@@ -1363,7 +1363,7 @@ class UIMapPlayerTotals{
         this.selectedMinMatches = 0;
 
         this.wrapper = UIDiv();
-        UIHeader(this.wrapper, "Player Totals");
+        UIHeader(this.wrapper, "Player Totals", "player-totals");
         this.form = UIDiv("form");
         this.wrapper.append(this.form);
         this.parent.append(this.wrapper);
@@ -1558,7 +1558,7 @@ class UIMapPlayerRecords{
 
 
         this.wrapper = UIDiv();
-        UIHeader(this.wrapper, "Player Match Records");
+        UIHeader(this.wrapper, "Player Match Records", "player-match-records");
 
         this.form = UIDiv("form");
         this.wrapper.append(this.form);

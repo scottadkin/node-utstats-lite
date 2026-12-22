@@ -81,6 +81,7 @@ const jsonBase =  `/json/`;
             case "Display Activity Heatmap": {
                 %>new UIMatchesActivtyHeatmap("#root", {
                     "header": "Activity HeatMap", 
+                    "headerId": "activity-heat",
                     "gametype": 0,
                     "map": <%= basic.id %>, 
                     "jsonURL": `<%= jsonBase %>activity-heatmap-data/`,

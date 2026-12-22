@@ -16,7 +16,7 @@ function renderBasicInfo(parent, data, players){
 
     const wrapper = UIDiv("match-basic-info-wrapper center");
 
-    UIHeader(parent, `${data.gametype_name} on ${data.map_name}`);
+    UIHeader(parent, `${data.gametype_name} on ${data.map_name}`, "basic");
 
     if(data.solo_winner !== 0){
 
@@ -134,7 +134,7 @@ class MatchFragsSummary{
         this.bSkipSeasonLinks = bSkipSeasonLinks;
 
         this.wrapper = UIDiv();
-        UIHeader(this.wrapper, "Frags Summary");
+        UIHeader(this.wrapper, "Frags Summary", "frags");
         
 
         this.tables = [];
@@ -627,7 +627,7 @@ class MatchSpecialEvents{
         this.wrapper = UIDiv();
         
 
-        UIHeader(this.wrapper, "Special Events");
+        UIHeader(this.wrapper, "Special Events", "special");
 
         this.createTabs();
 
@@ -798,7 +798,7 @@ class MatchDominationSummary{
         this.parent = document.querySelector(parent);
 
         this.generalWrapper = UIDiv();
-        UIHeader(this.generalWrapper, "Domination Summary");
+        UIHeader(this.generalWrapper, "Domination Summary", "dom-sum");
         this.generalContent = UIDiv();
         this.generalWrapper.append(this.generalContent);
         this.parent.append(this.generalWrapper);
@@ -806,7 +806,7 @@ class MatchDominationSummary{
 
         this.playersWrapper = UIDiv();
         this.mode = "percent";
-        UIHeader(this.playersWrapper, "Domination Players Summary");
+        UIHeader(this.playersWrapper, "Domination Players Summary", "dom-player-sum");
 
 
         this.createTabs();
@@ -1291,7 +1291,7 @@ class MatchCTFSummary{
 
         this.wrapper = UIDiv();
 
-        UIHeader(this.wrapper, "Capture The Flag Summary");
+        UIHeader(this.wrapper, "Capture The Flag Summary", "ctf-sum");
 
         this.createTabs();
         this.content = UIDiv();
@@ -1604,7 +1604,7 @@ class CTFCaps{
         this.wrapper = UIDiv();
 
 
-        this.title = UIHeader(this.wrapper, "Capture The Flag Caps");
+        this.title = UIHeader(this.wrapper, "Capture The Flag Caps", "ctf-caps");
        
         this.createTabs();
 
@@ -2250,7 +2250,7 @@ class MatchWeaponSummary{
 
         this.wrapper = UIDiv(` t-width-1`);
 
-        UIHeader(this.parent, "Weapons Summary");
+        UIHeader(this.parent, "Weapons Summary", "weapons-sum");
         this.currentMode = "kills";
 
         this.createTabs();
@@ -2488,7 +2488,7 @@ class MatchClassicWeaponStats{
 
         this.currentWeapon = 0;
 
-        UIHeader(parent, "Classic Weapon Stats");
+        UIHeader(parent, "Classic Weapon Stats", "classic-weapons");
 
         this.createTabs();
 
@@ -2634,7 +2634,7 @@ class MatchClassicWeaponStats{
 function renderMatchPings(parent, players, totalTeams){
 
     const parentElem = document.querySelector(parent);
-    UIHeader(parent, "Player Ping Summary");
+    UIHeader(parent, "Player Ping Summary", "pings");
 
     const headers = ["Player", "Min", "Average", "Max"].map((h) =>{ return {"display": h}})
     const footer = [
@@ -2683,7 +2683,7 @@ class MatchKillsMatchUp{
 
         this.parent = document.querySelector(parent);
 
-        UIHeader(parent, "Kills Match Up");
+        UIHeader(parent, "Kills Match Up", "kills-match-up");
 
         this.table = document.createElement("table");
         this.table.className = "table-no-min-width";
@@ -2827,7 +2827,7 @@ class MatchItemsSummary{
         
         this.parent.append(this.wrapper);
 
-        UIHeader(this.wrapper, "Items Summary");
+        UIHeader(this.wrapper, "Items Summary", "items-sum");
         
      
         this.createTabs();
@@ -2988,7 +2988,7 @@ class MatchDamageSummary{
 
         if(!this.bAnyData()) return;
 
-        UIHeader(parent, "Damage Summary");
+        UIHeader(parent, "Damage Summary", "damage-sum");
 
         this.render();
     }
@@ -3134,7 +3134,7 @@ class MatchKillsGraph{
         this.data = {"kills": {}, "teamKills": {}};
 
         this.wrapper = UIDiv();
-        UIHeader(this.parent, "Match Frags Graph");
+        UIHeader(this.parent, "Match Frags Graph", "frags-graph");
         this.parent.append(this.wrapper);
         this.loadData();
     }
@@ -3419,7 +3419,7 @@ class MatchJSONApiInfo{
         this.bCTF = bCTF;
 
         this.wrapper = UIDiv("json-api-links-wrapper");
-        UIHeader(this.parent, "Match JSON API Links");
+        UIHeader(this.parent, "Match JSON API Links", "json");
         this.parent.append(this.wrapper);
 
         this.lastCopiedDataURL = null;
