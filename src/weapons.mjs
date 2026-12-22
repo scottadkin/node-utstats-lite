@@ -622,7 +622,42 @@ export function weaponsRecalculateAllPlayerTotals(){
 
 
     deleteAllPlayerWeaponTotals();
-    updatePlayerTotals(null, 0);
+    updatePlayerTotals(null, 0); 
+}
 
-    
+
+/**
+ * Gets the season's all time and gametype totals
+ * @param {Number} seasonId 
+ * @returns 
+ */
+export function weaponsGetSeasonTotals(seasonId){
+
+    const query = `SELECT 
+    t.total_matches,
+    t.total_playtime,
+    t.weapon_id,
+    t.gametype_id,
+    t.kills,
+    t.deaths,
+    t.suicides,
+    t.team_kills,
+    COALESCE(t.kills / NULLIF(t.kills * 1.0 + t.deaths + t.team_kills, 0), 0) * 100 as efficiency,
+    t.kills_per_min,
+    t.deaths_per_min,
+    t.team_kills_per_min,
+    t.suicides_per_min,
+    t.max_kills,
+    t.max_deaths,
+    t.max_suicides,
+    t.max_team_kills,
+    COALESCE(w.name, 'Not Found') as name,
+    IF(t.gametype_id != 0, COALESCE(g.name, 'Not Found'), '') as gametype_name 
+    FROM nstats_map_weapon_totals as t 
+    LEFT JOIN nstats_weapons as w ON w.id =  t.weapon_id
+    LEFT JOIN nstats_gametypes as g ON g.id =  t.gametype_id
+    WHERE t.season_id=? AND  t.map_id=0`;
+
+    return simpleQuery(query, [seasonId]);
+
 }

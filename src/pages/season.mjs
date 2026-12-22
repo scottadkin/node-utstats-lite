@@ -4,6 +4,7 @@ import { getPageLayout } from "../pageLayout.mjs";
 import { getMostActivePlayers } from "../players.mjs";
 import { getSeasonBasicObjectStats, getSeasonDateStats } from "../seasons.mjs";
 import { getCategorySettings, getSiteWideTimeZone } from "../siteSettings.mjs";
+import { weaponsGetSeasonTotals } from "../weapons.mjs";
 
 
 export async function renderSeasonPage(req, res){
@@ -45,6 +46,7 @@ export async function renderSeasonPage(req, res){
 
     const seasonId = res.locals.season;
 
+
     const maxMaps = pageSettings["Total Most Played Maps"];
     const maxGametypes = pageSettings["Total Most Played Gametypes"];
     const maxPlayers = pageSettings["Total Most Active Players"];
@@ -68,6 +70,11 @@ export async function renderSeasonPage(req, res){
         screenshotData = await getMatchData(recentMatches.data[0].id, recentMatches.data[0].season_id);
     }
 
+    let weaponTotals = [];
+
+    if(pageSettings["Display Weapon Totals"] === 1){
+        weaponTotals = weaponsGetSeasonTotals(seasonId);
+    }
 
     const message = req.query?.message ?? "";
 
@@ -89,6 +96,7 @@ export async function renderSeasonPage(req, res){
             mostActivePlayers,
             screenshotData,
             message,
-            datesData
+            datesData,
+            weaponTotals
         });
 }

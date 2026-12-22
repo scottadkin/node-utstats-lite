@@ -387,6 +387,10 @@ export function sanitizeRankingsPageReq(req, pageSettings, seasonInfo){
             typeName += `${mapNames[mapId]}`;
         }
 
+        if(typeName === ""){
+            typeName = "Custom";
+        }
+
     }else if(mode === "gametype"){
         typeName = gametypeNames[gametypeId];
     }else if(mode === "map"){
@@ -404,6 +408,8 @@ export function sanitizeRankingsPageReq(req, pageSettings, seasonInfo){
             typeName += `${mapNames[mapId]}`;
         }
 
+
+        
 
     }
 

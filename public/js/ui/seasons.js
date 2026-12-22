@@ -18,7 +18,7 @@ class SeasonPage{
     constructor(basicInfo, objectStats, bSkipSeasonLinks, pageSettings, 
         pageLayout, socialSettings, welcomeMessageSettings, recentMatches,
         mostActivePlayers, activityHeatmapDefaultSetting, screenshotData,
-        datesData
+        datesData, weaponTotals
     ){
 
         this.parent = document.querySelector("#root");
@@ -27,7 +27,7 @@ class SeasonPage{
         this.objectStats = objectStats;
         this.bSkipSeasonLinks = bSkipSeasonLinks;
         this.datesData = datesData;
-        console.log(this.datesData);
+        this.weaponTotals = weaponTotals;
 
         this.pageLayout = pageLayout;
         this.pageSettings = pageSettings;
@@ -305,6 +305,12 @@ class SeasonPage{
         this.addComponent(elems, "Display Latest Screenshot", "Latest Screenshot", () =>{
 
             return this.createMatchScreenshot();
+        });
+
+
+        this.addComponent(elems, "Display Weapon Totals", "Weapon Totals", () =>{
+
+            return this.createWeaponTotals();
         });
 
         for(let i = 0; i < elems.length; i++){
@@ -633,6 +639,17 @@ class SeasonPage{
     }
     
 
+    createWeaponTotals(){
+
+        const wrapper = UIDiv();
+        UIHeader(wrapper, "Weapon Totals");
+        
+        new UISeasonWeaponTotals(wrapper, this.weaponTotals);
+
+
+        return wrapper;
+    }
+
  
 }
 
@@ -669,6 +686,105 @@ function UISeasonInfo(parent, data){
 
     ssw.append(UISeasonStat(`Total Players`, data.total_players));
     ssw.append(UISeasonStat(`Total Playtime`, toPlaytime(data.total_playtime)));
+}
+
+
+class UISeasonWeaponTotals{
+
+    constructor(parent, data){
+
+        this.parent = parent;
+        this.data = data;
+        this.selectedGametype = 0;
+
+        this.createElems();
+    }
+
+    createTabs(){
+
+        const options = [];
+
+        const uniqueGametypes = {};
+
+        for(let i = 0; i < this.data.length; i++){
+
+            const d = this.data[i];
+
+            if(d.gametype_id === 0) continue;
+
+            uniqueGametypes[d.gametype_id] = d.gametype_name;
+        }
+
+        for(const [key, value] of Object.entries(uniqueGametypes)){
+            options.push({"display": value, "value": key});
+        }
+
+        options.sort((a, b) =>{
+            a = a.display.toLowerCase();
+            b = b.display.toLowerCase();
+
+            if(a < b){
+                return -1;
+            }else if(a > b){
+                return 1;
+            }
+            return 0;
+        });
+
+        options.unshift({"display": "All Time", "value": 0});
+
+        this.tabs = new UITabs(this.parent, options, this.selectedGametype);
+        this.tabs.wrapper.addEventListener("tabChanged", (e) =>{
+            this.selectedGametype = parseInt(e.detail.newTab);
+            this.render();
+        });
+    }
+
+    createElems(){
+
+        this.createTabs();
+
+        const headers = ["Weapon", "Matches", "Playtime","Team Kills", "Suicides", "Kills", "Deaths", "Efficiency", "% Of All Kills"].map((h) =>{ return {"display": h}});
+        this.table = new TESTUITable(this.parent, {headers}, []);
+
+        this.render();
+    }
+
+    getSelectedData(){
+
+        const found = [];
+
+        for(let i = 0; i < this.data.length; i++){
+
+            const d = this.data[i];
+
+            if(d.gametype_id !== this.selectedGametype) continue;
+            found.push(d);
+        }
+        return found;
+    }
+
+    render(){
+
+        const data = this.getSelectedData();
+
+        
+        const rows = data.map((d) =>{
+            return [
+                {"display": d.name, "value": d.name.toLowerCase(), "className": "text-left"},
+                {"value": d.total_matches},
+                {"display": toPlaytime(d.total_playtime, true), "value": d.total_playtime, "className": "playtime"},
+                {"display": ignore0(d.team_kills), "value": d.team_kills},
+                {"display": ignore0(d.suicides), "value": d.suicides},
+                {"display": ignore0(d.kills), "value": d.kills},
+                {"display": ignore0(d.deaths), "value": d.deaths},
+                {"display": `${d.efficiency.toFixed(2)}%`, "value": d.efficiency},
+            ];
+        });
+        console.log(data);
+
+        this.table.updateRows(rows);
+    }
 }
 
 class SeasonsPage{

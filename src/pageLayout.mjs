@@ -13,6 +13,7 @@ const DEFAULT_PAGE_LAYOUTS = {
         "Most Played Maps", 
         "Most Played Gametypes", 
         "Most Active Players", 
+        "Weapon Totals",
         "Servers"],
     "map": [
         "Map Screenshot", 
