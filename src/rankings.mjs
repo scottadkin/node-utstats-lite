@@ -547,9 +547,11 @@ function createCalculateCTE(seasonId, general, ctf){
     WHERE pt.total_matches >= ? AND ${where})`
 }
 
-export function rankingsRecalculateAll(){
+export function rankingsRecalculateAll(bSkipTransaction){
     
-    simpleQuery("BEGIN TRANSACTION");
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
 
     try{
 
@@ -565,10 +567,14 @@ export function rankingsRecalculateAll(){
 
         simpleQuery(query, [minMatches]);
 
-        simpleQuery("COMMIT");
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
     }catch(err){
         console.trace(err);
-        simpleQuery("ROLLBACK");
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
     }
 }
 

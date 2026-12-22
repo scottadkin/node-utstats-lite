@@ -1440,9 +1440,12 @@ export function ctfRecalculatePlayerTotals(seasonId){
 }
 
 
-export function ctfRecalculateAllPlayerTotals(){
+export function ctfRecalculateAllPlayerTotals(bSkipTransaction){
 
-    simpleQuery("BEGIN TRANSACTION");
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
+
     try{
 
         const sumString = createSumQueryString("totals");
@@ -1484,10 +1487,14 @@ export function ctfRecalculateAllPlayerTotals(){
 
 
         insertPlayerTotals(result);
-        simpleQuery("COMMIT");
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
     }catch(err){
 
-        simpleQuery("ROLLBACK");
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
         console.trace(err);
     }
 

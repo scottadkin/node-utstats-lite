@@ -574,9 +574,11 @@ function createMapTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
     weapon_id`;
 }
 
-export function weaponsRecalculateAllMapTotals(){
+export function weaponsRecalculateAllMapTotals(bSkipTransaction){
 
-    simpleQuery("BEGIN TRANSACTION");
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
     try{
         
         sqliteDeleteTable("map_weapon_totals");
@@ -618,10 +620,14 @@ export function weaponsRecalculateAllMapTotals(){
 
         simpleQuery(query);
 
-        simpleQuery("COMMIT");
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
     }catch(err){
         console.trace(err);
-        simpleQuery("ROLLBACK");
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
     }
 }
 

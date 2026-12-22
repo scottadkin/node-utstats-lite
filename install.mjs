@@ -1,15 +1,15 @@
 import {sqliteInstall} from "./src/sqliteInstall.mjs";
 
 
-export async function install(){
+export function install(){
 
 
 
-    await sqliteInstall(false);
+    sqliteInstall(false);
 
 
     process.exit();
 }
 
-await install();
+install();
 

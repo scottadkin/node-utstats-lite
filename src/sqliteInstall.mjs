@@ -1763,7 +1763,9 @@ export function sqliteInstall(bOnlyCreateTables){
 
     new Message(`Node UTStats Lite - SQLite Installer Started`,"note");
 
+    const start = performance.now();
 
+    simpleQuery("BEGIN TRANSACTION");
     //we want this to be created first if it doesn't already exist
     createInstallHistoryTable();
 
@@ -1851,16 +1853,16 @@ export function sqliteInstall(bOnlyCreateTables){
         updateJSONApiSettings();
 
         if(!bOnlyCreateTables){
-            weaponsRecalculateAllMapTotals();   
+            weaponsRecalculateAllMapTotals(true);   
         }
 
         //2.7.0
         new Message(`Calculating player totals.`,"note");
-        recalculateAllPlayerTotals(false);
+        recalculateAllPlayerTotals(true);
 
 
         new Message(`Calculating player ctf totals`, "note");
-        ctfRecalculateAllPlayerTotals();
+        ctfRecalculateAllPlayerTotals(true);
         
         //2.9.0
         new Message(`Marking Gametypes And Maps as BCTF or BDOM`, "note");
@@ -1868,10 +1870,10 @@ export function sqliteInstall(bOnlyCreateTables){
 
         //2.10.0 preview 5
         checkUniqueSeasonsMatchCombinations();
-        rankingsRecalculateAll();
+        rankingsRecalculateAll(true);
         //2.10.0 preview 5
         if(!bAnyUniqueComboPlayerTotalsData()){
-            updateUniqueMatchCominationsPlayerCount(false);
+            updateUniqueMatchCominationsPlayerCount(true);
         }
 
         new Message(`Checking for map image thumbnail settings`, "note");
@@ -1904,11 +1906,19 @@ export function sqliteInstall(bOnlyCreateTables){
         }
 
         updateInstallHistoryById(installId, "pass", "");
-        simpleQuery("VACUUM");
+        
 
     }catch(err){
         updateInstallHistoryById(installId, "fail", err.toString());
         console.trace(err);
     }
+
+    simpleQuery("COMMIT");
+
+    simpleQuery("VACUUM");
+
+    const end = performance.now();
+
+    new Message(`Installer finished in ${(end - start) * 0.001} seconds.`, "progress");
 
 }
