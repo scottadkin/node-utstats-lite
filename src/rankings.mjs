@@ -291,6 +291,31 @@ export function getMinMatchesSetting(type){
 }
 
 
+function getMapsPlayedWithRankingGametype(gametypeId, seasonId, bIgnoreAllTime){
+
+
+    let query = `SELECT DISTINCT r.map_id,m.name as name FROM nstats_rankings as r
+    
+    INNER JOIN nstats_maps as m ON r.map_id = m.id
+    WHERE gametype_id=? AND season_id=?`;
+
+    if(bIgnoreAllTime){
+        query += ` AND map_id!=0`
+    }
+
+    const result = simpleQuery(query, [gametypeId, seasonId]);
+
+    const data = {};
+
+    for(let i = 0; i < result.length; i++){
+
+        const r = result[i];
+
+        data[r.map_id] = r.name;
+    }
+    return data;
+}
+
 export function sanitizeRankingsPageReq(req, pageSettings, seasonInfo){
 
     let mode = req?.query?.mode ?? "gametype";
@@ -323,19 +348,13 @@ export function sanitizeRankingsPageReq(req, pageSettings, seasonInfo){
 
     let timeRange = defaultLastActive;
 
-
-
     if(seasonInfo.bSeasonEnded){
         timeRange = 0;
     }
 
-    const [gametypeNames, mapNames] = [
-        (mode === "gametype" || mode === "custom") ? seasonGetAllGametypeNames(seasonId) : {},
-        (mode === "map" || mode === "custom") ? seasonGetAllMapNames(seasonId) : {}
-    ];
-
-    const gametypeKeys = Object.keys(gametypeNames);
-    const mapKeys = Object.keys(mapNames);
+    const gametypeNames =(mode === "gametype" || mode === "custom") ? seasonGetAllGametypeNames(seasonId) : {};
+    
+    const mapNames = getMapsPlayedWithRankingGametype(gametypeId, seasonId, mode !== "custom");
     
     let typeName = "Not Found";
     let targetId = 0;
@@ -356,18 +375,37 @@ export function sanitizeRankingsPageReq(req, pageSettings, seasonInfo){
 
         targetId = getMostActiveInTimeRange(seasonId, "custom", timeRange);
         gametypeId = targetId;
-        //typeName = gametypeNames[targetId];
-        typeName = "Custom";
+
+        typeName = "";
+
+        if(gametypeId !== 0){
+            typeName += `${gametypeNames[gametypeId]}`;
+        }
+
+        if(mapId !== 0){
+            if(typeName !== "") typeName += ` - `;
+            typeName += `${mapNames[mapId]}`;
+        }
 
     }else if(mode === "gametype"){
         typeName = gametypeNames[gametypeId];
     }else if(mode === "map"){
         typeName = mapNames[mapId];
     }else if(mode === "custom"){
-        typeName = "Custom";
+
+        typeName = "";
+
+        if(gametypeId !== 0){
+            typeName += `${gametypeNames[gametypeId]}`;
+        }
+
+        if(mapId !== 0){
+            if(typeName !== "") typeName += ` - `;
+            typeName += `${mapNames[mapId]}`;
+        }
+
+
     }
-
-
 
     
     return {mode, gametypeNames, mapNames, gametypeId, mapId, timeRange, typeName, page, perPage, seasonId}
