@@ -3133,7 +3133,7 @@ class MatchKillsGraph{
         this.timeframe = 15;
         this.data = {"kills": {}, "teamKills": {}};
 
-        this.wrapper = UIDiv("graph-wrapper");
+        this.wrapper = UIDiv();
         UIHeader(this.parent, "Match Frags Graph");
         this.parent.append(this.wrapper);
         this.loadData();

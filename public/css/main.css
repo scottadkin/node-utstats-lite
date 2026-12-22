@@ -955,12 +955,6 @@ ul{
     height:21px;
 }
 
-/*.graph-wrapper{
-	margin-bottom:var(--margin-25);
-	padding-left:var(--margin-25);
-    text-align: center;
-}*/
-
 .old-graph-canvas{
     max-width:60%;
 }
@@ -969,6 +963,7 @@ ul{
     max-width:66%;
     margin-left:auto;
     margin-right:auto;
+    margin-bottom:var(--margin-10);
 }
 
 .new-canvas select{

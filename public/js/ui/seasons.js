@@ -744,9 +744,24 @@ class UISeasonWeaponTotals{
 
         this.createTabs();
 
-        const headers = ["Weapon", "Matches", "Playtime","Team Kills", "Suicides", "Kills", "Deaths", "Efficiency", "% Of All Kills"].map((h) =>{ return {"display": h}});
+        const headers = [
+            "Weapon", "Matches", "Playtime",
+            "Team Kills", "Suicides", "Kills", 
+            "Deaths", "Efficiency", "% Of All Kills", "KPM", "Max Kills"
+        ].map((h) =>{ return {"display": h}});
+
+        headers[9].display = document.createElement("span");
+        new UIBasicMouseOver(headers[9].display, null, "Kills Per Minute");
+        headers[9].display.append("KPM");
+
+        headers[10].display = document.createElement("span");
+        new UIBasicMouseOver(headers[10].display, "Max Kills", "The most amount of kills a single player got in a match.");
+        headers[10].display.append("Max Kills");
+
         this.table = new TESTUITable(this.parent, {headers}, []);
 
+
+        
         this.render();
     }
 
@@ -768,8 +783,22 @@ class UISeasonWeaponTotals{
 
         const data = this.getSelectedData();
 
+        let totalKills = 0;
+
+        for(let i = 0; i < data.length; i++){
+
+            totalKills += data[i].kills;
+        }
+
         
         const rows = data.map((d) =>{
+
+            let kp = 0;
+
+            if(d.kills > 0 && totalKills > 0){
+                kp = d.kills / totalKills * 100;
+            }
+
             return [
                 {"display": d.name, "value": d.name.toLowerCase(), "className": "text-left"},
                 {"value": d.total_matches},
@@ -779,9 +808,11 @@ class UISeasonWeaponTotals{
                 {"display": ignore0(d.kills), "value": d.kills},
                 {"display": ignore0(d.deaths), "value": d.deaths},
                 {"display": `${d.efficiency.toFixed(2)}%`, "value": d.efficiency},
+                {"display": `${kp.toFixed(3)}%`, "value": kp},
+                {"display": d.kills_per_min.toFixed(2), "value": d.kills_per_min},
+                {"display": d.max_kills, "value": d.max_kills},
             ];
         });
-        console.log(data);
 
         this.table.updateRows(rows);
     }
