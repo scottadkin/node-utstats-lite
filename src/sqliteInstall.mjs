@@ -873,7 +873,19 @@ export function createTableQueries(){
                 max_deaths INTEGER NOT NULL,
                 max_suicides INTEGER NOT NULL,
                 max_team_kills INTEGER NOT NULL,
-                season_id INTEGER NOT NULL DEFAULT 0
+                season_id INTEGER NOT NULL DEFAULT 0,
+                avg_kills REAL NOT NULL DEFAULT 0,
+                avg_deaths REAL NOT NULL DEFAULT 0,
+                avg_suicides REAL NOT NULL DEFAULT 0,
+                avg_team_kills REAL NOT NULL DEFAULT 0,
+                max_total_kills INTEGER NOT NULL,
+                max_total_deaths INTEGER NOT NULL,
+                max_total_suicides INTEGER NOT NULL,
+                max_total_team_kills INTEGER NOT NULL,
+                avg_total_kills REAL NOT NULL DEFAULT 0,
+                avg_total_deaths REAL NOT NULL DEFAULT 0,
+                avg_total_suicides REAL NOT NULL DEFAULT 0,
+                avg_total_team_kills REAL NOT NULL DEFAULT 0
             ) STRICT`,
             `DROP INDEX IF EXISTS mw_idx`,//replaced with mgw_idx below
             `DROP INDEX IF EXISTS mgw_idx`,//replaced with msgw_idx below
@@ -1153,6 +1165,24 @@ function updateMapWeaponTotalsTable(){
     addColumn("nstats_map_weapon_totals", "max_suicides", "INTEGER NOT NULL DEFAULT 0");
     addColumn("nstats_map_weapon_totals", "max_team_kills", "INTEGER NOT NULL DEFAULT 0");
     addColumn("nstats_map_weapon_totals", "season_id", "INTEGER NOT NULL DEFAULT 0");
+
+    //2.10.0 preview 9
+
+    addColumn("nstats_map_weapon_totals", "avg_kills", "REAL NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "avg_deaths", "REAL NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "avg_suicides", "REAL NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "avg_team_kills", "REAL NOT NULL DEFAULT 0");
+
+    addColumn("nstats_map_weapon_totals", "max_total_kills", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "max_total_deaths", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "max_total_suicides", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "max_total_team_kills", "INTEGER NOT NULL DEFAULT 0");
+
+    addColumn("nstats_map_weapon_totals", "avg_total_kills", "REAL NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "avg_total_deaths", "REAL NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "avg_total_suicides", "REAL NOT NULL DEFAULT 0");
+    addColumn("nstats_map_weapon_totals", "avg_total_team_kills", "REAL NOT NULL DEFAULT 0");
+
 
     simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS mgsw_idx ON nstats_map_weapon_totals(map_id,season_id,gametype_id,weapon_id)`);
     //`CREATE UNIQUE INDEX IF NOT EXISTS mgsw_idx ON nstats_map_weapon_totals(map_id,season_id,gametype_id,weapon_id)`

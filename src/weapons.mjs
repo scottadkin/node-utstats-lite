@@ -551,7 +551,19 @@ function createMapTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
     MAX(max_deaths) as max_deaths,
     MAX(max_suicides) as max_suicides,
     MAX(max_team_kills) as max_team_kills,
-    ${(bGroupSeasons) ? "season_id" : "0 as season_id"}
+    ${(bGroupSeasons) ? "season_id" : "0 as season_id"},
+    COALESCE(SUM(kills) * 1.0 / NULLIF(SUM(total_players),0),0) as avg_kills,
+    COALESCE(SUM(deaths) * 1.0 / NULLIF(SUM(total_players),0),0) as avg_deaths,
+    COALESCE(SUM(suicides) * 1.0 / NULLIF(SUM(total_players),0),0) as avg_suicides,
+    COALESCE(SUM(team_kills) * 1.0 / NULLIF(SUM(total_players),0),0) as avg_team_kills,
+    MAX(kills) as max_total_kills,
+    MAX(deaths) as max_total_deaths,
+    MAX(suicides) as max_total_suicides,
+    MAX(team_kills) as max_total_team_kills,
+    AVG(kills) as avg_total_kills,
+    AVG(deaths) as avg_total_deaths,
+    AVG(suicides) as avg_total_suicides,
+    AVG(team_kills) as avg_total_team_kills
 
     FROM match_totals 
     
@@ -577,7 +589,8 @@ export function weaponsRecalculateAllMapTotals(){
         SUM(mw.team_kills) as team_kills,
         MAX(mw.team_kills) as max_team_kills,
         SUM(mw.suicides) as suicides,
-        MAX(mw.suicides) as max_suicides
+        MAX(mw.suicides) as max_suicides,
+        COUNT(*) as total_players
         FROM nstats_match_weapon_stats as mw 
         INNER JOIN nstats_matches as m ON m.id = mw.match_id
         
