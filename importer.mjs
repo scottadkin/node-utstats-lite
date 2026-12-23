@@ -10,7 +10,7 @@ import { getSettings as getLogsFolderSettings } from "./src/logsfoldersettings.m
 import { bLogAlreadyImported, getAllPendingUpdates } from "./src/importer.mjs";
 import { ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings, updateSettings } from "./src/ctfLeague.mjs";
 import { getMultipleFTPServerSettings } from "./src/ftp.mjs";
-import { bAutoForceNameToHWID, recalculateAllPlayerTotals } from "./src/players.mjs";
+import { bAutoForceNameToHWID, recalculateAllPlayerTotals, updateAllPlayerCountryFlags } from "./src/players.mjs";
 import { calculateSeasonStats, getAllSeasonIds, getSeasonsSettings, seasonsCalculateUniqueMatchCombinations, updateUniqueMatchCominationsPlayerCount } from "./src/seasons.mjs";
 import { rankingsRecalculateAll, rankingsRecalculateSeason } from "./src/rankings.mjs";
 import { weaponsRecalculateAllMapTotals, updatePlayerTotals as updatePlayerWeaponTotals, weaponsRecalculateAllPlayerTotals } from "./src/weapons.mjs";
@@ -516,6 +516,7 @@ async function startImport(){
 
         weaponsRecalculateAllMapTotals();
         weaponsRecalculateAllPlayerTotals();
+       // updateAllPlayerCountryFlags();
    
 
         new Message(`Updating unique match combinations player count`,"note")

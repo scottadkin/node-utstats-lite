@@ -1048,12 +1048,13 @@ export class PlayerManager{
         }
 
         if(bBatchUpdateLogs){
-            await updateMasterPlayers(masterIds, idsToCountries);
+            //now updated at end of batches
+           // updateMasterPlayers(masterIds, idsToCountries);
         }else{
-            await Promise.all([
-                updateMasterPlayers(masterIds, idsToCountries),
-                updatePlayerTotals(masterIds, seasonId, gametypeId, mapId)
-            ]);
+           
+           // updateMasterPlayers(masterIds, idsToCountries);
+            updatePlayerTotals(masterIds, seasonId, gametypeId, mapId);
+            
         }
 
 

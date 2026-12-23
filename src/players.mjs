@@ -282,6 +282,23 @@ export function updateMasterPlayers(playerIds, idsToCountries){
 }
 
 
+/**
+ * Sets all the player country flags on their master profile to their most recently used via match data
+ */
+export function updateAllPlayerCountryFlags(){
+
+    const query = `WITH latest_matches AS (
+        SELECT 
+            player_id,country,
+            ROW_NUMBER() OVER (PARTITION BY player_id ORDER BY match_date DESC) as rn 
+        FROM nstats_match_players)
+    UPDATE nstats_players SET country = latest_matches.country FROM latest_matches 
+    WHERE latest_matches.player_id = nstats_players.id AND latest_matches.rn=1`;
+
+    simpleQuery(query);
+}
+
+
 export function bulkInsertPlayerMatchData(players, matchId, matchDate, gametypeId, mapId){
 
     if(players.length === 0) return;
@@ -931,6 +948,7 @@ function playersCalculateAllSeasons(bSkipTransaction){
  */
 function bulkInsertPlayerTotals(data){
 
+
     const columns = [
         'player_id',      'gametype_id',   'map_id',
         'last_active',    'playtime',       'total_matches', 'wins',
@@ -1056,7 +1074,7 @@ export function updateAllPlayerTotalsSingleSeason(seasonId){
 
     const totals = calculateAllSingleSeason(seasonId);
 
-    bulkInsertPlayerTotals(totals)
+    bulkInsertPlayerTotals(totals);
     bulkInsertPlayerTotalsMaxValues(totals);
 
 }
@@ -1092,9 +1110,12 @@ export function deleteMultiplePlayerTotals(playerIds){
 
 export function updatePlayerTotals(playerIds, seasonId){
 
+
+    if(playerIds.length === 0) return;
     const totals = calculatePlayerTotals(seasonId, playerIds);
 
-    bulkInsertPlayerTotals(totals)
+
+    bulkInsertPlayerTotals(totals);
     bulkInsertPlayerTotalsMaxValues(totals);
 
 }
