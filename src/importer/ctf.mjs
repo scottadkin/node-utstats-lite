@@ -1,7 +1,6 @@
 import Message from "../message.mjs";
 import { insertPlayerMatchData, updatePlayerTotals, insertCaps } from "../ctf.mjs";
 import ctfFlag from "./ctfFlag.mjs";
-import { bBatchUpdateLogs } from "../../config.mjs";
 
 export class CTF{
 
@@ -242,7 +241,6 @@ export class CTF{
     updatePlayerTotals(players, seasonId){
 
         if(!this.bMatchCTF) return;
-        if(bBatchUpdateLogs) return;
 
 
         const playerIds = [];

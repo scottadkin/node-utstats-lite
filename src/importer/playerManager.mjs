@@ -11,7 +11,7 @@ import { updateMasterPlayers,
 } from "../players.mjs";
 import geoip from "geoip-lite";
 import { createRandomString, scalePlaytime } from "../generic.mjs";
-import { bBatchUpdateLogs, bImportRandomizeNames } from "../../config.mjs";
+import { bImportRandomizeNames } from "../../config.mjs";
 
 
 export class PlayerManager{
@@ -1026,12 +1026,6 @@ export class PlayerManager{
         }
     }
 
-    /**
-     * Will only update player flags if bBatchUpdateLogs is enabled
-     * @param {*} seasonId 
-     * @param {*} gametypeId 
-     * @param {*} mapId 
-     */
     async updatePlayerTotals(seasonId, gametypeId, mapId){
 
         const masterIds = [];
@@ -1047,16 +1041,10 @@ export class PlayerManager{
             }
         }
 
-        if(bBatchUpdateLogs){
-            //now updated at end of batches
-           // updateMasterPlayers(masterIds, idsToCountries);
-        }else{
-           
-           // updateMasterPlayers(masterIds, idsToCountries);
-            updatePlayerTotals(masterIds, seasonId, gametypeId, mapId);
-            
-        }
 
+           // updateMasterPlayers(masterIds, idsToCountries);
+        updatePlayerTotals(masterIds, seasonId, gametypeId, mapId);
+       
 
 
 

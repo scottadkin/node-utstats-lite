@@ -15,8 +15,6 @@ import DamageManager from "./importer/damageManager.mjs";
 import ClassicWeaponStats from "./importer/classicWeaponStats.mjs";
 import PlayerWeaponDamage from "./importer/playerWeaponDamage.mjs";
 import { createAutomaticSeason, getSeasonByMatchDate } from "./seasons.mjs";
-import { addPendingUpdates } from "./importer.mjs";
-import { bBatchUpdateLogs } from "../config.mjs";
 
 
 export class MatchParser{
@@ -250,8 +248,7 @@ export class MatchParser{
         this.weapons.setPlayerStats(this.kills.kills, this.kills.suicides); 
         this.weapons.insertPlayerMatchStats(this.matchId, this.gametype.id, this.map.id);  
 
-        
-        //methods themselves checks what bBatchUpdateLogs is set to
+    
 
         this.players.updatePlayerTotals(seasonId, this.gametype.id, this.map.id);
         this.ctf.updatePlayerTotals(this.players.players, seasonId);
@@ -287,9 +284,8 @@ export class MatchParser{
         if(this.classicWeaponStats.lines.length > 0){
             this.classicWeaponStats.insertMatchStats(this.matchId, this.map.id, this.gametype.id, this.players.players, this.weapons);
 
-            if(!bBatchUpdateLogs){
-                this.classicWeaponStats.updatePlayerTotals(this.players.players);
-            }
+            this.classicWeaponStats.updatePlayerTotals(this.players.players);
+            
         }
 
 
@@ -305,11 +301,6 @@ export class MatchParser{
 
         //set map and gametypes as bCTF or BDom
         this.flagObjectsAsGametype();
-
-
-        if(bBatchUpdateLogs){
-            addPendingUpdates(this.matchId, seasonId, this.server.id, this.gametype.id, this.map.id, this.ctf.bMatchCTF, this.dom.bAnyData, false, false);
-        }
 
         //this.players.debugListAllPlayers();
     }

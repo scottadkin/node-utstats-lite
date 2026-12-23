@@ -4,18 +4,16 @@ import { FTPImporter } from "./src/ftpimporter.mjs";
 import { SFTPImporter } from "./src/sftpimporter.mjs";
 import { readFile, readdir, rename } from 'node:fs/promises';
 import { MatchParser } from "./src/matchParser.mjs";
-import {importedLogsFolder, logFilePrefix, importInterval, bBatchUpdateLogs} from "./config.mjs";
+import {importedLogsFolder, logFilePrefix, importInterval} from "./config.mjs";
 import Encoding from 'encoding-japanese';
 import { getSettings as getLogsFolderSettings } from "./src/logsfoldersettings.mjs";
-import { bLogAlreadyImported, getAllPendingUpdates } from "./src/importer.mjs";
+import { bLogAlreadyImported } from "./src/importer.mjs";
 import { ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings, updateSettings } from "./src/ctfLeague.mjs";
 import { getMultipleFTPServerSettings } from "./src/ftp.mjs";
-import { bAutoForceNameToHWID, recalculateAllPlayerTotals, updateAllPlayerCountryFlags } from "./src/players.mjs";
-import { calculateSeasonStats, getAllSeasonIds, getSeasonsSettings, seasonsCalculateUniqueMatchCombinations, updateUniqueMatchCominationsPlayerCount } from "./src/seasons.mjs";
-import { rankingsRecalculateAll, rankingsRecalculateSeason } from "./src/rankings.mjs";
+import { bAutoForceNameToHWID, updateAllPlayerCountryFlags } from "./src/players.mjs";
+import {  getAllSeasonIds, getSeasonsSettings, seasonsCalculateUniqueMatchCombinations, updateUniqueMatchCominationsPlayerCount } from "./src/seasons.mjs";
+import { rankingsRecalculateAll } from "./src/rankings.mjs";
 import { weaponsRecalculateAllMapTotals, weaponsRecalculateAllPlayerTotals } from "./src/weapons.mjs";
-import { ctfRecalculateAllPlayerTotals } from "./src/ctf.mjs";
-import { classicWeaponStatsRecalculateAll } from "./src/classicWeaponStats.mjs";
 
 new Message('Node UTStats Lite Importer module started.','note');
 
@@ -436,53 +434,6 @@ async function main(ctfLeagueSettings, seasonsSettings){
 }
 
 
-function emptyPendingUpdates(){
-
-    simpleQuery(`DELETE FROM nstats_pending_updates`);
-}
-
-
-function calculateTotalsFromPendingUpdates(){
-
-    simpleQuery("BEGIN TRANSACTION");
-
-    try{
- 
-
-        const {seasons} = getAllPendingUpdates();
-
-        const leagueSettings = getLeagueSiteSettings();
-
-        for(let i = 0; i < seasons.length; i++){
-
-            const sId = seasons[i];
-
-        // seasonStatPromises.push(ctfLeagueRecalculateSeason(sId));
-    
-            rankingsRecalculateSeason(sId);
-           // updatePlayerWeaponTotals(null, sId);
-         
-            ctfLeagueRecalculateSeasonAllTables(sId, leagueSettings);
-        }
-        
-
-        weaponsRecalculateAllMapTotals();
-
-        recalculateAllPlayerTotals(true);
-        ctfRecalculateAllPlayerTotals();
-        classicWeaponStatsRecalculateAll();
-
-        emptyPendingUpdates();
-
-        simpleQuery("COMMIT");
-
-  
-    }catch(err){
-        console.trace(err);
-        simpleQuery("ROLLBACK");
-    }
-
-}
 
 
 async function startImport(){
@@ -497,11 +448,6 @@ async function startImport(){
     const start = performance.now();
     const seasonIds = getAllSeasonIds(false);
     
-
-    if(bBatchUpdateLogs){
-      
-        calculateTotalsFromPendingUpdates();
-    }
 
     simpleQuery("BEGIN TRANSACTION");
     
