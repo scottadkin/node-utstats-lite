@@ -13,7 +13,7 @@ import { getMultipleFTPServerSettings } from "./src/ftp.mjs";
 import { bAutoForceNameToHWID, recalculateAllPlayerTotals, updateAllPlayerCountryFlags } from "./src/players.mjs";
 import { calculateSeasonStats, getAllSeasonIds, getSeasonsSettings, seasonsCalculateUniqueMatchCombinations, updateUniqueMatchCominationsPlayerCount } from "./src/seasons.mjs";
 import { rankingsRecalculateAll, rankingsRecalculateSeason } from "./src/rankings.mjs";
-import { weaponsRecalculateAllMapTotals, updatePlayerTotals as updatePlayerWeaponTotals, weaponsRecalculateAllPlayerTotals } from "./src/weapons.mjs";
+import { weaponsRecalculateAllMapTotals, weaponsRecalculateAllPlayerTotals } from "./src/weapons.mjs";
 import { ctfRecalculateAllPlayerTotals } from "./src/ctf.mjs";
 import { classicWeaponStatsRecalculateAll } from "./src/classicWeaponStats.mjs";
 
@@ -460,7 +460,8 @@ function calculateTotalsFromPendingUpdates(){
         // seasonStatPromises.push(ctfLeagueRecalculateSeason(sId));
     
             rankingsRecalculateSeason(sId);
-            updatePlayerWeaponTotals(null, sId);
+           // updatePlayerWeaponTotals(null, sId);
+         
             ctfLeagueRecalculateSeasonAllTables(sId, leagueSettings);
         }
         
@@ -526,7 +527,7 @@ async function startImport(){
 
             new Message(`Recalculating Player Weapon Totals`,"note");
             weaponsRecalculateAllPlayerTotals(true);
-
+      
             new Message(`Updating player country flags`,"note");
             updateAllPlayerCountryFlags();
     

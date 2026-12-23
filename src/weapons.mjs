@@ -1,6 +1,7 @@
 import { bulkInsert, simpleQuery, sqlInsertOnDuplicateUpdate, sqlInsertReturnRowId, sqliteDeleteTable } from "./database.mjs";
 import { readdir } from 'node:fs/promises';
 import { getAllSeasonIds } from "./seasons.mjs";
+import Message from "./message.mjs";
 
 
 export function getWeaponId(name, bCreateIfMissing){
@@ -148,7 +149,6 @@ function createPlayerTotalsSubQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
 
 export function updatePlayerTotals(playerIds, seasonId){
 
- 
     if(playerIds !== null && playerIds.length === 0) return;
     
     if(seasonId === undefined) seasonId = 0;
@@ -231,7 +231,6 @@ export function updatePlayerTotals(playerIds, seasonId){
         ["player_id", "season_id", "gametype_id", "map_id", "weapon_id"]
     );
 
-    return;
 
 }
 
@@ -637,17 +636,97 @@ function deleteAllPlayerWeaponTotals(){
     return simpleQuery(`DELETE FROM nstats_player_totals_weapons WHERE id>=0`);
 }
 
+
+function createPlayerWeaponsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
+
+    const totalMatches = `SUM(total_matches)`;
+    const minutes = `NULLIF(IF(SUM(total_playtime) / 60 >= 1, SUM(total_playtime) / 60, 1), 0)`
+    
+    return `
+        SELECT NULL as id,player_id,
+        ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
+        weapon_id,
+        SUM(total_matches) as total_matches,
+        SUM(kills) as kills,
+        SUM(deaths) as deaths,
+        SUM(suicides) as suicides,
+        SUM(team_kills) as team_kills,
+        COALESCE(
+            SUM(kills) * 1.0 / NULLIF(
+                SUM(kills) + 
+                SUM(deaths) + 
+                SUM(team_kills)
+                , 0)
+        , 0) * 100 as eff,
+        ${(bGroupMaps) ? "map_id" : "0 as map_id"},
+        MAX(max_kills) as max_kills,
+        MAX(max_deaths) as max_deaths,
+        MAX(max_suicides) as max_suicides,
+        MAX(max_team_kills) as max_team_kills,
+        SUM(total_playtime) as playtime,
+        SUM(kills) * 1.0 / ${totalMatches} as avg_kills,
+        SUM(deaths) * 1.0 / ${totalMatches} as avg_deaths,
+        SUM(suicides) * 1.0 / ${totalMatches} as avg_suicides,
+        SUM(team_kills) * 1.0 / ${totalMatches} as avg_team_kills,
+        COALESCE(SUM(kills) * 1.0 / ${minutes}, 0) as epm_kills,
+        COALESCE(SUM(deaths) * 1.0 / ${minutes}, 0) as epm_deaths,
+        COALESCE(SUM(suicides) * 1.0 / ${minutes}, 0) as epm_suicides,
+        COALESCE(SUM(team_kills) * 1.0 / ${minutes}, 0) as epm_team_kills,
+        ${(bGroupSeasons) ? "season_id" : "0 as season_id"}
+        FROM player_totals  GROUP BY 
+        player_id
+        ${(bGroupSeasons) ? ",season_id" : ""}
+        ${(bGroupGametypes) ? ",gametype_id" : ""}
+        ${(bGroupMaps) ? ",map_id" : ""}
+        ,weapon_id`;
+}
+
+
 export function weaponsRecalculateAllPlayerTotals(bSkipTransaction){
 
 
     if(!bSkipTransaction){
         simpleQuery("BEGIN TRANSACTION");
     }
-    
+
     try{
 
         sqliteDeleteTable("player_totals_weapons");
-        updatePlayerTotals(null, 0); 
+
+        //skip spectators and matches where a players' playtime is 0
+        const query = `WITH player_totals AS MATERIALIZED (SELECT
+            m.season_id,
+            ws.player_id,
+            ws.gametype_id,
+            ws.weapon_id, 
+            COUNT(*) as total_matches, 
+            SUM(ws.kills) as kills, 
+            SUM(ws.deaths) as deaths, 
+            SUM(ws.suicides) as suicides,
+            SUM(ws.team_kills) as team_kills,
+            ws.map_id,        
+            MAX(ws.kills) as max_kills,
+            MAX(ws.deaths) as max_deaths,
+            MAX(ws.suicides) as max_suicides,
+            MAX(ws.team_kills) as max_team_kills,
+            SUM(mp.time_on_server) as total_playtime
+
+            FROM nstats_match_weapon_stats as ws
+            INNER JOIN nstats_matches as m ON m.id = ws.match_id
+            INNER JOIN nstats_match_players as mp ON mp.player_id = ws.player_id AND mp.match_id = ws.match_id   
+            WHERE mp.spectator=0 AND mp.time_on_server>0
+            GROUP BY m.season_id,ws.player_id,ws.gametype_id,ws.map_id,ws.weapon_id
+        ) INSERT INTO nstats_player_totals_weapons ${createPlayerWeaponsUnion(true, true, true)}
+            UNION ALL ${createPlayerWeaponsUnion(true, true, false)}
+            UNION ALL ${createPlayerWeaponsUnion(true, false, true)}
+            UNION ALL ${createPlayerWeaponsUnion(true, false, false)}
+            UNION ALL ${createPlayerWeaponsUnion(false, true, true)}
+            UNION ALL ${createPlayerWeaponsUnion(false, true, false)}
+            UNION ALL ${createPlayerWeaponsUnion(false, false, true)}
+            UNION ALL ${createPlayerWeaponsUnion(false, false, false)}
+        `;
+
+        simpleQuery(query);
 
         if(!bSkipTransaction){
             simpleQuery("COMMIT");

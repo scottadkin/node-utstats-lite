@@ -132,27 +132,6 @@ export class WeaponsManager{
         bulkInsertMatchWeaponStats(this.playerStats, matchId, gametypeId, mapId);
     }
 
-    updatePlayerTotals(players, seasonId){
-
-        const playerIds = [];
-
-        for(let i = 0; i < players.length; i++){
-
-            const p = players[i];
-            if(p.playtime === 0) continue;
-            playerIds.push(p.masterId);
-        }
-  
-        updatePlayerTotals(playerIds, seasonId);
- 
-    }
-
-    updateMapTotals(seasonId, mapId){
-
-        calcMapWeaponsTotals(seasonId, mapId);
-
-    }
-
 
     /**
      * 
