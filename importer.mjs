@@ -486,11 +486,14 @@ function calculateTotalsFromPendingUpdates(){
 
 async function startImport(){
 
+    
+
     const ctfLeagueSettings = getLeagueSiteSettings();
     const seasonsSettings = getSeasonsSettings();
 
     const importTotals = await main(ctfLeagueSettings, seasonsSettings);
 
+    const start = performance.now();
     const seasonIds = getAllSeasonIds(false);
     
 
@@ -499,46 +502,44 @@ async function startImport(){
         calculateTotalsFromPendingUpdates();
     }
 
+    simpleQuery("BEGIN TRANSACTION");
+    
+    try{
+        //2.10.0 preview 5 update total unique players for every combinations for all time and every season
+        //Do it once at the end of all current logs rather than every single log
+        //only do it when at least 1 log passed import
+        if(importTotals.passed > 0){
 
     
-    //2.10.0 preview 5 update total unique players for every combinations for all time and every season
-    //Do it once at the end of all current logs rather than every single log
-    //only do it when at least 1 log passed import
-    if(importTotals.passed > 0){
+            //2.10.0 preview 9, do it here once instead of once per log
+            new Message(`Recalculating Rankings`,"note");
+            rankingsRecalculateAll(true);
+        
 
+            //2.10.0 preview 9 update all unique match combinations at once instead of during each log for season and then all time
 
-        //2.10.0 preview 9, do it here once instead of once per log
-        rankingsRecalculateAll();
+            new Message(`Calculating UMC`,"note");
+            seasonsCalculateUniqueMatchCombinations(true);
+    
+            new Message(`Recalculating Weapon Map Totals`,"note");
+            weaponsRecalculateAllMapTotals(true);
 
-        //2.10.0 preview 9 update all unique match combinations at once instead of during each log for season and then all time
+            new Message(`Recalculating Player Weapon Totals`,"note");
+            weaponsRecalculateAllPlayerTotals(true);
 
-        seasonsCalculateUniqueMatchCombinations();
+            new Message(`Updating player country flags`,"note");
+            updateAllPlayerCountryFlags();
+    
 
-        weaponsRecalculateAllMapTotals();
-        weaponsRecalculateAllPlayerTotals();
-       // updateAllPlayerCountryFlags();
-   
+            new Message(`Updating unique match combinations player count`,"note")
+            const a = performance.now();
+            updateUniqueMatchCominationsPlayerCount(true);
+            const b = performance.now();
+            new Message(`UMC player totals took ${(b - a) * 0.001 }`,"note");
 
-        new Message(`Updating unique match combinations player count`,"note")
-        const a = performance.now();
-        updateUniqueMatchCominationsPlayerCount(false);
-        const b = performance.now();
-        new Message(`UMCP took ${(b - a) * 0.001 }`,"note");
-   
-    }
+        
+        }
 
-    /*const bRefreshTables = ctfLeagueLastRefresh <= refreshMinDate;
-
-    if(!bRefreshTables){
-
-        new Message(`Less than 24hours since full ctf league refresh, skipping full refresh.`, "note");
-        return;
-    }*/
-
-
-    simpleQuery("BEGIN TRANSACTION");
-
-    try{
         
         for(let i = 0; i < seasonIds.length; i++){
 
@@ -550,6 +551,12 @@ async function startImport(){
 
         }
 
+            const newData = {"Last Whole League Refresh": {
+                "value": new Date(Date.now()).toISOString()
+             }};
+
+        updateSettings(newData);
+
         simpleQuery("COMMIT");
 
     }catch(err){
@@ -558,13 +565,10 @@ async function startImport(){
         console.trace(err);
     }
 
+    const end = performance.now();
 
+    new Message(`Calculating totals took ${(end - start) * 0.001} seconds`,"progress");
 
-    const newData = {"Last Whole League Refresh": {
-        "value": new Date(Date.now()).toISOString()
-    }};
-
-    updateSettings(newData);
 }
 
 

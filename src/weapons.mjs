@@ -637,12 +637,29 @@ function deleteAllPlayerWeaponTotals(){
     return simpleQuery(`DELETE FROM nstats_player_totals_weapons WHERE id>=0`);
 }
 
-export function weaponsRecalculateAllPlayerTotals(){
+export function weaponsRecalculateAllPlayerTotals(bSkipTransaction){
 
 
-   // deleteAllPlayerWeaponTotals();
-    sqliteDeleteTable("player_totals_weapons");
-    updatePlayerTotals(null, 0); 
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
+    
+    try{
+
+        sqliteDeleteTable("player_totals_weapons");
+        updatePlayerTotals(null, 0); 
+
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
+    }catch(err){
+
+        console.trace(err);
+
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
+    }
 }
 
 
