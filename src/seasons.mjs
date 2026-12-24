@@ -1661,10 +1661,10 @@ export function seasonsRecalculateAll(){
 
 
         recalculateAllPlayerTotals(true);
-        weaponsRecalculateAllPlayerTotals();
-        rankingsRecalculateAll();
+        weaponsRecalculateAllPlayerTotals(true);
+        rankingsRecalculateAll(true);
 
-        weaponsRecalculateAllMapTotals();
+        weaponsRecalculateAllMapTotals(true);
 
         //must be called as recalculate season itself doesnt calculate this
         updateUniqueMatchCominationsPlayerCount(true);

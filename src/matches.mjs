@@ -12,6 +12,8 @@ import {
 import { 
     getMatchWeaponStats, getWeaponNames, 
     calcMapWeaponsTotals as weaponCalcMapWeaponsTotals, 
+    weaponsRecalculateAllMapTotals, 
+    weaponsRecalculateAllPlayerTotals, 
     updatePlayerTotals as weaponUpdatePlayerTotals 
 } from "./weapons.mjs";
 import { getMatchKills, getMatchKillsBasic, deleteMatchKills } from "./kills.mjs";
@@ -1675,62 +1677,65 @@ export async function getMatchesGametypes(matchIds){
 export function deleteMatch(id, bUpdateUniqueCombos){
 
     const start = performance.now();
+
+    simpleQuery("BEGIN TRANSACTION");
     
-    const basicInfo = getBasicMatchesInfo([id]);
-    const playerIds = getPlayerIdsInMatch(id);
+    try{
 
-    if(basicInfo[id] === undefined){
+        const basicInfo = getBasicMatchesInfo([id]);
+        const playerIds = getPlayerIdsInMatch(id);
 
-        throw new Error(`Match does not exists`);
-    }
+        if(basicInfo[id] === undefined){
 
-    const basic = basicInfo[id];
-    
-
-    simpleQuery(`DELETE FROM nstats_logs WHERE match_id=?`, [id]);
-    simpleQuery(`DELETE FROM nstats_matches WHERE id=?`, [id]);
-    simpleQuery(`DELETE FROM nstats_match_dom WHERE match_id=?`, [id]);
-    simpleQuery(`DELETE FROM nstats_match_players WHERE match_id=?`, [id]);
-    simpleQuery(`DELETE FROM nstats_match_weapon_stats WHERE match_id=?`, [id]);
-
-    deleteMatchKills(id);
-    deleteMatchDamage(basic.season_id, id);
-    ctfDeleteMatch(basic.season_id, id);
-
-
-    weaponCalcMapWeaponsTotals(basic.season_id, basic.map_id, basic.gametype_id); 
-    if(basic.season_id !== 0){
-        weaponCalcMapWeaponsTotals(0, basic.map_id, basic.gametype_id); 
-    }
-
-    rankingsRecalculateSeason(basic.season_id, false);
-    rankingsRecalculateSeason(0, false);
-
-    if(playerIds.length > 0){
-        weaponUpdatePlayerTotals(playerIds, basic.season_id);
-        if(basic.season_id !== 0){
-            weaponUpdatePlayerTotals(playerIds, 0);
+            throw new Error(`Match does not exists`);
         }
-    }
 
-   
+        const basic = basicInfo[id];
+        
 
-    if(playerIds.length > 0){
-        updatePlayerTotals(playerIds, basic.season_id, basic.gametype_id, basic.map_id);
-     
-    }
+        simpleQuery(`DELETE FROM nstats_logs WHERE match_id=?`, [id]);
+        simpleQuery(`DELETE FROM nstats_matches WHERE id=?`, [id]);
+        simpleQuery(`DELETE FROM nstats_match_dom WHERE match_id=?`, [id]);
+        simpleQuery(`DELETE FROM nstats_match_players WHERE match_id=?`, [id]);
+        simpleQuery(`DELETE FROM nstats_match_weapon_stats WHERE match_id=?`, [id]);
 
+        deleteMatchKills(id);
+        deleteMatchDamage(basic.season_id, id);
+        ctfDeleteMatch(basic.season_id, id);
 
-    if(basic.season_id !== 0){
-        calculateSeasonStats(basic.season_id);
-    }
+         //todo: need to only update affected maps
+        weaponsRecalculateAllMapTotals(true);
+
+         //todo: need to only update affected players
+        rankingsRecalculateSeason(basic.season_id, true);
+        rankingsRecalculateSeason(0, true);
+
+        //todo: need to only update affected players
+        weaponsRecalculateAllPlayerTotals(true);
+  
     
 
-    //2.10.0 preview 5
-    if(bUpdateUniqueCombos){
-        updateUniqueMatchCominationsPlayerCount(false);
-    }
+        if(playerIds.length > 0){
+            updatePlayerTotals(playerIds, basic.season_id);
+        
+        }
 
+
+        if(basic.season_id !== 0){
+            calculateSeasonStats(basic.season_id);
+        }
+        
+
+        //2.10.0 preview 5
+        if(bUpdateUniqueCombos){
+            updateUniqueMatchCominationsPlayerCount(true);
+        }
+
+        simpleQuery("COMMIT");
+    }catch(err){
+        console.trace(err);
+        simpleQuery("ROLLBACK");
+    }
 
     const end = performance.now();
 
@@ -2152,7 +2157,12 @@ export function deleteAllDuplicateMatches(){
         simpleQuery(`DELETE FROM nstats_matches WHERE id IN (?)`, [deleteIds]);
 
 
+
         simpleQuery("COMMIT");
+
+        seasonsRecalculateAll();
+        const b = performance.now();
+        console.log((b - a) * 0.001);
 
         
 
@@ -2161,37 +2171,7 @@ export function deleteAllDuplicateMatches(){
         throw new Error(err);
     }
 
-    seasonsRecalculateAll();
-    const b = performance.now();
-    console.log((b - a) * 0.001);
-    return;
 
-    const start = performance.now();
-
-    try{
-
-        simpleQuery("BEGIN TRANSACTION");
-
-        for(let i = 0; i < data.length; i++){
-
-            const d = data[i];
-
-            const toDelete = getDuplicateNonLatestIds(d.hash, d.latest_id);
-
-            for(let x = 0; x < toDelete.length; x++){
-
-                deleteMatch(toDelete[x], false);
-                console.log(`deleted matchId ${toDelete[x]}`);
-            }
-        }
-        simpleQuery("COMMIT");
-        const end = performance.now();
-        console.log((end - start) * 0.001);
-    }catch(err){
-        simpleQuery("ROLLBACK");
-    }
-
-    updateUniqueMatchCominationsPlayerCount(true);
 }
 
 

@@ -607,7 +607,7 @@ export function deleteMatch(seasonId, matchId){
         simpleQuery(`DELETE FROM ${t} WHERE match_id=?`, [matchId]);
     }
 
-    recalculateTotals(seasonId, playerIds);
+    ctfUpdatePlayerTotals(playerIds);
 
     const leagueSettings = getLeagueSiteSettings();
 
