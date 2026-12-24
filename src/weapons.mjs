@@ -531,6 +531,13 @@ function createMapTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
 
     const minutes = `NULLIF(SUM(playtime) / 60,0)`;
 
+    let where = ``;
+
+    //prevent duplicate data UNIQUE constraint failed, this is calculated on bGroupSeason=false
+    if(bGroupSeasons){
+        where = `WHERE season_id!=0`;
+    }
+
     return `SELECT 
     NULL as id,
     ${(bGroupMaps) ? "map_id" : "0 as map_id"},
@@ -565,7 +572,7 @@ function createMapTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
     AVG(team_kills) as avg_total_team_kills
 
     FROM match_totals 
-    
+    ${where}
     GROUP BY 
     ${(bGroupSeasons) ? "season_id," : ""}
     ${(bGroupGametypes) ? "gametype_id," : ""}
