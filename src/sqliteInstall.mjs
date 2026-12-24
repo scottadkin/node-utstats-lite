@@ -62,6 +62,46 @@ const playerTotalsDamageTableQuery = `CREATE TABLE IF NOT EXISTS nstats_player_t
     cannon_damage INTEGER NOT NULL
 ) STRICT`;
 
+const playerTotalsMaxQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals_max (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        player_id INTEGER NOT NULL,
+        gametype_id INTEGER NOT NULL,
+        map_id INTEGER NOT NULL,
+        max_playtime REAL NOT NULL,
+        max_score INTEGER NOT NULL,
+        max_frags INTEGER NOT NULL,
+        max_kills INTEGER NOT NULL,
+        max_deaths INTEGER NOT NULL,
+        max_suicides INTEGER NOT NULL,
+        max_team_kills INTEGER NOT NULL,
+        max_spree_1 INTEGER NOT NULL,
+        max_spree_2 INTEGER NOT NULL,
+        max_spree_3 INTEGER NOT NULL,
+        max_spree_4 INTEGER NOT NULL,
+        max_spree_5 INTEGER NOT NULL,
+        max_spree_best INTEGER NOT NULL,
+        max_multi_1 INTEGER NOT NULL,
+        max_multi_2 INTEGER NOT NULL,
+        max_multi_3 INTEGER NOT NULL,
+        max_multi_4 INTEGER NOT NULL,
+        max_multi_best INTEGER NOT NULL,
+        max_headshots INTEGER NOT NULL,
+        max_item_amp INTEGER NOT NULL,
+        max_item_belt INTEGER NOT NULL,
+        max_item_boots INTEGER NOT NULL,
+        max_item_body INTEGER NOT NULL,
+        max_item_pads INTEGER NOT NULL,
+        max_item_invis INTEGER NOT NULL,
+        max_item_shp INTEGER NOT NULL,
+        max_dom_caps INTEGER NOT NULL,
+        season_id INTEGER NOT NULL DEFAULT 0,
+        CONSTRAINT fk_player_totals_max_psgm
+        FOREIGN KEY(player_id,season_id, gametype_id, map_id)
+        REFERENCES nstats_player_totals(player_id,season_id, gametype_id, map_id)
+    ) STRICT`;
+
+const playerTotalsUniqueIndex = `CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_max_sgmp ON nstats_player_totals_max(season_id,gametype_id,map_id,player_id)`;
+
 export function createTableQueries(){
 
     
@@ -996,49 +1036,14 @@ export function createTableQueries(){
             //moved to top of install script
             //`CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_pswd ON nstats_totals_player_weapon_damage(player_id,season_id,gametype_id,map_id,weapon_id)`,
 
-            `CREATE TABLE IF NOT EXISTS nstats_player_totals_max (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                player_id INTEGER NOT NULL,
-                gametype_id INTEGER NOT NULL,
-                map_id INTEGER NOT NULL,
-                max_playtime REAL NOT NULL,
-                max_score INTEGER NOT NULL,
-                max_frags INTEGER NOT NULL,
-                max_kills INTEGER NOT NULL,
-                max_deaths INTEGER NOT NULL,
-                max_suicides INTEGER NOT NULL,
-                max_team_kills INTEGER NOT NULL,
-                max_spree_1 INTEGER NOT NULL,
-                max_spree_2 INTEGER NOT NULL,
-                max_spree_3 INTEGER NOT NULL,
-                max_spree_4 INTEGER NOT NULL,
-                max_spree_5 INTEGER NOT NULL,
-                max_spree_best INTEGER NOT NULL,
-                max_multi_1 INTEGER NOT NULL,
-                max_multi_2 INTEGER NOT NULL,
-                max_multi_3 INTEGER NOT NULL,
-                max_multi_4 INTEGER NOT NULL,
-                max_multi_best INTEGER NOT NULL,
-                max_headshots INTEGER NOT NULL,
-                max_item_amp INTEGER NOT NULL,
-                max_item_belt INTEGER NOT NULL,
-                max_item_boots INTEGER NOT NULL,
-                max_item_body INTEGER NOT NULL,
-                max_item_pads INTEGER NOT NULL,
-                max_item_invis INTEGER NOT NULL,
-                max_item_shp INTEGER NOT NULL,
-                max_dom_caps INTEGER NOT NULL,
-                season_id INTEGER NOT NULL DEFAULT 0,
-                CONSTRAINT fk_player_totals_max_psgm
-                FOREIGN KEY(player_id,season_id, gametype_id, map_id)
-                REFERENCES nstats_player_totals(player_id,season_id, gametype_id, map_id)
-            ) STRICT`,
+            playerTotalsMaxQuery,
 
             `DROP INDEX IF EXISTS nstats_totals_max_pgm`,
             `DROP INDEX IF EXISTS nstats_totals_max_psgm`,
             `DROP INDEX IF EXISTS nstats_totals_max_spgm`,
             //used for records page
-            `CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_max_sgmp ON nstats_player_totals_max(season_id,gametype_id,map_id,player_id)`,
+            playerTotalsUniqueIndex,
+            
             ///`CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_max_spgm ON nstats_player_totals_max(season_id,player_id,gametype_id,map_id)`,
 
 
@@ -1422,48 +1427,9 @@ function addSeasonColumnToPlayerTotals(){
         simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_player_totals_max'`);
 
 
-        const createQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals_max (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                player_id INTEGER NOT NULL,
-                gametype_id INTEGER NOT NULL,
-                map_id INTEGER NOT NULL,
-                max_playtime REAL NOT NULL,
-                max_score INTEGER NOT NULL,
-                max_frags INTEGER NOT NULL,
-                max_kills INTEGER NOT NULL,
-                max_deaths INTEGER NOT NULL,
-                max_suicides INTEGER NOT NULL,
-                max_team_kills INTEGER NOT NULL,
-                max_spree_1 INTEGER NOT NULL,
-                max_spree_2 INTEGER NOT NULL,
-                max_spree_3 INTEGER NOT NULL,
-                max_spree_4 INTEGER NOT NULL,
-                max_spree_5 INTEGER NOT NULL,
-                max_spree_best INTEGER NOT NULL,
-                max_multi_1 INTEGER NOT NULL,
-                max_multi_2 INTEGER NOT NULL,
-                max_multi_3 INTEGER NOT NULL,
-                max_multi_4 INTEGER NOT NULL,
-                max_multi_best INTEGER NOT NULL,
-                max_headshots INTEGER NOT NULL,
-                max_item_amp INTEGER NOT NULL,
-                max_item_belt INTEGER NOT NULL,
-                max_item_boots INTEGER NOT NULL,
-                max_item_body INTEGER NOT NULL,
-                max_item_pads INTEGER NOT NULL,
-                max_item_invis INTEGER NOT NULL,
-                max_item_shp INTEGER NOT NULL,
-                max_dom_caps INTEGER NOT NULL,
-                season_id INTEGER NOT NULL DEFAULT 0,
-                CONSTRAINT fk_player_totals_max_psgm
-                FOREIGN KEY(player_id,season_id, gametype_id, map_id)
-                REFERENCES nstats_player_totals(player_id,season_id, gametype_id, map_id)
-            ) STRICT`;
+            simpleQuery(playerTotalsMaxQuery);
+            simpleQuery(playerTotalsUniqueIndex);
 
-
-            simpleQuery(createQuery);
-
-            simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_max_psgm ON nstats_player_totals_max(player_id,season_id,gametype_id,map_id)`);
     }
 
     addColumn("nstats_player_totals", "season_id", "INTEGER NOT NULL DEFAULT 0");

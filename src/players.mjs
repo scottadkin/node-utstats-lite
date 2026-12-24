@@ -1263,6 +1263,7 @@ export function playersRecalculateAllTotals(bSkipTransaction){
     }
 }
 
+
 export function updatePlayerTotals(playerIds, bSkipTransaction){
 
     if(playerIds.length === 0) return;
@@ -1301,8 +1302,152 @@ export function updatePlayerTotals(playerIds, bSkipTransaction){
             simpleQuery("ROLLBACK");
         }
     }
+}
 
 
+function createPlayerMaxCTE(playerIds){
+
+    let where = ``;
+
+    if(playerIds !== null){
+        where = `WHERE player_id IN (?)`;
+    }
+
+    return `WITH player_max AS (
+        SELECT pm.player_id,
+        pm.gametype_id,
+        pm.map_id,
+        m.season_id,
+        MAX(pm.time_on_server) as max_playtime,
+        MAX(pm.score) as max_score,
+        MAX(pm.frags) as max_frags,
+        MAX(pm.kills) as max_kills,
+        MAX(pm.deaths) as max_deaths,
+        MAX(pm.suicides) as max_suicides,
+        MAX(pm.team_kills) as max_team_kills,
+        MAX(pm.spree_1) as max_spree_1,
+        MAX(pm.spree_2) as max_spree_2,
+        MAX(pm.spree_3) as max_spree_3,
+        MAX(pm.spree_4) as max_spree_4,
+        MAX(pm.spree_5) as max_spree_5,
+        MAX(pm.spree_best) as max_spree_best,
+        MAX(pm.multi_1) as max_multi_1,
+        MAX(pm.multi_2) as max_multi_2,
+        MAX(pm.multi_3) as max_multi_3,
+        MAX(pm.multi_4) as max_multi_4,
+        MAX(pm.multi_best) as max_multi_best,
+        MAX(pm.headshots) as max_headshots,
+        MAX(pm.item_amp) as max_item_amp,
+        MAX(pm.item_belt) as max_item_belt,
+        MAX(pm.item_boots) as max_item_boots,
+        MAX(pm.item_body) as max_item_body,
+        MAX(pm.item_pads) as max_item_pads,
+        MAX(pm.item_invis) as max_item_invis,
+        MAX(pm.item_shp) as max_item_shp,
+        MAX(pm.dom_caps) as max_dom_caps
+        FROM nstats_match_players as pm
+        INNER JOIN nstats_matches as m ON m.id = pm.match_id
+        ${where}
+        GROUP BY pm.player_id,pm.gametype_id,pm.map_id,m.season_id
+    )`;
+}
+
+function createPlayerMaxUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
+
+
+    let where = ``;
+
+
+    //bGroupSeasons = false creates the all time data dont want to create duplicate data
+    if(bGroupSeasons){
+        where = `WHERE season_id != 0`;
+    }
+
+    return `SELECT
+        NULL as id,
+        player_id,
+        ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
+        ${(bGroupMaps) ? "map_id" : "0 as map_id"},
+        MAX(max_playtime) as max_playtime,
+        MAX(max_score) as max_score,
+        MAX(max_frags) as max_frags,
+        MAX(max_kills) as max_kills,
+        MAX(max_deaths) as max_deaths,
+        MAX(max_suicides) as max_suicides,
+        MAX(max_team_kills) as max_team_kills,
+        MAX(max_spree_1) as max_spree_1,
+        MAX(max_spree_2) as max_spree_2,
+        MAX(max_spree_3) as max_spree_3,
+        MAX(max_spree_4) as max_spree_4,
+        MAX(max_spree_5) as max_spree_5,
+        MAX(max_spree_best) as max_spree_best,
+        MAX(max_multi_1) as max_multi_1,
+        MAX(max_multi_2) as max_multi_2,
+        MAX(max_multi_3) as max_multi_3,
+        MAX(max_multi_4) as max_multi_4,
+        MAX(max_multi_best) as max_multi_best,
+        MAX(max_headshots) as max_headshots,
+        MAX(max_item_amp) as max_item_amp,
+        MAX(max_item_belt) as max_item_belt,
+        MAX(max_item_boots) as max_item_boots,
+        MAX(max_item_body) as max_item_body,
+        MAX(max_item_pads) as max_item_pads,
+        MAX(max_item_invis) as max_item_invis,
+        MAX(max_item_shp) as max_item_shp,
+        MAX(max_dom_caps) as max_dom_caps,
+        ${(bGroupSeasons) ? "season_id" : "0 as season_id"}
+        FROM player_max
+        ${where}
+        GROUP BY player_id
+        ${(bGroupSeasons) ? ",season_id" : ""}
+        ${(bGroupGametypes) ? ",gametype_id" : ""}
+        ${(bGroupMaps) ? ",map_id" : ""}
+        `
+}
+
+export function playersCalculateAllMaxValues(bSkipTransaction){
+
+
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
+
+    try{
+
+
+        sqliteDeleteTable("player_totals_max");
+
+        const query = `${createPlayerMaxCTE(null)}
+            
+        INSERT INTO nstats_player_totals_max ${createPlayerMaxUnion(true, true, true)}
+        UNION ALL ${createPlayerMaxUnion(true, true, false)}
+        UNION ALL ${createPlayerMaxUnion(true, false, true)}
+        UNION ALL ${createPlayerMaxUnion(true, false, false)}
+
+        UNION ALL ${createPlayerMaxUnion(false, true, true)}
+        UNION ALL ${createPlayerMaxUnion(false, true, false)}
+        UNION ALL ${createPlayerMaxUnion(false, false, true)}
+        UNION ALL ${createPlayerMaxUnion(false, false, false)}
+        
+        `;
+
+        simpleQuery(query);
+
+        
+   
+
+
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
+
+    }catch(err){
+        console.trace(err);
+
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
+    }
 }
 
 
@@ -2976,7 +3121,6 @@ export function recalculatePlayerTotals(playerIds, seasonIds){
     //2.10.0 preview 9 no longer do season by season
     ctfUpdatePlayerTotals(playerIds);
     updatePlayerTotals(playerIds);
-
 
 }
 
