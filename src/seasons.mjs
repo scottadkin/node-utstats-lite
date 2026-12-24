@@ -3,7 +3,7 @@ import { ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings} from "./ctf
 import { bulkUpdate, simpleQuery, sqlInsertOnDuplicateUpdate, sqliteGetAllTableNamesWithColumnName } from "./database.mjs";
 import {  getMonthName, sanitizePagePerPage } from "./generic.mjs";
 import { getMapImages, setMatchResultsMapImages } from "./maps.mjs";
-import { recalculateAllPlayerTotals, updateAllPlayerTotalsSingleSeason } from "./players.mjs";
+import { playersRecalculateAllTotals, updateAllPlayerTotalsSingleSeason } from "./players.mjs";
 import { playerWeaponDamageRecalculateAll, playerWeaponDamageRecalculateSeasonTotals } from "./playerWeaponDamage.mjs";
 import { rankingsRecalculateAll, rankingsRecalculateSeason } from "./rankings.mjs";
 import { deleteAllMapWeaponsTotals, updatePlayerTotals as weaponsUpdatePlayerTotals, weaponsRecalculateAllPlayerTotals, weaponsRecalculateAllMapTotals } from "./weapons.mjs";
@@ -1660,7 +1660,7 @@ export function seasonsRecalculateAll(){
         playerWeaponDamageRecalculateAll();
 
 
-        recalculateAllPlayerTotals(true);
+        playersRecalculateAllTotals(true);
         weaponsRecalculateAllPlayerTotals(true);
         rankingsRecalculateAll(true);
 

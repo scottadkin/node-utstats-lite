@@ -4804,9 +4804,9 @@ class AdminSQLiteBackupManager{
 
         new UISelect(selectRow, tableOptions, this.selectedTable, (e) =>{
             this.selectedTable = e;
-            //this.render();
-            this.updateColumnsOutput();
+            this.render();
         });
+
         form.append(selectRow);
         this.content.append(form);
 

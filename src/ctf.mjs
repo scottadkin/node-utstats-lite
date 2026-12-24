@@ -1350,7 +1350,7 @@ export function ctfDeleteAllPlayerTotals(){
 function getPlayerTotalsCTEQuery(playerIds){
 
 
-    return `WITH player_totals AS (
+    return `WITH player_totals AS MATERIALIZED(
         SELECT pmc.map_id, pmc.gametype_id, pmc.player_id, m.season_id,
         COUNT(*) as total_matches,
         SUM(pm.time_on_server) as total_playtime,

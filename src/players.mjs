@@ -1,4 +1,4 @@
-import {simpleQuery, bulkInsert, sqlInsertReturnRowId, sqlInsertOnDuplicateUpdate, bulkUpdate, sqliteBTableExists} from "./database.mjs";
+import {simpleQuery, bulkInsert, sqlInsertReturnRowId, sqlInsertOnDuplicateUpdate, bulkUpdate, sqliteBTableExists, sqliteDeleteTable} from "./database.mjs";
 import { getPlayer, mysqlSetTotalsByDate, getHeatmapDates, createRandomString, sortByName, convertTimestamp, toPlaytime } from "./generic.mjs";
 import { getMapAndGametypeIds } from "./matches.mjs";
 import { 
@@ -775,6 +775,8 @@ function getPlayerTotalsCTEQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
 
 function calculatePlayerTotals(seasonId, playerIds){
 
+    //TODO replace with playersCalculatealltotals variant
+
     if(playerIds.length === 0) return;
 
     let where = `WHERE spectator=0 AND player_id IN (?)`;
@@ -879,67 +881,6 @@ function calculateAllSingleSeason(seasonId){
 
 
     return simpleQuery(query, vars);
-}
-
-function playersCalculateAllSeasons(bSkipTransaction){
-
-    if(!bSkipTransaction){
-        simpleQuery("BEGIN TRANSACTION");
-    }
-
-    try{
-
-        const query = `WITH pt AS MATERIALIZED (SELECT
-            nstats_matches.season_id,
-            mp.gametype_id,
-            mp.map_id,
-            ${PLAYER_TOTALS_COLUMNS_MATCHES},
-            ${PLAYER_TOTALS_MAX_COLUMNS}
-            FROM nstats_match_players AS mp
-            INNER JOIN nstats_matches ON nstats_matches.id = mp.match_id
-            WHERE mp.spectator=0
-            GROUP BY mp.player_id,nstats_matches.season_id,mp.gametype_id,mp.map_id
-        )
-            
-        --all time
-        ${getPlayerTotalsCTEQuery(false, false, false)}
-        --gametype totals
-        UNION ALL ${getPlayerTotalsCTEQuery(false, true, false)}
-        --map totals
-        UNION ALL ${getPlayerTotalsCTEQuery(false, false, true)}
-        --map gametype totals
-        UNION ALL ${getPlayerTotalsCTEQuery(false, true, true)}
-
-        --seasons all time
-        UNION ALL ${getPlayerTotalsCTEQuery(true, false, false)}
-        --seasons gametype totals
-        UNION ALL ${getPlayerTotalsCTEQuery(true, true, false)}
-        --seasons map totals
-        UNION ALL ${getPlayerTotalsCTEQuery(true, false, true)}
-        --seasons map gametype totals
-        UNION ALL ${getPlayerTotalsCTEQuery(true, true, true)}
-        `;
-
-
-        const totals = simpleQuery(query);
-
-        
-        simpleQuery(`DELETE FROM nstats_player_totals_max`);
-        simpleQuery(`DELETE FROM nstats_player_totals`);
-        bulkInsertPlayerTotals(totals);
-        bulkInsertPlayerTotalsMaxValues(totals);
-
-        if(!bSkipTransaction){
-            simpleQuery("COMMIT");
-        }
-
-    }catch(err){
-        if(!bSkipTransaction){
-            simpleQuery("ROLLBACK");
-        }
-
-        console.trace(err);
-    }
 }
 
 /**
@@ -1056,20 +997,6 @@ function bulkInsertPlayerTotalsMaxValues(data){
     sqlInsertOnDuplicateUpdate("nstats_player_totals_max", columns, insertVars, conflict);
 }
 
-/**
- * delete all current totals, and replace with new data.
- */
-export function recalculateAllPlayerTotals(bSkipTransaction){
-
-    const start = performance.now();
-    playersCalculateAllSeasons(bSkipTransaction);
-    const end = performance.now();
-
-    new Message(`Recalculated all player totals in ${(end - start) * 0.001} seconds`,"pass");
-
-
-}
-
 export function updateAllPlayerTotalsSingleSeason(seasonId){
 
     const totals = calculateAllSingleSeason(seasonId);
@@ -1118,6 +1045,221 @@ export function updatePlayerTotals(playerIds, seasonId){
     bulkInsertPlayerTotals(totals);
     bulkInsertPlayerTotalsMaxValues(totals);
 
+}
+
+
+function testCreateTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
+
+
+    const totalMatches = `SUM(total_matches)`;
+    const minutes = `(SUM(playtime) / 60)`;
+
+    let where = ``;
+
+
+    //prevent duplicate data, 0 is all time and that gets generated with !bGroupSeasons
+    if(bGroupSeasons){
+        where = `WHERE season_id!=0`;
+    }
+
+    return `SELECT NULL as id,
+    player_id,
+    ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
+    ${(bGroupMaps) ? "map_id" : "0 as map_id"},
+    MAX(last_active) as last_active,
+    SUM(playtime) as playtime,
+    SUM(total_matches) as total_matches,
+    SUM(wins) as wins,
+    SUM(draws) as draws,
+    SUM(losses) as losses,
+    COALESCE(SUM(wins) * 1.0 / SUM(total_matches), 0) * 100 as winrate,
+    SUM(score) as score,
+    SUM(frags) as frags,
+    SUM(kills) as kills,
+    SUM(deaths) as deaths,
+    SUM(suicides) as suicides,
+    SUM(team_kills) as team_kills,
+    CASE WHEN SUM(kills) > 0 
+    THEN
+        IF(
+            SUM(deaths) + SUM(team_kills) = 0, 
+            1, 
+            COALESCE(SUM(kills) * 1.0 / (SUM(kills) + SUM(deaths) + SUM(team_kills)),1) * 100
+        ) 
+    ELSE 0 
+    END as efficiency,
+    
+    SUM(ttl) / ${totalMatches} as ttl,
+    SUM(first_bloods) as first_bloods,
+    SUM(spree_1) as spree_1,
+    SUM(spree_2) as spree_2,
+    SUM(spree_3) as spree_3,
+    SUM(spree_4) as spree_4,
+    SUM(spree_5) as spree_5,
+    MAX(spree_best) as spree_best,
+    SUM(multi_1) as multi_1,
+    SUM(multi_2) as multi_2,
+    SUM(multi_3) as multi_3,
+    SUM(multi_4) as multi_4,
+    MAX(multi_best) as multi_best,
+    SUM(headshots) as headshots,
+    SUM(item_amp) as item_amp,
+    SUM(item_belt) as item_belt,
+    SUM(item_boots) as item_boots,
+    SUM(item_body) as item_body,
+    SUM(item_pads) as item_pads,
+    SUM(item_invis) as item_invis,
+    SUM(item_shp) as item_shp,
+    SUM(dom_caps) as dom_caps,
+
+    SUM(score) * 1.0 / ${totalMatches} as avg_score, 
+    SUM(frags) * 1.0 / ${totalMatches} as avg_frags, 
+    SUM(kills) * 1.0 / ${totalMatches} as avg_kills, 
+    SUM(deaths) * 1.0 / ${totalMatches} as avg_deaths, 
+    SUM(suicides) * 1.0 / ${totalMatches} as avg_suicides, 
+    SUM(team_kills) * 1.0 / ${totalMatches} as avg_team_kills, 
+    SUM(spree_1) * 1.0 / ${totalMatches} as avg_spree_1, 
+    SUM(spree_2) * 1.0 / ${totalMatches} as avg_spree_2, 
+    SUM(spree_3) * 1.0 / ${totalMatches} as  avg_spree_3, 
+    SUM(spree_4) * 1.0 / ${totalMatches} as avg_spree_4, 
+    SUM(spree_5) * 1.0 / ${totalMatches} as avg_spree_5, 
+    SUM(total_spree_best) * 1.0 / ${totalMatches} as avg_spree_best, 
+    SUM(multi_1) * 1.0 / ${totalMatches} as avg_multi_1, 
+    SUM(multi_2) * 1.0 / ${totalMatches} as avg_multi_2, 
+    SUM(multi_3) * 1.0 / ${totalMatches} as avg_multi_3, 
+    SUM(multi_4) * 1.0 / ${totalMatches} as avg_multi_4, 
+    SUM(total_multi_best) * 1.0 / ${totalMatches} as avg_multi_best, 
+    SUM(headshots) * 1.0 / ${totalMatches} as avg_headshots,
+    SUM(item_amp) * 1.0 / ${totalMatches} as avg_item_amp,
+    SUM(item_belt) * 1.0 / ${totalMatches} as avg_item_belt,
+    SUM(item_boots) * 1.0 / ${totalMatches} as avg_item_boots,
+    SUM(item_body) * 1.0 / ${totalMatches} as avg_item_body,
+    SUM(item_pads) * 1.0 / ${totalMatches} as avg_item_pads,
+    SUM(item_invis) * 1.0 / ${totalMatches} as avg_item_invis,
+    SUM(item_shp) * 1.0 / ${totalMatches} as avg_item_shp,
+    SUM(dom_caps) * 1.0 / ${totalMatches} as avg_dom_caps,
+    SUM(score) * 1.0 / ${minutes} as epm_score, 
+    SUM(frags) * 1.0 / ${minutes} as epm_frags, 
+    SUM(kills) * 1.0 / ${minutes} as epm_kills, 
+    SUM(deaths) * 1.0 / ${minutes} as epm_deaths, 
+    SUM(suicides) * 1.0 / ${minutes} as epm_suicides, 
+    SUM(team_kills) * 1.0 / ${minutes} as epm_team_kills, 
+    SUM(spree_1) * 1.0 / ${minutes} as epm_spree_1, 
+    SUM(spree_2) * 1.0 / ${minutes} as epm_spree_2, 
+    SUM(spree_3) * 1.0 / ${minutes} as  epm_spree_3, 
+    SUM(spree_4) * 1.0 / ${minutes} as epm_spree_4, 
+    SUM(spree_5) * 1.0 / ${minutes} as epm_spree_5, 
+    SUM(multi_1) * 1.0 / ${minutes} as epm_multi_1, 
+    SUM(multi_2) * 1.0 / ${minutes} as epm_multi_2, 
+    SUM(multi_3) * 1.0 / ${minutes} as epm_multi_3, 
+    SUM(multi_4) * 1.0 / ${minutes} as epm_multi_4,  
+    SUM(headshots) * 1.0 / ${minutes} as epm_headshots,
+    SUM(item_amp) * 1.0 / ${minutes} as epm_item_amp,
+    SUM(item_belt) * 1.0 / ${minutes} as epm_item_belt,
+    SUM(item_boots) * 1.0 / ${minutes} as epm_item_boots,
+    SUM(item_body) * 1.0 / ${minutes} as epm_item_body,
+    SUM(item_pads) * 1.0 / ${minutes} as epm_item_pads,
+    SUM(item_invis) * 1.0 / ${minutes} as epm_item_invis,
+    SUM(item_shp) * 1.0 / ${minutes} as epm_item_shp,
+    SUM(dom_caps) * 1.0 / ${minutes} as epm_dom_caps,
+    ${(bGroupSeasons) ? "season_id" : "0 as season_id"}
+
+
+
+   FROM player_totals 
+   ${where}
+   GROUP BY player_id${(bGroupSeasons) ? ",season_id" : ""}
+   ${(bGroupGametypes) ? ",gametype_id" : ""}
+   ${(bGroupMaps) ? ",map_id" : ""}
+    `;
+}
+
+export function playersRecalculateAllTotals(bSkipTransaction){
+
+    //TODO need to also update the MAX data
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
+
+    try{
+        //make sure only spectator=0 is counted
+
+        //foreign key restraint
+        sqliteDeleteTable("player_totals_max");
+
+        sqliteDeleteTable("player_totals");
+
+        const query = `WITH player_totals as MATERIALIZED(
+            SELECT 
+            m.season_id,
+            pm.player_id, 
+            pm.map_id, 
+            pm.gametype_id, 
+            COUNT(*) as total_matches,
+            SUM(time_on_server) as playtime,
+            MAX(pm.match_date) as last_active,
+            SUM(CASE WHEN match_result='w' THEN 1 ELSE 0 END) as wins,
+            SUM(CASE WHEN match_result='d' THEN 1 ELSE 0 END) as draws,
+            SUM(CASE WHEN match_result='l' THEN 1 ELSE 0 END) as losses,
+            SUM(pm.score) as score,
+            SUM(pm.frags) as frags,
+            SUM(pm.kills) as kills,
+            SUM(pm.deaths) as deaths,
+            SUM(pm.suicides) as suicides,
+            SUM(pm.team_kills) as team_kills,
+            SUM(pm.ttl) as ttl,
+            SUM(pm.first_blood) as first_bloods,
+            SUM(pm.spree_1) as spree_1,
+            SUM(pm.spree_2) as spree_2,
+            SUM(pm.spree_3) as spree_3,
+            SUM(pm.spree_4) as spree_4,
+            SUM(pm.spree_5) as spree_5,
+            MAX(pm.spree_best) as spree_best,
+            SUM(pm.spree_best) as total_spree_best,
+            SUM(pm.multi_1) as multi_1,
+            SUM(pm.multi_2) as multi_2,
+            SUM(pm.multi_3) as multi_3,
+            SUM(pm.multi_4) as multi_4,
+            MAX(pm.multi_best) as multi_best,
+            SUM(pm.multi_best) as total_multi_best,
+            SUM(pm.headshots) as headshots,
+            SUM(pm.item_amp) as item_amp,
+            SUM(pm.item_belt) as item_belt,
+            SUM(pm.item_boots) as item_boots,
+            SUM(pm.item_body) as item_body,
+            SUM(pm.item_pads) as item_pads,
+            SUM(pm.item_invis) as item_invis,
+            SUM(pm.item_shp) as item_shp,
+            SUM(pm.dom_caps) as dom_caps
+            FROM nstats_match_players as pm
+            INNER JOIN nstats_matches AS m ON m.id = pm.match_id
+            WHERE pm.spectator=0
+            
+            GROUP BY m.season_id,pm.player_id,pm.gametype_id,pm.map_id
+        ) INSERT INTO nstats_player_totals ${testCreateTotalsUnion(true, true, true)}
+            UNION ALL ${testCreateTotalsUnion(true, true, false)}
+            UNION ALL ${testCreateTotalsUnion(true, false, true)}
+            UNION ALL ${testCreateTotalsUnion(true, false, false)}
+            UNION ALL ${testCreateTotalsUnion(false, true, true)}
+            UNION ALL ${testCreateTotalsUnion(false, true, false)}
+            UNION ALL ${testCreateTotalsUnion(false, false, true)}
+            UNION ALL ${testCreateTotalsUnion(false, false, false)}
+        `;
+
+        //console.log(query);
+        simpleQuery(query);
+
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
+
+    }catch(err){
+
+        console.trace(err);
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
+    }
 }
 
 
