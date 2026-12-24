@@ -647,7 +647,14 @@ function deleteAllPlayerWeaponTotals(){
 function createPlayerWeaponsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
 
     const totalMatches = `SUM(total_matches)`;
-    const minutes = `NULLIF(IF(SUM(total_playtime) / 60 >= 1, SUM(total_playtime) / 60, 1), 0)`
+    const minutes = `NULLIF(IF(SUM(total_playtime) / 60 >= 1, SUM(total_playtime) / 60, 1), 0)`;
+
+    let where = ``;
+
+    //creates duplicate data otherwise as bGroupSeasons=false creates all time data
+    if(bGroupSeasons){
+        where = `WHERE season_id !=0`;
+    }
     
     return `
         SELECT NULL as id,player_id,
@@ -680,7 +687,9 @@ function createPlayerWeaponsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
         COALESCE(SUM(suicides) * 1.0 / ${minutes}, 0) as epm_suicides,
         COALESCE(SUM(team_kills) * 1.0 / ${minutes}, 0) as epm_team_kills,
         ${(bGroupSeasons) ? "season_id" : "0 as season_id"}
-        FROM player_totals  GROUP BY 
+        FROM player_totals
+        ${where}
+        GROUP BY 
         player_id
         ${(bGroupSeasons) ? ",season_id" : ""}
         ${(bGroupGametypes) ? ",gametype_id" : ""}

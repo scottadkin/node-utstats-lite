@@ -459,9 +459,7 @@ async function startImport(){
         if(importTotals.passed > 0){
 
     
-            //2.10.0 preview 9, do it here once instead of once per log
-            new Message(`Recalculating Rankings`,"note");
-            rankingsRecalculateAll(true);
+            
         
 
             //2.10.0 preview 9, do it here instead of once per log
@@ -470,6 +468,10 @@ async function startImport(){
             //2.10.0 preview 9, do it here instead of once per log
             new Message(`Recalculating Player CTF totals`,"note");
             ctfRecalculateAllPlayerTotals(true);
+
+            //2.10.0 preview 9, do it here once instead of once per log
+            new Message(`Recalculating Rankings`,"note");
+            rankingsRecalculateAll(true);
 
             //2.10.0 preview 9 update all unique match combinations at once instead of during each log for season and then all time
 
