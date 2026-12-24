@@ -250,7 +250,7 @@ export class MatchParser{
 
     
         this.players.updatePlayerTotals(seasonId, this.gametype.id, this.map.id);
-        this.ctf.updatePlayerTotals(this.players.players, seasonId);
+       // this.ctf.updatePlayerTotals(this.players.players, seasonId);
        
 
         this.ctf.processFlagEvents(this.players, this.kills, this.matchId, this.map.id, this.gametype.id);

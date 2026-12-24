@@ -1,5 +1,5 @@
 import Message from "../message.mjs";
-import { insertPlayerMatchData, updatePlayerTotals, insertCaps } from "../ctf.mjs";
+import { insertPlayerMatchData, insertCaps, ctfUpdatePlayerTotals } from "../ctf.mjs";
 import ctfFlag from "./ctfFlag.mjs";
 
 export class CTF{
@@ -238,7 +238,7 @@ export class CTF{
     }
 
 
-    updatePlayerTotals(players, seasonId){
+    updatePlayerTotals(players){
 
         if(!this.bMatchCTF) return;
 
@@ -253,8 +253,7 @@ export class CTF{
             playerIds.push(p.masterId);
         }
 
-
-        updatePlayerTotals(playerIds, seasonId);
+        ctfUpdatePlayerTotals(playerIds);
 
   
        

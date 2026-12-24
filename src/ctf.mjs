@@ -1,4 +1,4 @@
-import { simpleQuery, bulkInsert, sqlInsertReturnRowId, sqlInsertOnDuplicateUpdate, bulkUpdate, sqliteDeleteTable } from "./database.mjs";
+import { simpleQuery, bulkInsert, sqlInsertReturnRowId, bulkUpdate, sqliteDeleteTable } from "./database.mjs";
 import { getTeamName, toMatchResultString } from "./generic.mjs";
 import { getMatchBasicTeamGame} from "./matches.mjs";
 import { bIncludeMostUsedNameByHWID, toJSONAPIKeyNames } from "./json.mjs";
@@ -145,272 +145,6 @@ export function getMatchData(matchId, bReturnJSON){
     }
 
     return obj;
-}
-
-function insertPlayerTotals(data){
-
-    const t = "nstats_player_totals_ctf";
-
-    const columns = [
-        "player_id", "gametype_id", "map_id", "total_matches", "flag_taken",
-        "max_flag_taken", "flag_pickup", "max_flag_pickup", "flag_drop",
-        "max_flag_drop", "flag_assist", "max_flag_assist", "flag_cover",
-        "max_flag_cover", "flag_seal", "max_flag_seal", "flag_cap", "max_flag_cap",
-        "flag_kill", "max_flag_kill", "flag_return", "max_flag_return",
-        "flag_return_base", "max_flag_return_base", "flag_return_mid",
-        "max_flag_return_mid", "flag_return_enemy_base", "max_flag_return_enemy_base",
-        "flag_return_save", "max_flag_return_save", "avg_flag_taken",
-        "avg_flag_pickup",
-        "avg_flag_drop",
-        "avg_flag_assist",
-        "avg_flag_cover",
-        "avg_flag_seal",
-        "avg_flag_cap",
-        "avg_flag_kill",
-        "avg_flag_return",
-        "avg_flag_return_base",
-        "avg_flag_return_mid",
-        "avg_flag_return_enemy_base",
-        "avg_flag_return_save",
-
-        "playtime",
-        "epm_flag_taken",
-        "epm_flag_pickup",
-        "epm_flag_drop",
-        "epm_flag_assist",
-        "epm_flag_cover",
-        "epm_flag_seal",
-        "epm_flag_cap",
-        "epm_flag_kill",
-        "epm_flag_return",
-        "epm_flag_return_base",
-        "epm_flag_return_mid",
-        "epm_flag_return_enemy_base",
-        "epm_flag_return_save",
-        "season_id",
-        "carry_time",
-        "min_carry_time",
-        "avg_carry_time",
-        "avg_carry_time_single",
-        "max_carry_time",
-        "flag_held",
-        "max_flag_held",
-        "avg_flag_held",
-        "epm_flag_held"
-    ];
-
-
-    const insertVars = [];
-
-    for(let i = 0; i < data.length; i++){
-
-        const d = data[i];
-        const vars = [];
-
-        for(let x = 0; x < columns.length; x++){
-            vars.push(d[columns[x]]);
-        }
-
-        insertVars.push(vars);
-    }
-
-    return sqlInsertOnDuplicateUpdate(t, columns, insertVars, ["player_id", "season_id", "gametype_id", "map_id"]);
-    //return await bulkInsert(query, insertVars);
-}
-
-
-
-function createSumQueryString(type){
-
-    const targets = [
-        "taken",
-        "pickup",
-        "drop",
-        "assist",
-        "cover",
-        "seal",
-        "cap",
-        "kill",
-        "return",
-        "return_base",
-        "return_mid",
-        "return_enemy_base",
-        "return_save",
-        "carry_time"
-    ];
-
-
-    let sumString = ``;
-
-    for(let i = 0; i < targets.length; i++){
-
-        const s = targets[i];
-
-        if(type === "totals" || type === "groupedTotals"){
-            sumString += `SUM(flag_${s}) * 1.0 as flag_${s},`
-        }
-
-        if(type === "totals" || type === "max"){
-            sumString += `MAX(flag_${s}) as max_flag_${s},`
-        }
-
-        if(type === "groupedTotals"){
-            sumString += `MAX(max_flag_${s}) as max_flag_${s},`
-        }
-
-    }
-
-    sumString += `SUM(flag_held) as flag_held,`;
-    sumString += `MAX(flag_held) as max_flag_held,`;
-
-    return sumString;
-}
-
-function createTotalsForPTQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
-
-    const sumString = createSumQueryString("groupedTotals");
-
-    
-    const minutes = `(SUM(playtime) / 60)`;
-    const totalMatches = `SUM(total_matches)`;
-
-
-    const totalsTargets = [
-        "flag_taken",
-        "flag_pickup",
-        "flag_drop",
-        "flag_assist",
-        "flag_cover",
-        "flag_seal",
-        "flag_cap",
-        "flag_kill",
-        "flag_return",
-        "flag_return_base",
-        "flag_return_mid",
-        "flag_return_enemy_base",
-        "flag_return_save",
-    ];
-
-    const totals = {};
-
-    for(let i = 0; i < totalsTargets.length; i++){
-
-        const t = totalsTargets[i];
-        totals[t] = `SUM(${t})`;
-    }
-
-    return `SELECT player_id,
-    ${(bGroupSeasons) ? "season_id" : "0 as season_id"},
-    ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
-    ${(bGroupMaps) ? "map_id" : "0 as map_id"},
-    ${sumString}
-    ${totals.flag_taken} / ${minutes} as epm_flag_taken,
-    ${totals.flag_pickup} / ${minutes} as epm_flag_pickup,
-    ${totals.flag_drop} / ${minutes} as epm_flag_drop,
-    ${totals.flag_assist} / ${minutes} as epm_flag_assist,
-    ${totals.flag_cover} / ${minutes} as epm_flag_cover,
-    ${totals.flag_seal} / ${minutes} as epm_flag_seal,
-    ${totals.flag_cap} / ${minutes} as epm_flag_cap,
-    ${totals.flag_kill} / ${minutes} as epm_flag_kill,
-    ${totals.flag_return} / ${minutes} as epm_flag_return,
-    ${totals.flag_return_base} / ${minutes} as epm_flag_return_base,
-    ${totals.flag_return_mid} / ${minutes} as epm_flag_return_mid,
-    ${totals.flag_return_enemy_base} / ${minutes} as epm_flag_return_enemy_base,
-    ${totals.flag_return_save} / ${minutes} as epm_flag_return_save,
-
-    ${totals.flag_taken} / ${totalMatches} as avg_flag_taken,
-    ${totals.flag_pickup} / ${totalMatches} as avg_flag_pickup,
-    ${totals.flag_drop} / ${totalMatches} as avg_flag_drop,
-    ${totals.flag_assist} / ${totalMatches} as avg_flag_assist,
-    ${totals.flag_cover} / ${totalMatches} as avg_flag_cover,
-    ${totals.flag_seal} / ${totalMatches} as avg_flag_seal,
-    ${totals.flag_cap} / ${totalMatches} as avg_flag_cap,
-    ${totals.flag_kill} / ${totalMatches} as avg_flag_kill,
-    ${totals.flag_return} / ${totalMatches} as avg_flag_return,
-    ${totals.flag_return_base} / ${totalMatches} as avg_flag_return_base,
-    ${totals.flag_return_mid} / ${totalMatches} as avg_flag_return_mid,
-    ${totals.flag_return_enemy_base} / ${totalMatches} as avg_flag_return_enemy_base,
-    ${totals.flag_return_save} / ${totalMatches} as avg_flag_return_save,
-    SUM(playtime) as playtime,
-
-    MIN(flag_carry_time_min) as min_carry_time,
-    MAX(flag_carry_time_max) as max_carry_time,
-    SUM(flag_carry_time) as carry_time,
-    SUM(flag_carry_time) / ${totalMatches} as avg_carry_time,
-    COALESCE(SUM(flag_carry_time) / NULLIF(SUM(flag_taken) + SUM(flag_pickup), 0), 0) as avg_carry_time_single,
-    SUM(flag_held) as flag_held,
-    MAX(max_flag_held) as max_flag_held,
-    SUM(flag_held) * 1.0 / ${totalMatches} as avg_flag_held,
-    COALESCE(SUM(flag_held) / ${minutes}, 0) as epm_flag_held,
-    SUM(total_matches) as total_matches
-    FROM pt GROUP BY player_id${(bGroupSeasons)? ",season_id": ""}${(bGroupGametypes) ? ",gametype_id" : ""}${(bGroupMaps) ? ",map_id" : ""}`;
-}
-
-/**
- * update all time and season totals if seasonId is not 0
- * @param {*} playerIds 
- * @param {*} seasonId 
- * @returns 
- */
-export function updatePlayerTotals(playerIds, seasonId){
-
-    if(playerIds.length === 0) return;
-
-    seasonId = parseInt(seasonId);
-    if(seasonId !== seasonId) throw new Error(`SeasonID must be a valid integer`);
-
-    const sumString = createSumQueryString("totals");
-
-
-    let where = "";
-    let vars = [playerIds];
-
-    let seasonsUnions = ``;
-    if(seasonId !== 0){
-        //where = " AND season_id=? ";
-       // vars.push(seasonId);
-
-       seasonsUnions = `--all time
-        UNION ALL ${createTotalsForPTQuery(true, false, false)}
-        --gametype totals
-        UNION ALL ${createTotalsForPTQuery(true, true, false)}
-        --map totals
-        UNION ALL ${createTotalsForPTQuery(true, false, true)}
-        --map + gametypeTotals
-        UNION ALL ${createTotalsForPTQuery(true, true, true)}`
-    }
-
-
-    const query = `WITH pt AS MATERIALIZED (SELECT c.player_id,
-        c.gametype_id,
-        c.map_id,
-        nstats_matches.season_id,
-        COUNT(*) as total_matches,
-        SUM(nstats_match_players.time_on_server) as playtime,
-        ${sumString}
-        MIN(flag_carry_time_min) as flag_carry_time_min,
-        MAX(flag_carry_time_max) as flag_carry_time_max
-        FROM nstats_match_ctf AS c 
-        INNER JOIN nstats_matches ON nstats_matches.id = nstats_match_players.match_id
-        INNER JOIN nstats_match_players ON nstats_match_players.match_id = c.match_id AND nstats_match_players.player_id = c.player_id  
-        WHERE c.player_id IN(?)${where} GROUP BY nstats_matches.season_id,c.player_id,c.gametype_id,c.map_id
-    )
-    
-    --all time
-    ${createTotalsForPTQuery(false, false, false)}
-    --gametype totals
-    UNION ALL ${createTotalsForPTQuery(false, true, false)}
-    --map totals
-    UNION ALL ${createTotalsForPTQuery(false, false, true)}
-    --map + gametypeTotals
-    UNION ALL ${createTotalsForPTQuery(false, true, true)}
-    ${seasonsUnions}
-    `;
-
-
-    const result = simpleQuery(query, vars);
-
-    insertPlayerTotals(result);
 }
 
 export function getPlayerCTFTotals(playerId, seasonId){
@@ -837,12 +571,6 @@ export function getPlayerMapTotals(playerIds, mapId){
     return data;
 }
 
-
-function recalculateTotals(seasonId, playerIds){
-
-    updatePlayerTotals(playerIds, seasonId);
-    //const gametypeTotals = await getTotalsFromMatchData();
-}
 
 function getPlayerIdsInMatch(matchId){
 
@@ -1428,17 +1156,6 @@ export function ctfGetAllPlayerIdsInSeason(seasonId){
 }
 
 
-export function ctfRecalculatePlayerTotals(seasonId){
-
-    seasonId = parseInt(seasonId);
-    if(seasonId !== seasonId) throw new Error(`seasonId must be valid itneger`);
-
-    const playerIds = ctfGetAllPlayerIdsInSeason(seasonId);
-   
-    updatePlayerTotals(playerIds, seasonId);
-}
-
-
 
 /**
  * Change player ids via match_id and player_id check
@@ -1532,9 +1249,8 @@ function lazyCreateSumMax(){
 
 function createPlayerTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
 
-    //round mins to at least 1 minute
 
-    const minutes = `COALESCE(CEIL(SUM(total_playtime) / 60), 1)`;
+    const minutes = `COALESCE(SUM(total_playtime) / 60, 1)`;
     const totalMatches = `SUM(total_matches)`;
 
     let where = ``;
@@ -1630,6 +1346,76 @@ export function ctfDeleteAllPlayerTotals(){
     sqliteDeleteTable("player_totals_ctf");
 }
 
+
+function getPlayerTotalsCTEQuery(playerIds){
+
+
+    return `WITH player_totals AS (
+        SELECT pmc.map_id, pmc.gametype_id, pmc.player_id, m.season_id,
+        COUNT(*) as total_matches,
+        SUM(pm.time_on_server) as total_playtime,
+        SUM(pmc.flag_taken) as flag_taken, 
+        MAX(pmc.flag_taken) as max_flag_taken, 
+        SUM(pmc.flag_pickup) as flag_pickup, 
+        MAX(pmc.flag_pickup) as max_flag_pickup, 
+        SUM(pmc.flag_drop) as flag_drop, 
+        MAX(pmc.flag_drop) as max_flag_drop, 
+        SUM(pmc.flag_assist) as flag_assist, 
+        MAX(pmc.flag_assist) as max_flag_assist, 
+        SUM(pmc.flag_cover) as flag_cover, 
+        MAX(pmc.flag_cover) as max_flag_cover, 
+        SUM(pmc.flag_seal) as flag_seal, 
+        MAX(pmc.flag_seal) as max_flag_seal, 
+        SUM(pmc.flag_cap) as flag_cap, 
+        MAX(pmc.flag_cap) as max_flag_cap, 
+        SUM(pmc.flag_kill) as flag_kill, 
+        MAX(pmc.flag_kill) as max_flag_kill, 
+        SUM(pmc.flag_return) as flag_return, 
+        MAX(pmc.flag_return) as max_flag_return, 
+        SUM(pmc.flag_return_base) as flag_return_base, 
+        MAX(pmc.flag_return_base) as max_flag_return_base, 
+        SUM(pmc.flag_return_mid) as flag_return_mid, 
+        MAX(pmc.flag_return_mid) as max_flag_return_mid, 
+        SUM(pmc.flag_return_enemy_base) as flag_return_enemy_base, 
+        MAX(pmc.flag_return_enemy_base) as max_flag_return_enemy_base, 
+        SUM(pmc.flag_return_save) as flag_return_save, 
+        MAX(pmc.flag_return_save) as max_flag_return_save, 
+        SUM(pmc.flag_carry_time) as flag_carry_time, 
+        MAX(pmc.flag_carry_time) as max_flag_carry_time, 
+        MIN(pmc.flag_carry_time_min) as flag_carry_time_min, 
+        MAX(pmc.flag_carry_time_max) as flag_carry_time_max, 
+        SUM(pmc.flag_held) as flag_held, 
+        MAX(pmc.flag_held) as max_flag_held
+        FROM nstats_match_ctf as pmc
+        INNER JOIN nstats_matches as m ON m.id = pmc.match_id
+        INNER JOIN nstats_match_players as pm ON pm.player_id = pmc.player_id AND pm.match_id = pmc.match_id
+        ${(playerIds != null) ? "WHERE pmc.player_id IN (?)" : ""}
+        GROUP BY m.season_id,pmc.gametype_id,pmc.map_id,pmc.player_id
+    )`;
+}
+
+export function ctfUpdatePlayerTotals(playerIds){
+
+    if(playerIds.length === 0) return;
+
+    simpleQuery(`DELETE FROM nstats_player_totals_ctf WHERE player_id IN (?)`, [playerIds]);
+
+    const query = `${getPlayerTotalsCTEQuery(playerIds)} 
+    INSERT INTO nstats_player_totals_ctf 
+        ${createPlayerTotalsUnion(false, false, false)}
+        UNION ALL ${createPlayerTotalsUnion(false, false, true)}
+        UNION ALL ${createPlayerTotalsUnion(false, true, false)}
+        UNION ALL ${createPlayerTotalsUnion(false, true, true)}
+        UNION ALL ${createPlayerTotalsUnion(true, false, false)}
+        UNION ALL ${createPlayerTotalsUnion(true, false, true)}
+        UNION ALL ${createPlayerTotalsUnion(true, true, false)}
+        UNION ALL ${createPlayerTotalsUnion(true, true, true)}`;
+
+
+       simpleQuery(query, [playerIds]);
+
+}
+
 export function ctfRecalculateAllPlayerTotals(bSkipTransaction){
 
 
@@ -1641,47 +1427,7 @@ export function ctfRecalculateAllPlayerTotals(bSkipTransaction){
 
         ctfDeleteAllPlayerTotals();
 
-        const query = `WITH player_totals AS (
-            SELECT pmc.map_id, pmc.gametype_id, pmc.player_id, m.season_id,
-            COUNT(*) as total_matches,
-            SUM(pm.time_on_server) as total_playtime,
-            SUM(pmc.flag_taken) as flag_taken, 
-            MAX(pmc.flag_taken) as max_flag_taken, 
-            SUM(pmc.flag_pickup) as flag_pickup, 
-            MAX(pmc.flag_pickup) as max_flag_pickup, 
-            SUM(pmc.flag_drop) as flag_drop, 
-            MAX(pmc.flag_drop) as max_flag_drop, 
-            SUM(pmc.flag_assist) as flag_assist, 
-            MAX(pmc.flag_assist) as max_flag_assist, 
-            SUM(pmc.flag_cover) as flag_cover, 
-            MAX(pmc.flag_cover) as max_flag_cover, 
-            SUM(pmc.flag_seal) as flag_seal, 
-            MAX(pmc.flag_seal) as max_flag_seal, 
-            SUM(pmc.flag_cap) as flag_cap, 
-            MAX(pmc.flag_cap) as max_flag_cap, 
-            SUM(pmc.flag_kill) as flag_kill, 
-            MAX(pmc.flag_kill) as max_flag_kill, 
-            SUM(pmc.flag_return) as flag_return, 
-            MAX(pmc.flag_return) as max_flag_return, 
-            SUM(pmc.flag_return_base) as flag_return_base, 
-            MAX(pmc.flag_return_base) as max_flag_return_base, 
-            SUM(pmc.flag_return_mid) as flag_return_mid, 
-            MAX(pmc.flag_return_mid) as max_flag_return_mid, 
-            SUM(pmc.flag_return_enemy_base) as flag_return_enemy_base, 
-            MAX(pmc.flag_return_enemy_base) as max_flag_return_enemy_base, 
-            SUM(pmc.flag_return_save) as flag_return_save, 
-            MAX(pmc.flag_return_save) as max_flag_return_save, 
-            SUM(pmc.flag_carry_time) as flag_carry_time, 
-            MAX(pmc.flag_carry_time) as max_flag_carry_time, 
-            MIN(pmc.flag_carry_time_min) as flag_carry_time_min, 
-            MAX(pmc.flag_carry_time_max) as flag_carry_time_max, 
-            SUM(pmc.flag_held) as flag_held, 
-            MAX(pmc.flag_held) as max_flag_held
-            FROM nstats_match_ctf as pmc
-            INNER JOIN nstats_matches as m ON m.id = pmc.match_id
-            INNER JOIN nstats_match_players as pm ON pm.player_id = pmc.player_id AND pm.match_id = pmc.match_id
-            GROUP BY m.season_id,pmc.gametype_id,pmc.map_id,pmc.player_id
-        ) INSERT INTO nstats_player_totals_ctf 
+        const query = `${getPlayerTotalsCTEQuery(null)} INSERT INTO nstats_player_totals_ctf 
         ${createPlayerTotalsUnion(false, false, false)}
         UNION ALL ${createPlayerTotalsUnion(false, false, true)}
         UNION ALL ${createPlayerTotalsUnion(false, true, false)}

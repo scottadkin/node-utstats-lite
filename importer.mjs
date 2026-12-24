@@ -14,6 +14,7 @@ import { bAutoForceNameToHWID, updateAllPlayerCountryFlags } from "./src/players
 import {  getAllSeasonIds, getSeasonsSettings, seasonsCalculateUniqueMatchCombinations, updateUniqueMatchCominationsPlayerCount } from "./src/seasons.mjs";
 import { rankingsRecalculateAll } from "./src/rankings.mjs";
 import { weaponsRecalculateAllMapTotals, weaponsRecalculateAllPlayerTotals } from "./src/weapons.mjs";
+import { ctfRecalculateAllPlayerTotals } from "./src/ctf.mjs";
 
 new Message('Node UTStats Lite Importer module started.','note');
 
@@ -462,6 +463,10 @@ async function startImport(){
             new Message(`Recalculating Rankings`,"note");
             rankingsRecalculateAll(true);
         
+
+            //2.10.0 preview 9, do it here instead of once per log
+            new Message(`Recalculating Player CTF totals`,"note");
+            ctfRecalculateAllPlayerTotals(true);
 
             //2.10.0 preview 9 update all unique match combinations at once instead of during each log for season and then all time
 
