@@ -1,10 +1,9 @@
-import { simpleQuery, bulkInsert, sqlInsertReturnRowId, sqlInsertOnDuplicateUpdate, bulkUpdate } from "./database.mjs";
+import { simpleQuery, bulkInsert, sqlInsertReturnRowId, sqlInsertOnDuplicateUpdate, bulkUpdate, sqliteDeleteTable } from "./database.mjs";
 import { getTeamName, toMatchResultString } from "./generic.mjs";
-import { getMatchBasicTeamGame, getMatchesGametype, getMatchStartTimestamp } from "./matches.mjs";
+import { getMatchBasicTeamGame} from "./matches.mjs";
 import { bIncludeMostUsedNameByHWID, toJSONAPIKeyNames } from "./json.mjs";
 import Message from "./message.mjs";
-import { getMostCommonNameUsedByHWIDS, getPlayersById } from "./players.mjs";
-import { getAllSeasonIds } from "./seasons.mjs";
+import { getMostCommonNameUsedByHWIDS } from "./players.mjs";
 import { ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings } from "./ctfLeague.mjs";
 
 const CTF_TOTAL_KEYS = [
@@ -1440,65 +1439,6 @@ export function ctfRecalculatePlayerTotals(seasonId){
 }
 
 
-export function ctfRecalculateAllPlayerTotals(bSkipTransaction){
-
-    if(!bSkipTransaction){
-        simpleQuery("BEGIN TRANSACTION");
-    }
-
-    try{
-
-        const sumString = createSumQueryString("totals");
-
-        const query = `WITH pt AS MATERIALIZED (SELECT c.player_id,
-            c.gametype_id,
-            c.map_id,
-            m.season_id,
-            COUNT(*) as total_matches,
-            SUM(mp.time_on_server) as playtime,
-            ${sumString}
-            MIN(flag_carry_time_min) as flag_carry_time_min,
-            MAX(flag_carry_time_max) as flag_carry_time_max
-            FROM nstats_match_ctf AS c 
-            INNER JOIN nstats_matches AS m ON m.id = mp.match_id
-            INNER JOIN nstats_match_players AS mp ON mp.match_id = c.match_id AND mp.player_id = c.player_id  
-            GROUP BY m.season_id,c.player_id,c.gametype_id,c.map_id
-        )
-        
-        --all time
-        ${createTotalsForPTQuery(false, false, false)}
-        --gametype totals
-        UNION ALL ${createTotalsForPTQuery(false, true, false)}
-        --map totals
-        UNION ALL ${createTotalsForPTQuery(false, false, true)}
-        --map + gametypeTotals
-        UNION ALL ${createTotalsForPTQuery(false, true, true)}
-        -- seasons all time
-        UNION ALL ${createTotalsForPTQuery(true, false, false)}
-        -- seasons gametype totals
-        UNION ALL ${createTotalsForPTQuery(true, true, false)}
-        -- seasons map totals
-        UNION ALL ${createTotalsForPTQuery(true, false, true)}
-        -- seasonsmap + gametypeTotals
-        UNION ALL ${createTotalsForPTQuery(true, true, true)}`;
-
-
-        const result = simpleQuery(query);
-
-
-        insertPlayerTotals(result);
-        if(!bSkipTransaction){
-            simpleQuery("COMMIT");
-        }
-    }catch(err){
-
-        if(!bSkipTransaction){
-            simpleQuery("ROLLBACK");
-        }
-        console.trace(err);
-    }
-
-}
 
 /**
  * Change player ids via match_id and player_id check
@@ -1548,4 +1488,218 @@ export function ctfChangePlayerMatchIds(targets){
     bulkUpdate(capKillsQuery, matchVars);
     bulkUpdate(suicideQuery, matchVars);
 
+}
+
+
+function lazyCreateSumMax(){
+
+    const targets = [
+    "flag_taken",
+    "max_flag_taken",
+    "flag_pickup", 
+    "max_flag_pickup", 
+    "flag_drop", 
+    "max_flag_drop", 
+    "flag_assist", 
+    "max_flag_assist", 
+    "flag_cover",
+    "max_flag_cover", 
+    "flag_seal", 
+    "max_flag_seal", 
+    "flag_cap", 
+    "max_flag_cap", 
+    "flag_kill", 
+    "max_flag_kill", 
+    "flag_return", 
+    "max_flag_return", 
+    "flag_return_base", 
+    "max_flag_return_base", 
+    "flag_return_mid", 
+    "max_flag_return_mid", 
+    "flag_return_enemy_base", 
+    "max_flag_return_enemy_base", 
+    "flag_return_save", 
+    "max_flag_return_save", 
+    ];
+
+
+    return targets.map((t) =>{
+
+        if(t.startsWith("max_")) return `MAX(${t}) as ${t}`;
+        return `SUM(${t}) as ${t}`
+    });
+}
+
+function createPlayerTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
+
+    //round mins to at least 1 minute
+
+    const minutes = `COALESCE(CEIL(SUM(total_playtime) / 60), 1)`;
+    const totalMatches = `SUM(total_matches)`;
+
+    let where = ``;
+
+    //not doing this will cause duplicate data and season_id=0 is calculated when bGroupSeasons=false
+    if(bGroupSeasons){
+        where += ` season_id!=0`;
+    }
+
+
+    if(where !== "") where = `WHERE ${where}`;
+
+    return `SELECT NULL as id, player_id, 
+    ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id" }, 
+    ${(bGroupMaps) ? "map_id" : "0 as map_id" }, 
+    SUM(total_matches) as total_matches, 
+    SUM(flag_taken) as flag_taken, 
+    MAX(max_flag_taken) as max_flag_taken, 
+    SUM(flag_pickup) as flag_pickup,
+    MAX(max_flag_pickup) as max_flag_pickup,
+    SUM(flag_drop) as flag_drop,
+    MAX(max_flag_drop) as max_flag_drop,
+    SUM(flag_assist) as flag_assist,
+    MAX(max_flag_assist) as max_flag_assist,
+    SUM(flag_cover) as flag_cover,
+    MAX(max_flag_cover) as max_flag_cover,
+    SUM(flag_seal) as flag_seal,
+    MAX(max_flag_seal) as max_flag_seal,
+    SUM(flag_cap) as flag_cap,
+    MAX(max_flag_cap) as max_flag_cap,
+    SUM(flag_kill) as flag_kill,
+    MAX(max_flag_kill) as max_flag_kill,
+    SUM(flag_return) as flag_return,
+    MAX(max_flag_return) as max_flag_return,
+    SUM(flag_return_base) as flag_return_base,
+    MAX(max_flag_return_base) as max_flag_return_base,
+    SUM(flag_return_mid) as flag_return_mid,
+    MAX(max_flag_return_mid) as max_flag_return_mid,
+    SUM(flag_return_enemy_base) as flag_return_enemy_base,
+    MAX(max_flag_return_enemy_base) as max_flag_return_enemy_base,
+    SUM(flag_return_save) as flag_return_save,
+    MAX(max_flag_return_save) as max_flag_return_save,
+    SUM(flag_taken) * 1.0 / ${totalMatches} as avg_flag_taken, 
+    SUM(flag_pickup) * 1.0 / ${totalMatches} as avg_flag_pickup, 
+    SUM(flag_drop) * 1.0 / ${totalMatches} as avg_flag_drop, 
+    SUM(flag_assist) * 1.0 / ${totalMatches} as avg_flag_assist, 
+    SUM(flag_cover) * 1.0 / ${totalMatches} as avg_flag_cover, 
+    SUM(flag_seal) * 1.0 / ${totalMatches} as avg_flag_seal, 
+    SUM(flag_cap) * 1.0 / ${totalMatches} as avg_flag_cap, 
+    SUM(flag_kill) * 1.0 / ${totalMatches} as avg_flag_kill, 
+    SUM(flag_return) * 1.0 / ${totalMatches} as avg_flag_return, 
+    SUM(flag_return_base) * 1.0 / ${totalMatches} as avg_flag_return_base, 
+    SUM(flag_return_mid) * 1.0 / ${totalMatches} as avg_flag_return_mid, 
+    SUM(flag_return_enemy_base) * 1.0 / ${totalMatches} as avg_flag_return_enemy_base, 
+    SUM(flag_return_save) * 1.0 / ${totalMatches} as avg_flag_return_save, 
+    SUM(total_playtime) as total_playtime, 
+    SUM(flag_taken) * 1.0 / ${minutes} as epm_flag_taken, 
+    SUM(flag_pickup) * 1.0 / ${minutes} as epm_flag_pickup, 
+    SUM(flag_drop) * 1.0 / ${minutes} as epm_flag_drop, 
+    SUM(flag_assist) * 1.0 / ${minutes} as epm_flag_assist, 
+    SUM(flag_cover) * 1.0 / ${minutes} as epm_flag_cover, 
+    SUM(flag_seal) * 1.0 / ${minutes} as epm_flag_seal, 
+    SUM(flag_cap) * 1.0 / ${minutes} as epm_flag_cap, 
+    SUM(flag_kill) * 1.0 / ${minutes} as epm_flag_kill, 
+    SUM(flag_return) * 1.0 / ${minutes} as epm_flag_return, 
+    SUM(flag_return_base) * 1.0 / ${minutes} as epm_flag_return_base, 
+    SUM(flag_return_mid) * 1.0 / ${minutes} as epm_flag_return_mid, 
+    SUM(flag_return_enemy_base) * 1.0 / ${minutes} as epm_flag_return_enemy_base, 
+    SUM(flag_return_save) * 1.0 / ${minutes} as epm_flag_return_save, 
+    ${(bGroupSeasons) ? "season_id" : "0 as season_id"}, 
+    SUM(flag_carry_time) as carry_time, 
+    MIN(flag_carry_time_min) as min_carry_time, 
+    SUM(flag_carry_time) / ${totalMatches} as avg_carry_time, 
+    COALESCE(SUM(flag_carry_time) / NULLIF(SUM(flag_held), 0), 0) as avg_carry_time_single, 
+    MAX(flag_carry_time_max) as max_carry_time, 
+    SUM(flag_held) as flag_held, 
+    MAX(max_flag_held) as max_flag_held, 
+    SUM(flag_held) / ${totalMatches} as avg_flag_held, 
+    SUM(flag_held) / ${minutes} as epm_flag_held
+    
+    FROM player_totals
+    ${where}
+    GROUP BY player_id${(bGroupSeasons) ? ",season_id" : ""}
+    ${(bGroupGametypes) ? ",gametype_id" : ""}
+    ${(bGroupMaps) ? ",map_id" : ""}
+    `;
+    
+}
+
+
+export function ctfDeleteAllPlayerTotals(){
+
+    sqliteDeleteTable("player_totals_ctf");
+}
+
+export function ctfRecalculateAllPlayerTotals(bSkipTransaction){
+
+
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
+
+    try{
+
+        ctfDeleteAllPlayerTotals();
+
+        const query = `WITH player_totals AS (
+            SELECT pmc.map_id, pmc.gametype_id, pmc.player_id, m.season_id,
+            COUNT(*) as total_matches,
+            SUM(pm.time_on_server) as total_playtime,
+            SUM(pmc.flag_taken) as flag_taken, 
+            MAX(pmc.flag_taken) as max_flag_taken, 
+            SUM(pmc.flag_pickup) as flag_pickup, 
+            MAX(pmc.flag_pickup) as max_flag_pickup, 
+            SUM(pmc.flag_drop) as flag_drop, 
+            MAX(pmc.flag_drop) as max_flag_drop, 
+            SUM(pmc.flag_assist) as flag_assist, 
+            MAX(pmc.flag_assist) as max_flag_assist, 
+            SUM(pmc.flag_cover) as flag_cover, 
+            MAX(pmc.flag_cover) as max_flag_cover, 
+            SUM(pmc.flag_seal) as flag_seal, 
+            MAX(pmc.flag_seal) as max_flag_seal, 
+            SUM(pmc.flag_cap) as flag_cap, 
+            MAX(pmc.flag_cap) as max_flag_cap, 
+            SUM(pmc.flag_kill) as flag_kill, 
+            MAX(pmc.flag_kill) as max_flag_kill, 
+            SUM(pmc.flag_return) as flag_return, 
+            MAX(pmc.flag_return) as max_flag_return, 
+            SUM(pmc.flag_return_base) as flag_return_base, 
+            MAX(pmc.flag_return_base) as max_flag_return_base, 
+            SUM(pmc.flag_return_mid) as flag_return_mid, 
+            MAX(pmc.flag_return_mid) as max_flag_return_mid, 
+            SUM(pmc.flag_return_enemy_base) as flag_return_enemy_base, 
+            MAX(pmc.flag_return_enemy_base) as max_flag_return_enemy_base, 
+            SUM(pmc.flag_return_save) as flag_return_save, 
+            MAX(pmc.flag_return_save) as max_flag_return_save, 
+            SUM(pmc.flag_carry_time) as flag_carry_time, 
+            MAX(pmc.flag_carry_time) as max_flag_carry_time, 
+            MIN(pmc.flag_carry_time_min) as flag_carry_time_min, 
+            MAX(pmc.flag_carry_time_max) as flag_carry_time_max, 
+            SUM(pmc.flag_held) as flag_held, 
+            MAX(pmc.flag_held) as max_flag_held
+            FROM nstats_match_ctf as pmc
+            INNER JOIN nstats_matches as m ON m.id = pmc.match_id
+            INNER JOIN nstats_match_players as pm ON pm.player_id = pmc.player_id AND pm.match_id = pmc.match_id
+            GROUP BY m.season_id,pmc.gametype_id,pmc.map_id,pmc.player_id
+        ) INSERT INTO nstats_player_totals_ctf 
+        ${createPlayerTotalsUnion(false, false, false)}
+        UNION ALL ${createPlayerTotalsUnion(false, false, true)}
+        UNION ALL ${createPlayerTotalsUnion(false, true, false)}
+        UNION ALL ${createPlayerTotalsUnion(false, true, true)}
+        UNION ALL ${createPlayerTotalsUnion(true, false, false)}
+        UNION ALL ${createPlayerTotalsUnion(true, false, true)}
+        UNION ALL ${createPlayerTotalsUnion(true, true, false)}
+        UNION ALL ${createPlayerTotalsUnion(true, true, true)}`;
+
+
+       simpleQuery(query);
+
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
+
+    }catch(err){
+        console.trace(err);
+        simpleQuery("ROLLBACK");
+    }
 }
