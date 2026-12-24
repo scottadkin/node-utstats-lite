@@ -4390,6 +4390,7 @@ class AdminSQLiteBackupManager{
         this.selectedBackup = "";
         this.bRestoreInProgress = false;
         this.selectedTable = "";
+        this.bWrapColumnNamesInQuotes = true;
 
         this.createTabs();
 
@@ -4812,7 +4813,28 @@ class AdminSQLiteBackupManager{
         const test = document.createElement("textarea");
         test.className = "select-all";
 
-        const names = stats.info.columns.map((c) => { return `"${c.name}"`});
+        const quotesRow = UIDiv("form-row");
+        quotesRow.append(UILabel("Wrap Names In Quotes"));
+
+        const quotesTF = new UITrueFalse(this.bWrapColumnNamesInQuotes, "quotes", false, (e) =>{
+            this.bWrapColumnNamesInQuotes = e;
+            this.render();
+        });
+
+        quotesRow.append(quotesTF.elem);
+
+        this.content.append(quotesRow);
+
+        const names = stats.info.columns.map((c) => { 
+
+            if(this.bWrapColumnNamesInQuotes){
+                return `"${c.name}"`;
+            }else{
+                return c.name
+            }
+            
+        });
+        
         test.append(names.toString().replaceAll(",", ", "));
 
         this.content.append(test);
