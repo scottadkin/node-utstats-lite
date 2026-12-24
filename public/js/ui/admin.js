@@ -4391,6 +4391,8 @@ class AdminSQLiteBackupManager{
         this.bRestoreInProgress = false;
         this.selectedTable = "";
         this.bWrapColumnNamesInQuotes = true;
+        this.bPrefixTableName = false;
+        this.tableAlias = "";
 
         this.createTabs();
 
@@ -4823,14 +4825,47 @@ class AdminSQLiteBackupManager{
 
         quotesRow.append(quotesTF.elem);
 
-        this.content.append(quotesRow);
+    
+        const prefixNameRow = UIDiv("form-row");
+        prefixNameRow.append(UILabel("Prefix Table Name"));
+
+        const prefixTF = new UITrueFalse(this.bPrefixTableName, "prefix", false, (e) =>{
+            this.bPrefixTableName = e;
+            this.render();
+        });
+
+        prefixNameRow.append(prefixTF.elem);
+
+
+        const prefixAliasRow = UIDiv("form-row");
+        prefixAliasRow.append(UILabel("Table Name Alias"));
+
+        const prefixInput = UIInput("text", "table-alias", this.tableAlias, "Table Alias", (e) =>{
+            this.tableAlias = e;
+            this.render();
+        });
+
+        prefixAliasRow.append(prefixInput);
+
+
+        this.content.append(quotesRow, prefixNameRow, prefixAliasRow);
 
         const names = stats.info.columns.map((c) => { 
 
+            let name = c.name;
+
+            if(this.bPrefixTableName){
+                if(this.tableAlias === ""){
+                    name = `${this.selectedTable}.${name}`;
+                }else{
+                    name = `${this.tableAlias}.${name}`;
+                }
+            }
+
             if(this.bWrapColumnNamesInQuotes){
-                return `"${c.name}"`;
+                return `"${name}"`;
             }else{
-                return c.name
+                return name;
             }
             
         });
