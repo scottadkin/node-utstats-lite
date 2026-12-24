@@ -4754,6 +4754,34 @@ class AdminSQLiteBackupManager{
         return null;
     }
 
+    updateColumnsOutput(){
+
+        this.columnsOutputElem.innerHTML = ``;
+        const stats = this.getTableStats(this.selectedTable);
+
+        const names = stats.info.columns.map((c) => { 
+
+            let name = c.name;
+
+            if(this.bPrefixTableName){
+                if(this.tableAlias === ""){
+                    name = `${this.selectedTable}.${name}`;
+                }else{
+                    name = `${this.tableAlias}.${name}`;
+                }
+            }
+
+            if(this.bWrapColumnNamesInQuotes){
+                return `"${name}"`;
+            }else{
+                return name;
+            }
+            
+        });
+        
+        this.columnsOutputElem.append(names.toString().replaceAll(",", ", "));
+    }
+
     renderTables(){
 
         if(this.mode !== "tables") return;
@@ -4776,7 +4804,8 @@ class AdminSQLiteBackupManager{
 
         new UISelect(selectRow, tableOptions, this.selectedTable, (e) =>{
             this.selectedTable = e;
-            this.render();
+            //this.render();
+            this.updateColumnsOutput();
         });
         form.append(selectRow);
         this.content.append(form);
@@ -4809,18 +4838,22 @@ class AdminSQLiteBackupManager{
             ]
         });
 
-        new TESTUITable(this.content, columnsOptions, columnRows);
+        
 
         UIHeader(this.content, "Column List");
-        const test = document.createElement("textarea");
-        test.className = "select-all";
+        
+        this.columnsOutputElem = document.createElement("textarea");
+        this.columnsOutputElem.className = "select-all";
+
+        const columnsForm = UIDiv("form");
 
         const quotesRow = UIDiv("form-row");
         quotesRow.append(UILabel("Wrap Names In Quotes"));
 
         const quotesTF = new UITrueFalse(this.bWrapColumnNamesInQuotes, "quotes", false, (e) =>{
             this.bWrapColumnNamesInQuotes = e;
-            this.render();
+            //this.render();
+            this.updateColumnsOutput();
         });
 
         quotesRow.append(quotesTF.elem);
@@ -4842,37 +4875,21 @@ class AdminSQLiteBackupManager{
 
         const prefixInput = UIInput("text", "table-alias", this.tableAlias, "Table Alias", (e) =>{
             this.tableAlias = e;
-            this.render();
+            //this.render();
+            this.updateColumnsOutput();
         });
 
         prefixAliasRow.append(prefixInput);
 
 
-        this.content.append(quotesRow, prefixNameRow, prefixAliasRow);
+        columnsForm.append(quotesRow, prefixNameRow, prefixAliasRow);
+        columnsForm.append(this.columnsOutputElem);
+        this.content.append(columnsForm);
+        this.updateColumnsOutput();
 
-        const names = stats.info.columns.map((c) => { 
-
-            let name = c.name;
-
-            if(this.bPrefixTableName){
-                if(this.tableAlias === ""){
-                    name = `${this.selectedTable}.${name}`;
-                }else{
-                    name = `${this.tableAlias}.${name}`;
-                }
-            }
-
-            if(this.bWrapColumnNamesInQuotes){
-                return `"${name}"`;
-            }else{
-                return name;
-            }
-            
-        });
         
-        test.append(names.toString().replaceAll(",", ", "));
-
-        this.content.append(test);
+        UIHeader(this.content, "Columns");
+        new TESTUITable(this.content, columnsOptions, columnRows);
     }
 
     render(){
