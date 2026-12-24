@@ -1026,7 +1026,7 @@ export class PlayerManager{
         }
     }
 
-    async updatePlayerTotals(seasonId, gametypeId, mapId){
+    async updatePlayerTotals(){
 
         const masterIds = [];
         const idsToCountries = {};
@@ -1043,7 +1043,7 @@ export class PlayerManager{
 
 
            // updateMasterPlayers(masterIds, idsToCountries);
-        updatePlayerTotals(masterIds, seasonId, gametypeId, mapId);
+        updatePlayerTotals(masterIds, true);
        
 
 

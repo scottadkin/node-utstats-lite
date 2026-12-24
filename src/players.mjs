@@ -1035,18 +1035,6 @@ export function deleteMultiplePlayerTotals(playerIds){
     return simpleQuery(query, [playerIds]);
 }
 
-export function updatePlayerTotals(playerIds, seasonId){
-
-
-    if(playerIds.length === 0) return;
-    const totals = calculatePlayerTotals(seasonId, playerIds);
-
-
-    bulkInsertPlayerTotals(totals);
-    bulkInsertPlayerTotalsMaxValues(totals);
-
-}
-
 
 function testCreateTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
 
@@ -1174,6 +1162,64 @@ function testCreateTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
     `;
 }
 
+
+function createPlayerTotalsCTE(playerIds){
+
+    let where = ``;
+    if(playerIds !== null){
+        where = `AND player_id IN (?)`
+    }
+
+    return `WITH player_totals as MATERIALIZED(
+        SELECT 
+        m.season_id,
+        pm.player_id, 
+        pm.map_id, 
+        pm.gametype_id, 
+        COUNT(*) as total_matches,
+        SUM(time_on_server) as playtime,
+        MAX(pm.match_date) as last_active,
+        SUM(CASE WHEN match_result='w' THEN 1 ELSE 0 END) as wins,
+        SUM(CASE WHEN match_result='d' THEN 1 ELSE 0 END) as draws,
+        SUM(CASE WHEN match_result='l' THEN 1 ELSE 0 END) as losses,
+        SUM(pm.score) as score,
+        SUM(pm.frags) as frags,
+        SUM(pm.kills) as kills,
+        SUM(pm.deaths) as deaths,
+        SUM(pm.suicides) as suicides,
+        SUM(pm.team_kills) as team_kills,
+        SUM(pm.ttl) as ttl,
+        SUM(pm.first_blood) as first_bloods,
+        SUM(pm.spree_1) as spree_1,
+        SUM(pm.spree_2) as spree_2,
+        SUM(pm.spree_3) as spree_3,
+        SUM(pm.spree_4) as spree_4,
+        SUM(pm.spree_5) as spree_5,
+        MAX(pm.spree_best) as spree_best,
+        SUM(pm.spree_best) as total_spree_best,
+        SUM(pm.multi_1) as multi_1,
+        SUM(pm.multi_2) as multi_2,
+        SUM(pm.multi_3) as multi_3,
+        SUM(pm.multi_4) as multi_4,
+        MAX(pm.multi_best) as multi_best,
+        SUM(pm.multi_best) as total_multi_best,
+        SUM(pm.headshots) as headshots,
+        SUM(pm.item_amp) as item_amp,
+        SUM(pm.item_belt) as item_belt,
+        SUM(pm.item_boots) as item_boots,
+        SUM(pm.item_body) as item_body,
+        SUM(pm.item_pads) as item_pads,
+        SUM(pm.item_invis) as item_invis,
+        SUM(pm.item_shp) as item_shp,
+        SUM(pm.dom_caps) as dom_caps
+        FROM nstats_match_players as pm
+        INNER JOIN nstats_matches AS m ON m.id = pm.match_id
+        WHERE pm.spectator=0 ${where}
+        
+        GROUP BY m.season_id,pm.player_id,pm.gametype_id,pm.map_id
+    )`;
+}
+
 export function playersRecalculateAllTotals(bSkipTransaction){
 
     //TODO need to also update the MAX data
@@ -1189,54 +1235,8 @@ export function playersRecalculateAllTotals(bSkipTransaction){
 
         sqliteDeleteTable("player_totals");
 
-        const query = `WITH player_totals as MATERIALIZED(
-            SELECT 
-            m.season_id,
-            pm.player_id, 
-            pm.map_id, 
-            pm.gametype_id, 
-            COUNT(*) as total_matches,
-            SUM(time_on_server) as playtime,
-            MAX(pm.match_date) as last_active,
-            SUM(CASE WHEN match_result='w' THEN 1 ELSE 0 END) as wins,
-            SUM(CASE WHEN match_result='d' THEN 1 ELSE 0 END) as draws,
-            SUM(CASE WHEN match_result='l' THEN 1 ELSE 0 END) as losses,
-            SUM(pm.score) as score,
-            SUM(pm.frags) as frags,
-            SUM(pm.kills) as kills,
-            SUM(pm.deaths) as deaths,
-            SUM(pm.suicides) as suicides,
-            SUM(pm.team_kills) as team_kills,
-            SUM(pm.ttl) as ttl,
-            SUM(pm.first_blood) as first_bloods,
-            SUM(pm.spree_1) as spree_1,
-            SUM(pm.spree_2) as spree_2,
-            SUM(pm.spree_3) as spree_3,
-            SUM(pm.spree_4) as spree_4,
-            SUM(pm.spree_5) as spree_5,
-            MAX(pm.spree_best) as spree_best,
-            SUM(pm.spree_best) as total_spree_best,
-            SUM(pm.multi_1) as multi_1,
-            SUM(pm.multi_2) as multi_2,
-            SUM(pm.multi_3) as multi_3,
-            SUM(pm.multi_4) as multi_4,
-            MAX(pm.multi_best) as multi_best,
-            SUM(pm.multi_best) as total_multi_best,
-            SUM(pm.headshots) as headshots,
-            SUM(pm.item_amp) as item_amp,
-            SUM(pm.item_belt) as item_belt,
-            SUM(pm.item_boots) as item_boots,
-            SUM(pm.item_body) as item_body,
-            SUM(pm.item_pads) as item_pads,
-            SUM(pm.item_invis) as item_invis,
-            SUM(pm.item_shp) as item_shp,
-            SUM(pm.dom_caps) as dom_caps
-            FROM nstats_match_players as pm
-            INNER JOIN nstats_matches AS m ON m.id = pm.match_id
-            WHERE pm.spectator=0
-            
-            GROUP BY m.season_id,pm.player_id,pm.gametype_id,pm.map_id
-        ) INSERT INTO nstats_player_totals ${testCreateTotalsUnion(true, true, true)}
+        const query = `${createPlayerTotalsCTE(null)} 
+            INSERT INTO nstats_player_totals ${testCreateTotalsUnion(true, true, true)}
             UNION ALL ${testCreateTotalsUnion(true, true, false)}
             UNION ALL ${testCreateTotalsUnion(true, false, true)}
             UNION ALL ${testCreateTotalsUnion(true, false, false)}
@@ -1256,10 +1256,53 @@ export function playersRecalculateAllTotals(bSkipTransaction){
     }catch(err){
 
         console.trace(err);
+
         if(!bSkipTransaction){
             simpleQuery("ROLLBACK");
         }
     }
+}
+
+export function updatePlayerTotals(playerIds, bSkipTransaction){
+
+    if(playerIds.length === 0) return;
+
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
+
+    try{
+
+        simpleQuery(`DELETE FROM nstats_player_totals_max WHERE player_id IN (?)`, [playerIds]);
+        simpleQuery(`DELETE FROM nstats_player_totals WHERE player_id IN (?)`, [playerIds]);
+
+        const query = `${createPlayerTotalsCTE(playerIds)} 
+            INSERT INTO nstats_player_totals ${testCreateTotalsUnion(true, true, true)}
+            UNION ALL ${testCreateTotalsUnion(true, true, false)}
+            UNION ALL ${testCreateTotalsUnion(true, false, true)}
+            UNION ALL ${testCreateTotalsUnion(true, false, false)}
+            UNION ALL ${testCreateTotalsUnion(false, true, true)}
+            UNION ALL ${testCreateTotalsUnion(false, true, false)}
+            UNION ALL ${testCreateTotalsUnion(false, false, true)}
+            UNION ALL ${testCreateTotalsUnion(false, false, false)}
+        `;
+
+        simpleQuery(query);
+
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
+
+    }catch(err){
+
+        console.trace(err);
+
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
+    }
+
+
 }
 
 
@@ -2932,13 +2975,7 @@ export function recalculatePlayerTotals(playerIds, seasonIds){
 
     //2.10.0 preview 9 no longer do season by season
     ctfUpdatePlayerTotals(playerIds);
-
-    for(let i = 0; i < seasonIds.length; i++){
-
-        const sId = seasonIds[i];
-
-        updatePlayerTotals(playerIds, sId);
-    }
+    updatePlayerTotals(playerIds);
 
 
 }

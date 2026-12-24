@@ -10,7 +10,7 @@ import { getSettings as getLogsFolderSettings } from "./src/logsfoldersettings.m
 import { bLogAlreadyImported } from "./src/importer.mjs";
 import { ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings, updateSettings } from "./src/ctfLeague.mjs";
 import { getMultipleFTPServerSettings } from "./src/ftp.mjs";
-import { bAutoForceNameToHWID, updateAllPlayerCountryFlags } from "./src/players.mjs";
+import { bAutoForceNameToHWID, playersRecalculateAllTotals, updateAllPlayerCountryFlags } from "./src/players.mjs";
 import {  getAllSeasonIds, getSeasonsSettings, seasonsCalculateUniqueMatchCombinations, updateUniqueMatchCominationsPlayerCount } from "./src/seasons.mjs";
 import { rankingsRecalculateAll } from "./src/rankings.mjs";
 import { weaponsRecalculateAllMapTotals, weaponsRecalculateAllPlayerTotals } from "./src/weapons.mjs";
@@ -464,6 +464,9 @@ async function startImport(){
             rankingsRecalculateAll(true);
         
 
+            //2.10.0 preview 9, do it here instead of once per log
+            new Message(`Recalculating all player totals`,"note");
+            playersRecalculateAllTotals(true);
             //2.10.0 preview 9, do it here instead of once per log
             new Message(`Recalculating Player CTF totals`,"note");
             ctfRecalculateAllPlayerTotals(true);

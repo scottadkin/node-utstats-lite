@@ -249,7 +249,7 @@ export class MatchParser{
         this.weapons.insertPlayerMatchStats(this.matchId, this.gametype.id, this.map.id);  
 
     
-        this.players.updatePlayerTotals(seasonId, this.gametype.id, this.map.id);
+        //this.players.updatePlayerTotals();
        // this.ctf.updatePlayerTotals(this.players.players, seasonId);
        
 
