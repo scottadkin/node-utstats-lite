@@ -1,7 +1,7 @@
 import { Player } from "./player.mjs";
 import Message from "../message.mjs";
 import { updateMasterPlayers, 
-    updatePlayerTotals, bulkInsertPlayerMatchData, 
+    playersUpdateTotals, bulkInsertPlayerMatchData, 
     getMultiplePlayersMasterId,
     getHWIDForceNames,
     getForcedByMacNames,
@@ -1043,7 +1043,7 @@ export class PlayerManager{
 
 
            // updateMasterPlayers(masterIds, idsToCountries);
-        updatePlayerTotals(masterIds, true);
+        playersUpdateTotals(masterIds, true);
        
 
 

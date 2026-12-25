@@ -9,9 +9,8 @@ import {
 import { setMatchMapGametypeIds as setDOMMatchMapGametypeIds } from "./domination.mjs";
 import { setMatchMapGametypeIds as setWeaponStatsMatchMapGametypeIds } from "./weapons.mjs";
 import md5 from "md5";
-import { DEFAULT_DATE } from "../config.mjs";
 import Message from "./message.mjs";
-import { getAllSeasonIds, getPlayerActiveSeasons, getSeasonById, seasonsGetMatchesSeasonIds } from "./seasons.mjs";
+import {  getPlayerActiveSeasons} from "./seasons.mjs";
 import { getCategorySettings } from "./siteSettings.mjs";
 import { getPageLayout } from "./pageLayout.mjs";
 import { getPlayerTotals as getPlayerWeaponTotals } from "./weapons.mjs";
@@ -600,413 +599,6 @@ export function searchPlayers(name, sortBy, order, page, perPage, seasonId){
 }
 
 
-/**
- * 
- * @param {number} seasonId 
- * @returns SQL Query for the result of the player totals CTE
- */
-function getPlayerTotalsCTEQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
-
-    const targets = [
-        "total_matches", "playtime", "kills", "deaths", "team_kills", "suicides", "wins",
-        "score", "frags",
-        "suicides", "headshots", "spree_1", "spree_2", "spree_3", "spree_4", "spree_5", "total_spree_best",
-        "multi_1", "multi_2", "multi_3", "multi_4", "total_multi_best", "first_blood", "ttl",
-
-        "item_amp",
-        "item_belt",
-        "item_boots",
-        "item_body",
-        "item_pads",
-        "item_invis",
-        "item_shp", "dom_caps"
-    ];
-
-    const totals = {};
-
-    for(let i = 0; i < targets.length; i++){
-
-        const t = targets[i];
-
-        if(t === "playtime"){
-            totals[t] = `(SUM(playtime) / 60)`
-        }else{
-            totals[t] = `(SUM(${t}) * 1.0)`
-        }
-    }
-
-
-    return `SELECT 
-        player_id,
-        MAX(last_active) as last_active,
-        SUM(wins) as wins,
-        SUM(draws) as draws,
-        SUM(losses) as losses,
-        SUM(playtime) as playtime,
-        ${totals.score} as score,
-        ${totals.frags} as frags,
-        ${totals.kills} as kills,
-        ${totals.deaths} as deaths,
-        ${totals.suicides} as suicides,
-        ${totals.team_kills} as team_kills,
-        ${totals.ttl} / COUNT(*) as ttl,
-        ${totals.first_blood} as first_blood,
-        ${totals.spree_1} as spree_1,
-        ${totals.spree_2} as spree_2,
-        ${totals.spree_3} as spree_3,
-        ${totals.spree_4} as spree_4,
-        ${totals.spree_5} as spree_5,
-        MAX(spree_best) as spree_best,
-        ${totals.multi_1} as multi_1,
-        ${totals.multi_2} as multi_2,
-        ${totals.multi_3} as multi_3,
-        ${totals.multi_4} as multi_4,
-        MAX(multi_best) as multi_best,
-        ${totals.headshots} as headshots,
-        ${totals.item_amp} as item_amp,
-        ${totals.item_belt} as item_belt,
-        ${totals.item_boots} as item_boots,
-        ${totals.item_body} as item_body,
-        ${totals.item_pads} as item_pads,
-        ${totals.item_invis} as item_invis,
-        ${totals.item_shp} as item_shp,
-        ${totals.dom_caps} as dom_caps,
-        
-        ${totals.total_matches} as total_matches,
-        ${(!bGroupGametypes) ? "0 as gametype_id" : "gametype_id"},
-        ${(!bGroupMaps) ? "0 as map_id" : "map_id"},
-        ${(bGroupSeasons) ? "season_id" : "0 as season_id"},
-        (CASE 
-            WHEN ${totals.kills} > 0 AND ${totals.deaths} + ${totals.team_kills} > 0 
-                THEN ${totals.kills}  / (${totals.kills} + ${totals.deaths} + ${totals.team_kills}) * 100
-            WHEN ${totals.kills} > 0 AND ${totals.deaths} + ${totals.team_kills} = 0
-                THEN 100
-            ELSE 0
-        END
-        ) as efficiency,
-        (${totals.wins} / ${totals.total_matches}) * 100 as winrate,
-        ${totals.score} / ${totals.total_matches} as avg_score,
-        ${totals.frags} / ${totals.total_matches} as avg_frags,
-        ${totals.kills} / ${totals.total_matches} as avg_kills,
-        ${totals.deaths} / ${totals.total_matches} as avg_deaths,
-        ${totals.suicides} / ${totals.total_matches} as avg_suicides,
-        ${totals.team_kills} / ${totals.total_matches} as avg_team_kills,
-        ${totals.spree_1} / ${totals.total_matches} as avg_spree_1,
-        ${totals.spree_2} / ${totals.total_matches} as avg_spree_2,
-        ${totals.spree_3} / ${totals.total_matches} as avg_spree_3,
-        ${totals.spree_4} / ${totals.total_matches} as avg_spree_4,
-        ${totals.spree_5} / ${totals.total_matches} as avg_spree_5,
-        ${totals.total_spree_best} / ${totals.total_matches} as avg_spree_best,
-        ${totals.multi_1} / ${totals.total_matches} as avg_multi_1,
-        ${totals.multi_2} / ${totals.total_matches} as avg_multi_2,
-        ${totals.multi_3} / ${totals.total_matches} as avg_multi_3,
-        ${totals.multi_4} / ${totals.total_matches} as avg_multi_4,
-        ${totals.total_multi_best} / ${totals.total_matches} as avg_multi_best,
-        ${totals.headshots} / ${totals.total_matches} as avg_headshots,
-        ${totals.item_amp} / ${totals.total_matches} as avg_item_amp,
-        ${totals.item_belt} / ${totals.total_matches} as avg_item_belt,
-        ${totals.item_boots} / ${totals.total_matches} as avg_item_boots,
-        ${totals.item_body} / ${totals.total_matches} as avg_item_body,
-        ${totals.item_pads} / ${totals.total_matches} as avg_item_pads,
-        ${totals.item_invis} / ${totals.total_matches} as avg_item_invis,
-        ${totals.item_shp} / ${totals.total_matches} as avg_item_shp,
-        ${totals.dom_caps} / ${totals.total_matches} as avg_dom_caps,
-
-
-        ${totals.score} / ${totals.playtime} as epm_score,
-        ${totals.frags} / ${totals.playtime} as epm_frags,
-        ${totals.kills} / ${totals.playtime} as epm_kills,
-        ${totals.team_kills}  / ${totals.playtime} as epm_team_kills,
-        ${totals.deaths} / ${totals.playtime} as epm_deaths,
-        ${totals.suicides} / ${totals.playtime} as epm_suicides,
-
-        ${totals.multi_1} / ${totals.playtime} as epm_multi_1,
-        ${totals.multi_2} / ${totals.playtime} as epm_multi_2,
-        ${totals.multi_3} / ${totals.playtime} as epm_multi_3,
-        ${totals.multi_4} / ${totals.playtime} as epm_multi_4,
-
-        ${totals.spree_1} / ${totals.playtime} as epm_spree_1,
-        ${totals.spree_2} / ${totals.playtime} as epm_spree_2,
-        ${totals.spree_3} / ${totals.playtime} as epm_spree_3,
-        ${totals.spree_4} / ${totals.playtime} as epm_spree_4,
-        ${totals.spree_5} / ${totals.playtime} as epm_spree_5,
-
-        ${totals.headshots} / ${totals.playtime} as epm_headshots,
-        ${totals.item_amp} / ${totals.playtime} as epm_item_amp,
-        ${totals.item_belt} / ${totals.playtime} as epm_item_belt,
-        ${totals.item_boots} / ${totals.playtime} as epm_item_boots,
-        ${totals.item_body} / ${totals.playtime} as epm_item_body,
-        ${totals.item_pads} / ${totals.playtime} as epm_item_pads,
-        ${totals.item_invis} / ${totals.playtime} as epm_item_invis,
-        ${totals.item_shp} / ${totals.playtime} as epm_item_shp,
-        ${totals.dom_caps} / ${totals.playtime} as epm_dom_caps,
-
-        MAX(max_playtime) as max_playtime,
-        MAX(max_score) as max_score,
-        MAX(max_frags) as max_frags,
-        MAX(max_kills) as max_kills,
-        MAX(max_deaths) as max_deaths,
-        MAX(max_suicides) as max_suicides,
-        MAX(max_team_kills) as max_team_kills,
-        MAX(max_ttl) as max_ttl,
-        MAX(max_spree_1) as max_spree_1,
-        MAX(max_spree_2) as max_spree_2,
-        MAX(max_spree_3) as max_spree_3,
-        MAX(max_spree_4) as max_spree_4,
-        MAX(max_spree_5) as max_spree_5,
-        MAX(max_spree_best) as max_spree_best,
-        MAX(max_multi_1) as max_multi_1,
-        MAX(max_multi_2) as max_multi_2,
-        MAX(max_multi_3) as max_multi_3,
-        MAX(max_multi_4) as max_multi_4,
-        MAX(max_multi_best) as max_multi_best,
-        MAX(max_headshots) as max_headshots,
-        MAX(max_item_amp) as max_item_amp,
-        MAX(max_item_belt) as max_item_belt,
-        MAX(max_item_boots) as max_item_boots,
-        MAX(max_item_body) as max_item_body,
-        MAX(max_item_pads) as max_item_pads,
-        MAX(max_item_invis) as max_item_invis,
-        MAX(max_item_shp) as max_item_shp,
-        MAX(max_dom_caps) as max_dom_caps
-
-        FROM pt GROUP BY player_id${(bGroupSeasons) ? ",season_id" : ""}${(bGroupGametypes) ? ",gametype_id" : ""}${(bGroupMaps) ? ",map_id" : ""}`;
-}
-
-function calculatePlayerTotals(seasonId, playerIds){
-
-    //TODO replace with playersCalculatealltotals variant
-
-    if(playerIds.length === 0) return;
-
-    let where = `WHERE spectator=0 AND player_id IN (?)`;
-    const vars = [ playerIds];
-
-    
-    let seasonUnions = ``;
-
-    if(seasonId !== 0){
-        seasonUnions = `
-        UNION ALL ${getPlayerTotalsCTEQuery(true, false, false)}
-            --gametype totals
-        UNION ALL ${getPlayerTotalsCTEQuery(true, true, false)}
-            --map totals
-        UNION ALL ${getPlayerTotalsCTEQuery(true, false, true)}
-            --gametype + map totals
-        UNION ALL ${getPlayerTotalsCTEQuery(true, true, true)}`;
-    }
-
-    const query = `WITH pt AS MATERIALIZED (SELECT
-            mp.gametype_id,
-            mp.map_id,
-            nstats_matches.season_id,
-            ${PLAYER_TOTALS_COLUMNS_MATCHES},
-            ${PLAYER_TOTALS_MAX_COLUMNS}
-            FROM nstats_match_players AS mp
-            LEFT JOIN nstats_players ON player_id = nstats_players.id
-            INNER JOIN nstats_matches ON mp.match_id = nstats_matches.id
-            ${where}
-            GROUP BY mp.player_id,mp.gametype_id,mp.map_id
-        )
-            --all time
-        ${getPlayerTotalsCTEQuery(false, false, false)}
-            --gametype totals
-        UNION ALL ${getPlayerTotalsCTEQuery(false, true, false)}
-            --map totals
-        UNION ALL ${getPlayerTotalsCTEQuery(false, false, true)}
-            --gametype + map totals
-        UNION ALL ${getPlayerTotalsCTEQuery(false, true, true)}
-
-        ${seasonUnions}
-    `;
-
-    return simpleQuery(query, vars);
-
-}
-
-
-//COULD select and group by gametypeId, and mapId then SUM the pt results to get all time, gametype totals, map totals and gametype + map totals in a single query
-//instead of calling the function 4 times per season
-
-/**
- * 
- * @param {Number} seasonId 
- * @param {boolean} bGroupGametypes 
- * @param {boolean} bGroupMaps 
- * @returns 
- */
-function calculateAllSingleSeason(seasonId){
-
-
-    let where = `WHERE spectator=0`;
-    const vars = [];
-
-    let seasonUnions = ``;
-
-    if(seasonId !== 0){
-
-        seasonUnions = `
-        --all time
-        UNION ALL ${getPlayerTotalsCTEQuery(true, false, false)}
-        --gametype totals
-        UNION ALL ${getPlayerTotalsCTEQuery(true, true, false)}
-        --map totals
-        UNION ALL ${getPlayerTotalsCTEQuery(true, false, true)}
-        --map gametype totals
-        UNION ALL ${getPlayerTotalsCTEQuery(true, true, true)}`
-    }
-
-    const query = `WITH pt AS MATERIALIZED (SELECT
-            nstats_matches.season_id,
-            nstats_match_players.gametype_id,
-            nstats_match_players.map_id,
-            ${PLAYER_TOTALS_COLUMNS_MATCHES},
-            ${PLAYER_TOTALS_MAX_COLUMNS}
-            FROM nstats_match_players 
-            INNER JOIN nstats_matches ON nstats_matches.id = nstats_match_players.match_id
-            ${where}
-            GROUP BY player_id,nstats_match_players.gametype_id,nstats_match_players.map_id
-        )
-            
-        --all time
-        ${getPlayerTotalsCTEQuery(false, false, false)}
-        --gametype totals
-        UNION ALL ${getPlayerTotalsCTEQuery(false, true, false)}
-        --map totals
-        UNION ALL ${getPlayerTotalsCTEQuery(false, false, true)}
-        --map gametype totals
-        UNION ALL ${getPlayerTotalsCTEQuery(false, true, true)}
-        ${seasonUnions}
-        `;
-
-
-    return simpleQuery(query, vars);
-}
-
-/**
- * Insert new totals or update existing totals
- * @param {Array<SQL resultset>} data 
- */
-function bulkInsertPlayerTotals(data){
-
-
-    const columns = [
-        'player_id',      'gametype_id',   'map_id',
-        'last_active',    'playtime',       'total_matches', 'wins',
-        'draws',          'losses',         'winrate',       'score',
-        'frags',          'kills',          'deaths',        'suicides',
-        'team_kills',     'efficiency',     'ttl',           'first_blood',
-        'spree_1',        'spree_2',        'spree_3',       'spree_4',
-        'spree_5',        'spree_best',     'multi_1',       'multi_2',
-        'multi_3',        'multi_4',        'multi_best',    'headshots',
-        'item_amp',       'item_belt',      'item_boots',    'item_body',
-        'item_pads',      'item_invis',     'item_shp',      'dom_caps',
-        'avg_score',      'avg_frags',      'avg_kills',     'avg_deaths',
-        'avg_suicides',   'avg_team_kills', 'avg_spree_1',   'avg_spree_2',
-        'avg_spree_3',    'avg_spree_4',    'avg_spree_5',   'avg_spree_best',
-        'avg_multi_1',    'avg_multi_2',    'avg_multi_3',   'avg_multi_4',
-        'avg_multi_best', 'avg_headshots',  'avg_item_amp',  'avg_item_belt',
-        'avg_item_boots', 'avg_item_body',  'avg_item_pads', 'avg_item_invis',
-        'avg_item_shp',   'avg_dom_caps',   'epm_score',     'epm_frags',
-        'epm_kills',      'epm_deaths',     'epm_suicides',  'epm_team_kills',
-        'epm_spree_1',    'epm_spree_2',    'epm_spree_3',   'epm_spree_4',
-        'epm_spree_5',    'epm_multi_1',    'epm_multi_2',   'epm_multi_3',
-        'epm_multi_4',    'epm_headshots',  'epm_item_amp',  'epm_item_belt',
-        'epm_item_boots', 'epm_item_body',  'epm_item_pads', 'epm_item_invis',
-        'epm_item_shp',   'epm_dom_caps',   'season_id'
-    ];
-
-    const conflict = ["season_id","gametype_id","map_id","player_id"];
-
-    const insertVars = [];
-
-
-    for(let i = 0; i < data.length; i++){
-
-        const d = data[i];
-
-        const vars = [];
-
-        for(let x = 0; x < columns.length; x++){
-
-            vars.push(d[columns[x]]);
-
-        }
-
-        insertVars.push(vars);
-    }
-
-
-
-    sqlInsertOnDuplicateUpdate("nstats_player_totals", columns, insertVars, conflict);
-}
-
-function bulkInsertPlayerTotalsMaxValues(data){
-
-    const columns = [
-        "player_id",
-        "gametype_id",
-        "map_id",
-        "max_playtime",
-        "max_score",
-        "max_frags",
-        "max_kills",
-        "max_deaths",
-        "max_suicides",
-        "max_team_kills",
-        "max_spree_1",
-        "max_spree_2",
-        "max_spree_3",
-        "max_spree_4",
-        "max_spree_5",
-        "max_spree_best",
-        "max_multi_1",
-        "max_multi_2",
-        "max_multi_3",
-        "max_multi_4",
-        "max_multi_best",
-        "max_headshots",
-        "max_item_amp",
-        "max_item_belt",
-        "max_item_boots",
-        "max_item_body",
-        "max_item_pads",
-        "max_item_invis",
-        "max_item_shp",
-        "max_dom_caps",
-        "season_id"
-    ];
-
-    const conflict = ["season_id","gametype_id","map_id","player_id"];
-
-    const insertVars = [];
-
-    for(let i = 0; i < data.length; i++){
-
-        const d = data[i];
-
-        const vars = [];
-        for(let x = 0; x < columns.length; x++){
-
-            vars.push(d[columns[x]])
-        }
-
-        insertVars.push(vars);
-    }
-
-    sqlInsertOnDuplicateUpdate("nstats_player_totals_max", columns, insertVars, conflict);
-}
-
-export function updateAllPlayerTotalsSingleSeason(seasonId){
-
-    const totals = calculateAllSingleSeason(seasonId);
-
-    bulkInsertPlayerTotals(totals);
-    bulkInsertPlayerTotalsMaxValues(totals);
-
-}
-
-
 function deleteMultiplePlayerTotalsMax(playerIds){
 
     if(playerIds.length === 0) return;
@@ -1249,6 +841,8 @@ export function playersRecalculateAllTotals(bSkipTransaction){
         //console.log(query);
         simpleQuery(query);
 
+        playersCalculateAllMaxValues(true);
+
         if(!bSkipTransaction){
             simpleQuery("COMMIT");
         }
@@ -1264,7 +858,7 @@ export function playersRecalculateAllTotals(bSkipTransaction){
 }
 
 
-export function updatePlayerTotals(playerIds, bSkipTransaction){
+export function playersUpdateTotals(playerIds, bSkipTransaction){
 
     if(playerIds.length === 0) return;
 
@@ -1289,6 +883,8 @@ export function updatePlayerTotals(playerIds, bSkipTransaction){
         `;
 
         simpleQuery(query);
+
+        playersCalculateMaxValues(playerIds, true);
 
         if(!bSkipTransaction){
             simpleQuery("COMMIT");
@@ -3162,9 +2758,7 @@ export function recalculatePlayerTotals(playerIds){
 
     //2.10.0 preview 9 no longer do season by season
     ctfUpdatePlayerTotals(playerIds);
-    updatePlayerTotals(playerIds);
-    //2.10.0 preview 9 max and totals are separate due to large amount of columns
-    playersCalculateMaxValues(playerIds, true);
+    playersUpdateTotals(playerIds);
 
 }
 

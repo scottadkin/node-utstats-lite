@@ -5,16 +5,14 @@ import { getAllNames, getServerNames } from "./servers.mjs";
 import { getMapImages } from "./maps.mjs";
 import { 
     getPlayersById, getBasicPlayerInfo, getPlayerNamesByIds, 
-    getPlayerIdsInMatch, updatePlayerTotals,
+    getPlayerIdsInMatch, playersUpdateTotals,
     getNamesAndHashesById,
     getPlayersAverages
  } from "./players.mjs";
 import { 
-    getMatchWeaponStats, getWeaponNames, 
-    calcMapWeaponsTotals as weaponCalcMapWeaponsTotals, 
+    getMatchWeaponStats, getWeaponNames,
     weaponsRecalculateAllMapTotals, 
-    weaponsRecalculateAllPlayerTotals, 
-    updatePlayerTotals as weaponUpdatePlayerTotals 
+    weaponsRecalculateAllPlayerTotals,
 } from "./weapons.mjs";
 import { getMatchKills, getMatchKillsBasic, deleteMatchKills } from "./kills.mjs";
 import { getMatchData as ctfGetMatchData, deleteMatch as ctfDeleteMatch, getCTFPlayersAverages, ctfSetGametypesMapsAsBCTF } from "./ctf.mjs";
@@ -28,7 +26,6 @@ import { getWinner, getTeamName, sanitizePagePerPage,
  } from "./generic.mjs";
 import { getMatchDamage, deleteMatch as deleteMatchDamage } from "./damage.mjs";
 import { rankingsRecalculateSeason} from "./rankings.mjs";
-import { ctfLeagueDeleteMatch, ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings } from "./ctfLeague.mjs";
 import { toJSONAPIKeyNames } from "./json.mjs";
 import { calculateSeasonStats, seasonsRecalculateAll, updateUniqueMatchCominationsPlayerCount } from "./seasons.mjs";
 
@@ -1716,7 +1713,7 @@ export function deleteMatch(id, bUpdateUniqueCombos){
     
 
         if(playerIds.length > 0){
-            updatePlayerTotals(playerIds, basic.season_id);
+            playersUpdateTotals(playerIds, basic.season_id);
         
         }
 

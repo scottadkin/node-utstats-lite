@@ -3,7 +3,7 @@ import { ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings} from "./ctf
 import { bulkUpdate, simpleQuery, sqlInsertOnDuplicateUpdate, sqliteGetAllTableNamesWithColumnName } from "./database.mjs";
 import {  getMonthName, sanitizePagePerPage } from "./generic.mjs";
 import { getMapImages, setMatchResultsMapImages } from "./maps.mjs";
-import { playersRecalculateAllTotals, updateAllPlayerTotalsSingleSeason } from "./players.mjs";
+import { playersRecalculateAllTotals } from "./players.mjs";
 import { playerWeaponDamageRecalculateAll, playerWeaponDamageRecalculateSeasonTotals } from "./playerWeaponDamage.mjs";
 import { rankingsRecalculateAll, rankingsRecalculateSeason } from "./rankings.mjs";
 import { deleteAllMapWeaponsTotals, updatePlayerTotals as weaponsUpdatePlayerTotals, weaponsRecalculateAllPlayerTotals, weaponsRecalculateAllMapTotals } from "./weapons.mjs";
@@ -1075,7 +1075,9 @@ export function deleteSeason(seasonId){
 
 function recalculateSeasonPlayerTotals(seasonId){
 
-    updateAllPlayerTotalsSingleSeason(seasonId);
+    //lazy need to add variant for just seasons
+    playersRecalculateAllTotals(false);
+
     //await ctfRecalculatePlayerTotals(seasonId);
     weaponsUpdatePlayerTotals(null, seasonId)
 
