@@ -1310,7 +1310,7 @@ function createPlayerMaxCTE(playerIds){
     let where = ``;
 
     if(playerIds !== null){
-        where = `WHERE player_id IN (?)`;
+        where = `AND player_id IN (?)`;
     }
 
     return `WITH player_max AS (
@@ -1347,7 +1347,7 @@ function createPlayerMaxCTE(playerIds){
         MAX(pm.dom_caps) as max_dom_caps
         FROM nstats_match_players as pm
         INNER JOIN nstats_matches as m ON m.id = pm.match_id
-        ${where}
+        WHERE pm.spectator=0 ${where}
         GROUP BY pm.player_id,pm.gametype_id,pm.map_id,m.season_id
     )`;
 }
@@ -1401,8 +1401,7 @@ function createPlayerMaxUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
         GROUP BY player_id
         ${(bGroupSeasons) ? ",season_id" : ""}
         ${(bGroupGametypes) ? ",gametype_id" : ""}
-        ${(bGroupMaps) ? ",map_id" : ""}
-        `
+        ${(bGroupMaps) ? ",map_id" : ""}`;
 }
 
 export function playersCalculateAllMaxValues(bSkipTransaction){
@@ -1430,6 +1429,49 @@ export function playersCalculateAllMaxValues(bSkipTransaction){
         UNION ALL ${createPlayerMaxUnion(false, false, false)}
         
         `;
+
+        simpleQuery(query);
+
+        
+   
+
+
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
+
+    }catch(err){
+        console.trace(err);
+
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
+    }
+}
+
+export function playersCalculateMaxValues(playerIds, bSkipTransaction){
+
+
+    if(playerIds.length === 0) return;
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
+
+    try{
+
+        sqliteDeleteTable("player_totals_max");
+
+        const query = `${createPlayerMaxCTE(playerIds)}
+            
+        INSERT INTO nstats_player_totals_max ${createPlayerMaxUnion(true, true, true)}
+        UNION ALL ${createPlayerMaxUnion(true, true, false)}
+        UNION ALL ${createPlayerMaxUnion(true, false, true)}
+        UNION ALL ${createPlayerMaxUnion(true, false, false)}
+
+        UNION ALL ${createPlayerMaxUnion(false, true, true)}
+        UNION ALL ${createPlayerMaxUnion(false, true, false)}
+        UNION ALL ${createPlayerMaxUnion(false, false, true)}
+        UNION ALL ${createPlayerMaxUnion(false, false, false)}`;
 
         simpleQuery(query);
 
@@ -3114,13 +3156,15 @@ function changePlayerIdInMatchesData(matchesInfo, newPlayerId){
      */
 }
 
-export function recalculatePlayerTotals(playerIds, seasonIds){
+export function recalculatePlayerTotals(playerIds){
 
-    if(playerIds.length === 0 || seasonIds.length === 0) return;
+    if(playerIds.length === 0) return;
 
     //2.10.0 preview 9 no longer do season by season
     ctfUpdatePlayerTotals(playerIds);
     updatePlayerTotals(playerIds);
+    //2.10.0 preview 9 max and totals are separate due to large amount of columns
+    playersCalculateMaxValues(playerIds, true);
 
 }
 
@@ -3180,7 +3224,7 @@ export function renamePlayerByMatchHistory(playerName, matchPlayerRowIds, bCreat
         matchesInfo.uniquePlayers.push(playerInfo.id);
     }
 
-    recalculatePlayerTotals(matchesInfo.uniquePlayers, matchesInfo.uniqueSeasons);
+    recalculatePlayerTotals(matchesInfo.uniquePlayers);
 
     //lazy way until write variant for all seasons with player ids
     rankingsRecalculateAll();
