@@ -336,7 +336,7 @@ export function createSeason(name, startDate, endDate){
 }
 
 export function createAutomaticSeason(matchDate, seasonsSettings){
-
+    
     const year = matchDate.getFullYear();
   
     const month = matchDate.getMonth();
@@ -360,6 +360,7 @@ export function createAutomaticSeason(matchDate, seasonsSettings){
    
         name = year.toString();
         const info = seasonGetYearStartAndEndDate(year);
+  
         startDate = info.startDate;
         endDate = info.endDate;
         
@@ -1313,14 +1314,13 @@ export function seasonGetMonthStartAndEndDate(year, monthIndex){
     const startDate = new Date(year, monthIndex, 1);
     const endDate = new Date(year, monthIndex + 1, 0, 23, 59, 59, 999);
 
-
     return {startDate, endDate};
 
 }
 
 export function seasonGetYearStartAndEndDate(year){
 
-    const startDate = new Date(year);
+    const startDate = new Date(year, 0);
     const endDate = new Date(parseInt(year) + 1, 0, 0, 23, 59, 59, 999);
 
     return {startDate, endDate}
