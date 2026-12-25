@@ -18,8 +18,9 @@ class SeasonPage{
     constructor(basicInfo, objectStats, bSkipSeasonLinks, pageSettings, 
         pageLayout, socialSettings, welcomeMessageSettings, recentMatches,
         mostActivePlayers, activityHeatmapDefaultSetting, screenshotData,
-        datesData, weaponTotals
+        datesData, weaponTotals, seasonObjectTotals
     ){
+
 
         this.parent = document.querySelector("#root");
         this.wrapper = UIDiv();
@@ -37,6 +38,7 @@ class SeasonPage{
         this.mostActivePlayers = mostActivePlayers;
         this.activityHeatmapDefaultSetting = activityHeatmapDefaultSetting;
         this.screenshotData = screenshotData;
+        this.seasonObjectTotals = seasonObjectTotals;
 
         this.renderElems();
     }
@@ -352,20 +354,32 @@ class SeasonPage{
 
         const infoContent = [];
 
-        if(this.basicInfo.start_date !== null && this.basicInfo.end_date !== null){
 
-            infoContent.push(
-                `Start Date ${toDateString(this.basicInfo.start_date, TIME_ZONE, true)}`,
-                UIBr(),
-                `End Date ${toDateString(this.basicInfo.end_date, TIME_ZONE, true)}`,
-                UIBr()
-            );
-
-        }else{
-
-            infoContent.push(`These are the all time totals, any match played you can find here, so seasons filtering is active.`);
-
+        const list = [];
+        
+        if(this.basicInfo.start_date !== null){
+            list.push([`Start Date `, UIB(toDateString(this.basicInfo.start_date, TIME_ZONE, true))]);
         }
+
+        if(this.basicInfo.end_date !== null){
+            list.push([`End Date `, UIB(toDateString(this.basicInfo.end_date ?? new Date(Date.now()), TIME_ZONE, true))]);
+        }
+
+        infoContent.push(
+
+            
+            
+
+            UIUnorderedList([
+                ...list,
+                [`Matches Played `, UIB(this.seasonObjectTotals.matches)],
+                [`Players `, UIB(this.seasonObjectTotals.total_players)],
+                [`First Match `, UIB(toDateString(this.seasonObjectTotals.first_match, TIME_ZONE, true))],
+                [`Latest Match `, UIB(toDateString(this.seasonObjectTotals.last_match, TIME_ZONE, true))],
+            ])
+
+        );
+
 
         const info = new UIInfo(null, infoContent);
 

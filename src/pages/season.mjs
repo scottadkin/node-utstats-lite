@@ -2,7 +2,7 @@ import { convertTimestamp, toPlaytime } from "../generic.mjs";
 import { getMatchData, getRecentMatches } from "../matches.mjs";
 import { getPageLayout } from "../pageLayout.mjs";
 import { getMostActivePlayers } from "../players.mjs";
-import { getSeasonBasicObjectStats, getSeasonDateStats } from "../seasons.mjs";
+import { getSeasonBasicObjectStats, getSeasonDateStats, getSeasonTotalObjects } from "../seasons.mjs";
 import { getCategorySettings, getSiteWideTimeZone } from "../siteSettings.mjs";
 import { weaponsGetSeasonTotals } from "../weapons.mjs";
 
@@ -20,6 +20,7 @@ export async function renderSeasonPage(req, res){
     ];
 
     const basicSeasonInfo = res.locals.seasonInfo;
+    const seasonObjectTotals = getSeasonTotalObjects(basicSeasonInfo.id);
 
     const datesData = (pageSettings["Display Activity Graph"] === 1) ? getSeasonDateStats(basicSeasonInfo.id) : [];
 
@@ -78,6 +79,7 @@ export async function renderSeasonPage(req, res){
 
     const message = req.query?.message ?? "";
 
+
     res.render("season.ejs",{
         req,
             "host": req.headers.host,
@@ -97,6 +99,7 @@ export async function renderSeasonPage(req, res){
             screenshotData,
             message,
             datesData,
-            weaponTotals
+            weaponTotals,
+            seasonObjectTotals
         });
 }

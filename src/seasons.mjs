@@ -130,7 +130,6 @@ export function getSeasonById(id){
     if(id !== id) throw new Error(`id must be a valid integer`);
 
     if(id === 0){
-
         return getSeason0Stats();
 
     }
@@ -145,6 +144,22 @@ export function getSeasonById(id){
     const endDate = new Date(result[0].end_date);
 
     result[0].bSeasonEnded = endDate < now;
+    return result[0];
+}
+
+
+/**
+ * Gets total matches, players, first match, last match for season all time
+ * @param {Number} id 
+ */
+export function getSeasonTotalObjects(id){
+
+    const query = `SELECT * FROM nstats_seasons_unique_match_combinations WHERE season_id=? AND gametype_id=0 AND map_id=0 AND server_id=0`;
+
+    const result = simpleQuery(query, [id]);
+
+    if(result.length === 0) return null;
+
     return result[0];
 }
 
