@@ -31,6 +31,91 @@ const pool = mysql.createPool({
     "connectionLimit": mysqlSettings.connectionLimit ?? 10
 });
 
+
+const PLAYER_TOTAL_CTF_COLUMNS_270_UPDATE = [
+    "avg_flag_taken",
+    "avg_flag_pickup",
+    "avg_flag_drop",
+    "avg_flag_assist",
+    "avg_flag_cover",
+    "avg_flag_seal",
+    "avg_flag_cap",
+    "avg_flag_kill",
+    "avg_flag_return",
+    "avg_flag_return_base",
+    "avg_flag_return_mid",
+    "avg_flag_return_enemy_base",
+    "avg_flag_return_save",
+    "playtime",
+    "epm_flag_taken",
+    "epm_flag_pickup",
+    "epm_flag_drop",
+    "epm_flag_assist",
+    "epm_flag_cover",
+    "epm_flag_seal",
+    "epm_flag_cap",
+    "epm_flag_kill",
+    "epm_flag_return",
+    "epm_flag_return_base",
+    "epm_flag_return_mid",
+    "epm_flag_return_enemy_base",
+    "epm_flag_return_save",
+];
+
+const PLAYER_TOTAL_COLUMNS_270_UPDATE = [
+        "dom_caps",
+        "avg_score",
+        "avg_frags",
+        "avg_kills",
+        "avg_deaths",
+        "avg_suicides",
+        "avg_team_kills",
+        "avg_spree_1",
+        "avg_spree_2",
+        "avg_spree_3",
+        "avg_spree_4",
+        "avg_spree_5",
+        "avg_spree_best",
+        "avg_multi_1",
+        "avg_multi_2",
+        "avg_multi_3",
+        "avg_multi_4",
+        "avg_multi_best",
+        "avg_headshots",
+        "avg_item_amp",
+        "avg_item_belt",
+        "avg_item_boots",
+        "avg_item_body",
+        "avg_item_pads",
+        "avg_item_invis",
+        "avg_item_shp",
+        "avg_dom_caps",
+        "epm_score",
+        "epm_frags",
+        "epm_kills",
+        "epm_deaths",
+        "epm_suicides",
+        "epm_team_kills",
+        "epm_spree_1",
+        "epm_spree_2",
+        "epm_spree_3",
+        "epm_spree_4",
+        "epm_spree_5",
+        "epm_multi_1",
+        "epm_multi_2",
+        "epm_multi_3",
+        "epm_multi_4",
+        "epm_headshots",
+        "epm_item_amp",
+        "epm_item_belt",
+        "epm_item_boots",
+        "epm_item_body",
+        "epm_item_pads",
+        "epm_item_invis",
+        "epm_item_shp",
+        "epm_dom_caps"
+    ]
+
 async function mysqlGetColumnsAsArray(tableName, bPrefixTableName){
 
     if(bPrefixTableName === undefined) bPrefixTableName = false;
@@ -504,13 +589,13 @@ async function init(){
     await sqliteInstall(true);
 
     //2.7.0 delete settings before inserting old ones
-    await deleteSQLiteInstallSettings();
+    deleteSQLiteInstallSettings();
 
     await restoreDatabase(backupName);
     new Message("Attempting to set all map weapon totals", "note");
-    await weaponsRecalculateAllMapTotals();
+    weaponsRecalculateAllMapTotals();
     new Message("Attempting to set all player map weapon totals", "note");
-    await weaponsRecalculateAllPlayerTotals();
+    weaponsRecalculateAllPlayerTotals();
 
     //2.7.0
     await calculateAllPlayerTotals();

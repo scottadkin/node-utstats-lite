@@ -1,4 +1,4 @@
-import { simpleQuery, sqliteBTableExists, sqliteBTableHaveColumn, sqliteGetTableColumnsNames, sqliteGetTableForeignKeys } from "./database.mjs";
+import { simpleQuery, sqliteBTableExists, sqliteBTableHaveColumn, sqliteDeleteTable, sqliteGetTableColumnsNames, sqliteGetTableForeignKeys } from "./database.mjs";
 import fs from "fs";
 import Message from "./message.mjs";
 import {createRandomString} from "./generic.mjs";
@@ -101,6 +101,172 @@ const playerTotalsMaxQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals_ma
         REFERENCES nstats_player_totals(player_id,season_id, gametype_id, map_id)
     ) STRICT`;
 
+
+const playerCTFTotalsCreateQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals_ctf (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    player_id INTEGER NOT NULL,
+    gametype_id INTEGER NOT NULL,
+    map_id INTEGER NOT NULL,
+    total_matches INTEGER NOT NULL,
+    flag_taken INTEGER NOT NULL,
+    max_flag_taken INTEGER NOT NULL,
+    flag_pickup INTEGER NOT NULL,
+    max_flag_pickup INTEGER NOT NULL,
+    flag_drop INTEGER NOT NULL,
+    max_flag_drop INTEGER NOT NULL,
+    flag_assist INTEGER NOT NULL,
+    max_flag_assist INTEGER NOT NULL,
+    flag_cover INTEGER NOT NULL,
+    max_flag_cover INTEGER NOT NULL,
+    flag_seal INTEGER NOT NULL,
+    max_flag_seal INTEGER NOT NULL,
+    flag_cap INTEGER NOT NULL,
+    max_flag_cap INTEGER NOT NULL,
+    flag_kill INTEGER NOT NULL,
+    max_flag_kill INTEGER NOT NULL,
+    flag_return INTEGER NOT NULL,
+    max_flag_return INTEGER NOT NULL,
+    flag_return_base INTEGER NOT NULL,
+    max_flag_return_base INTEGER NOT NULL,
+    flag_return_mid INTEGER NOT NULL,
+    max_flag_return_mid INTEGER NOT NULL,
+    flag_return_enemy_base INTEGER NOT NULL,
+    max_flag_return_enemy_base INTEGER NOT NULL,
+    flag_return_save INTEGER NOT NULL,
+    max_flag_return_save INTEGER NOT NULL,
+    avg_flag_taken REAL NOT NULL,
+    avg_flag_pickup REAL NOT NULL,
+    avg_flag_drop REAL NOT NULL,
+    avg_flag_assist REAL NOT NULL,
+    avg_flag_cover REAL NOT NULL,
+    avg_flag_seal REAL NOT NULL,
+    avg_flag_cap REAL NOT NULL,
+    avg_flag_kill REAL NOT NULL,
+    avg_flag_return REAL NOT NULL,
+    avg_flag_return_base REAL NOT NULL,
+    avg_flag_return_mid REAL NOT NULL,
+    avg_flag_return_enemy_base REAL NOT NULL,
+    avg_flag_return_save REAL NOT NULL,
+    playtime REAL NOT NULL,
+    epm_flag_taken REAL NOT NULL,
+    epm_flag_pickup REAL NOT NULL,
+    epm_flag_drop REAL NOT NULL,
+    epm_flag_assist REAL NOT NULL,
+    epm_flag_cover REAL NOT NULL,
+    epm_flag_seal REAL NOT NULL,
+    epm_flag_cap REAL NOT NULL,
+    epm_flag_kill REAL NOT NULL,
+    epm_flag_return REAL NOT NULL,
+    epm_flag_return_base REAL NOT NULL,
+    epm_flag_return_mid REAL NOT NULL,
+    epm_flag_return_enemy_base REAL NOT NULL,
+    epm_flag_return_save REAL NOT NULL,
+    season_id INTEGER NOT NULL DEFAULT 0,
+    carry_time REAL NOT NULL DEFAULT 0,
+    min_carry_time REAL NOT NULL DEFAULT 0,
+    avg_carry_time REAL NOT NULL DEFAULT 0,
+    avg_carry_time_single REAL NOT NULL DEFAULT 0,
+    max_carry_time REAL NOT NULL DEFAULT 0,
+    flag_held INTEGER NOT NULL DEFAULT 0,
+    max_flag_held INTEGER NOT NULL DEFAULT 0,
+    avg_flag_held REAL NOT NULL DEFAULT 0,
+    epm_flag_held REAL NOT NULL DEFAULT 0
+    
+) STRICT`;
+
+const playerTotalsCreateQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals (     
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    player_id INTEGER NOT NULL,
+    gametype_id INTEGER NOT NULL,
+    map_id INTEGER NOT NULL,
+    last_active TEXT NOT NULL,
+    playtime REAL NOT NULL,
+    total_matches INTEGER NOT NULL,
+    wins INTEGER NOT NULL,
+    draws INTEGER NOT NULL,
+    losses INTEGER NOT NULL,
+    winrate REAL NOT NULL,
+    score INTEGER NOT NULL,
+    frags INTEGER NOT NULL,
+    kills INTEGER NOT NULL,
+    deaths INTEGER NOT NULL,
+    suicides INTEGER NOT NULL,
+    team_kills INTEGER NOT NULL,
+    efficiency REAL NOT NULL,
+    ttl REAL NOT NULL,
+    first_blood INTEGER NOT NULL,
+    spree_1 INTEGER NOT NULL,
+    spree_2 INTEGER NOT NULL,
+    spree_3 INTEGER NOT NULL,
+    spree_4 INTEGER NOT NULL,
+    spree_5 INTEGER NOT NULL,
+    spree_best INTEGER NOT NULL,
+    multi_1 INTEGER NOT NULL,
+    multi_2 INTEGER NOT NULL,
+    multi_3 INTEGER NOT NULL,
+    multi_4 INTEGER NOT NULL,
+    multi_best INTEGER NOT NULL,
+    headshots INTEGER NOT NULL,
+    item_amp INTEGER NOT NULL,
+    item_belt INTEGER NOT NULL,
+    item_boots INTEGER NOT NULL,
+    item_body INTEGER NOT NULL,
+    item_pads INTEGER NOT NULL,
+    item_invis INTEGER NOT NULL,
+    item_shp INTEGER NOT NULL,
+    dom_caps INTEGER NOT NULL,
+    avg_score REAL NOT NULL,
+    avg_frags REAL NOT NULL,
+    avg_kills REAL NOT NULL,
+    avg_deaths REAL NOT NULL,
+    avg_suicides REAL NOT NULL,
+    avg_team_kills REAL NOT NULL,
+    avg_spree_1 REAL NOT NULL,
+    avg_spree_2 REAL NOT NULL,
+    avg_spree_3 REAL NOT NULL,
+    avg_spree_4 REAL NOT NULL,
+    avg_spree_5 REAL NOT NULL,
+    avg_spree_best REAL NOT NULL,
+    avg_multi_1 REAL NOT NULL,
+    avg_multi_2 REAL NOT NULL,
+    avg_multi_3 REAL NOT NULL,
+    avg_multi_4 REAL NOT NULL,
+    avg_multi_best REAL NOT NULL,
+    avg_headshots REAL NOT NULL,
+    avg_item_amp REAL NOT NULL,
+    avg_item_belt REAL NOT NULL,
+    avg_item_boots REAL NOT NULL,
+    avg_item_body REAL NOT NULL,
+    avg_item_pads REAL NOT NULL,
+    avg_item_invis REAL NOT NULL,
+    avg_item_shp REAL NOT NULL,
+    avg_dom_caps REAL NOT NULL,
+    epm_score REAL NOT NULL,
+    epm_frags REAL NOT NULL,
+    epm_kills REAL NOT NULL,
+    epm_deaths REAL NOT NULL,
+    epm_suicides REAL NOT NULL,
+    epm_team_kills REAL NOT NULL,
+    epm_spree_1 REAL NOT NULL,
+    epm_spree_2 REAL NOT NULL,
+    epm_spree_3 REAL NOT NULL,
+    epm_spree_4 REAL NOT NULL,
+    epm_spree_5 REAL NOT NULL,
+    epm_multi_1 REAL NOT NULL,
+    epm_multi_2 REAL NOT NULL,
+    epm_multi_3 REAL NOT NULL,
+    epm_multi_4 REAL NOT NULL,
+    epm_headshots REAL NOT NULL,
+    epm_item_amp REAL NOT NULL,
+    epm_item_belt REAL NOT NULL,
+    epm_item_boots REAL NOT NULL,
+    epm_item_body REAL NOT NULL,
+    epm_item_pads REAL NOT NULL,
+    epm_item_invis REAL NOT NULL,
+    epm_item_shp REAL NOT NULL,
+    epm_dom_caps REAL NOT NULL,
+    season_id INTEGER NOT NULL DEFAULT 0
+) STRICT`;
 
 export function createTableQueries(){
 
@@ -579,99 +745,7 @@ export function createTableQueries(){
             ) STRICT`,
             `CREATE INDEX IF NOT EXISTS nmd_match_idx ON nstats_match_dom(match_id)`,
 
-            `CREATE TABLE IF NOT EXISTS nstats_player_totals (     
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                player_id INTEGER NOT NULL,
-                gametype_id INTEGER NOT NULL,
-                map_id INTEGER NOT NULL,
-                last_active TEXT NOT NULL,
-                playtime REAL NOT NULL,
-                total_matches INTEGER NOT NULL,
-                wins INTEGER NOT NULL,
-                draws INTEGER NOT NULL,
-                losses INTEGER NOT NULL,
-                winrate REAL NOT NULL,
-                score INTEGER NOT NULL,
-                frags INTEGER NOT NULL,
-                kills INTEGER NOT NULL,
-                deaths INTEGER NOT NULL,
-                suicides INTEGER NOT NULL,
-                team_kills INTEGER NOT NULL,
-                efficiency REAL NOT NULL,
-                ttl REAL NOT NULL,
-                first_blood INTEGER NOT NULL,
-                spree_1 INTEGER NOT NULL,
-                spree_2 INTEGER NOT NULL,
-                spree_3 INTEGER NOT NULL,
-                spree_4 INTEGER NOT NULL,
-                spree_5 INTEGER NOT NULL,
-                spree_best INTEGER NOT NULL,
-                multi_1 INTEGER NOT NULL,
-                multi_2 INTEGER NOT NULL,
-                multi_3 INTEGER NOT NULL,
-                multi_4 INTEGER NOT NULL,
-                multi_best INTEGER NOT NULL,
-                headshots INTEGER NOT NULL,
-                item_amp INTEGER NOT NULL,
-                item_belt INTEGER NOT NULL,
-                item_boots INTEGER NOT NULL,
-                item_body INTEGER NOT NULL,
-                item_pads INTEGER NOT NULL,
-                item_invis INTEGER NOT NULL,
-                item_shp INTEGER NOT NULL,
-                dom_caps INTEGER NOT NULL,
-                avg_score REAL NOT NULL,
-                avg_frags REAL NOT NULL,
-                avg_kills REAL NOT NULL,
-                avg_deaths REAL NOT NULL,
-                avg_suicides REAL NOT NULL,
-                avg_team_kills REAL NOT NULL,
-                avg_spree_1 REAL NOT NULL,
-                avg_spree_2 REAL NOT NULL,
-                avg_spree_3 REAL NOT NULL,
-                avg_spree_4 REAL NOT NULL,
-                avg_spree_5 REAL NOT NULL,
-                avg_spree_best REAL NOT NULL,
-                avg_multi_1 REAL NOT NULL,
-                avg_multi_2 REAL NOT NULL,
-                avg_multi_3 REAL NOT NULL,
-                avg_multi_4 REAL NOT NULL,
-                avg_multi_best REAL NOT NULL,
-                avg_headshots REAL NOT NULL,
-                avg_item_amp REAL NOT NULL,
-                avg_item_belt REAL NOT NULL,
-                avg_item_boots REAL NOT NULL,
-                avg_item_body REAL NOT NULL,
-                avg_item_pads REAL NOT NULL,
-                avg_item_invis REAL NOT NULL,
-                avg_item_shp REAL NOT NULL,
-                avg_dom_caps REAL NOT NULL,
-                epm_score REAL NOT NULL,
-                epm_frags REAL NOT NULL,
-                epm_kills REAL NOT NULL,
-                epm_deaths REAL NOT NULL,
-                epm_suicides REAL NOT NULL,
-                epm_team_kills REAL NOT NULL,
-                epm_spree_1 REAL NOT NULL,
-                epm_spree_2 REAL NOT NULL,
-                epm_spree_3 REAL NOT NULL,
-                epm_spree_4 REAL NOT NULL,
-                epm_spree_5 REAL NOT NULL,
-                epm_multi_1 REAL NOT NULL,
-                epm_multi_2 REAL NOT NULL,
-                epm_multi_3 REAL NOT NULL,
-                epm_multi_4 REAL NOT NULL,
-                epm_headshots REAL NOT NULL,
-                epm_item_amp REAL NOT NULL,
-                epm_item_belt REAL NOT NULL,
-                epm_item_boots REAL NOT NULL,
-                epm_item_body REAL NOT NULL,
-                epm_item_pads REAL NOT NULL,
-                epm_item_invis REAL NOT NULL,
-                epm_item_shp REAL NOT NULL,
-                epm_dom_caps REAL NOT NULL,
-                season_id INTEGER NOT NULL DEFAULT 0
-            ) STRICT`,
+            playerTotalsCreateQuery,
 
             //`CREATE UNIQUE INDEX IF NOT EXISTS npt_pgm_idx ON nstats_player_totals(player_id,gametype_id,map_id)`,
             //`CREATE UNIQUE INDEX IF NOT EXISTS npt_psgm_idx ON nstats_player_totals(player_id,season_id,gametype_id,map_id)`,
@@ -712,77 +786,7 @@ export function createTableQueries(){
             `DROP INDEX IF EXISTS pgw_idx`, //replaced with pgmw idx below
             `DROP INDEX IF EXISTS pgmw_idx`, //replaced with psgmw idx below
 
-            `CREATE TABLE IF NOT EXISTS nstats_player_totals_ctf (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                player_id INTEGER NOT NULL,
-                gametype_id INTEGER NOT NULL,
-                map_id INTEGER NOT NULL,
-                total_matches INTEGER NOT NULL,
-                flag_taken INTEGER NOT NULL,
-                max_flag_taken INTEGER NOT NULL,
-                flag_pickup INTEGER NOT NULL,
-                max_flag_pickup INTEGER NOT NULL,
-                flag_drop INTEGER NOT NULL,
-                max_flag_drop INTEGER NOT NULL,
-                flag_assist INTEGER NOT NULL,
-                max_flag_assist INTEGER NOT NULL,
-                flag_cover INTEGER NOT NULL,
-                max_flag_cover INTEGER NOT NULL,
-                flag_seal INTEGER NOT NULL,
-                max_flag_seal INTEGER NOT NULL,
-                flag_cap INTEGER NOT NULL,
-                max_flag_cap INTEGER NOT NULL,
-                flag_kill INTEGER NOT NULL,
-                max_flag_kill INTEGER NOT NULL,
-                flag_return INTEGER NOT NULL,
-                max_flag_return INTEGER NOT NULL,
-                flag_return_base INTEGER NOT NULL,
-                max_flag_return_base INTEGER NOT NULL,
-                flag_return_mid INTEGER NOT NULL,
-                max_flag_return_mid INTEGER NOT NULL,
-                flag_return_enemy_base INTEGER NOT NULL,
-                max_flag_return_enemy_base INTEGER NOT NULL,
-                flag_return_save INTEGER NOT NULL,
-                max_flag_return_save INTEGER NOT NULL,
-                avg_flag_taken REAL NOT NULL,
-                avg_flag_pickup REAL NOT NULL,
-                avg_flag_drop REAL NOT NULL,
-                avg_flag_assist REAL NOT NULL,
-                avg_flag_cover REAL NOT NULL,
-                avg_flag_seal REAL NOT NULL,
-                avg_flag_cap REAL NOT NULL,
-                avg_flag_kill REAL NOT NULL,
-                avg_flag_return REAL NOT NULL,
-                avg_flag_return_base REAL NOT NULL,
-                avg_flag_return_mid REAL NOT NULL,
-                avg_flag_return_enemy_base REAL NOT NULL,
-                avg_flag_return_save REAL NOT NULL,
-                playtime REAL NOT NULL,
-                epm_flag_taken REAL NOT NULL,
-                epm_flag_pickup REAL NOT NULL,
-                epm_flag_drop REAL NOT NULL,
-                epm_flag_assist REAL NOT NULL,
-                epm_flag_cover REAL NOT NULL,
-                epm_flag_seal REAL NOT NULL,
-                epm_flag_cap REAL NOT NULL,
-                epm_flag_kill REAL NOT NULL,
-                epm_flag_return REAL NOT NULL,
-                epm_flag_return_base REAL NOT NULL,
-                epm_flag_return_mid REAL NOT NULL,
-                epm_flag_return_enemy_base REAL NOT NULL,
-                epm_flag_return_save REAL NOT NULL,
-                season_id INTEGER NOT NULL DEFAULT 0,
-                carry_time REAL NOT NULL DEFAULT 0,
-                min_carry_time REAL NOT NULL DEFAULT 0,
-                avg_carry_time REAL NOT NULL DEFAULT 0,
-                avg_carry_time_single REAL NOT NULL DEFAULT 0,
-                max_carry_time REAL NOT NULL DEFAULT 0,
-                flag_held INTEGER NOT NULL DEFAULT 0,
-                max_flag_held INTEGER NOT NULL DEFAULT 0,
-                avg_flag_held REAL NOT NULL DEFAULT 0,
-                epm_flag_held REAL NOT NULL DEFAULT 0
-                
-            ) STRICT`,
+            playerCTFTotalsCreateQuery,
             `DROP INDEX IF EXISTS nptc_pgm_idx`,
             `DROP INDEX IF EXISTS nptc_psgm_idx`,
             //used for records page
@@ -1192,139 +1196,29 @@ function updateMapWeaponTotalsTable(){
 }
 
 
-export const PLAYER_TOTAL_CTF_COLUMNS_270_UPDATE = [
-    "avg_flag_taken",
-    "avg_flag_pickup",
-    "avg_flag_drop",
-    "avg_flag_assist",
-    "avg_flag_cover",
-    "avg_flag_seal",
-    "avg_flag_cap",
-    "avg_flag_kill",
-    "avg_flag_return",
-    "avg_flag_return_base",
-    "avg_flag_return_mid",
-    "avg_flag_return_enemy_base",
-    "avg_flag_return_save",
-    "playtime",
-    "epm_flag_taken",
-    "epm_flag_pickup",
-    "epm_flag_drop",
-    "epm_flag_assist",
-    "epm_flag_cover",
-    "epm_flag_seal",
-    "epm_flag_cap",
-    "epm_flag_kill",
-    "epm_flag_return",
-    "epm_flag_return_base",
-    "epm_flag_return_mid",
-    "epm_flag_return_enemy_base",
-    "epm_flag_return_save",
-];
+
 
 function updatePlayerCTFTotalsTable(){
 
     new Message("Attempting to update nstats_player_totals_ctf table.", "note");
 
-    const columns = PLAYER_TOTAL_CTF_COLUMNS_270_UPDATE;
+    //we recaculate all player totals at the end of install.mjs anyway
+    simpleQuery(`DROP TABLE nstats_player_totals_ctf`);
 
-    const table = "nstats_player_totals_ctf";
-
-    for(let i = 0; i < columns.length; i++){
-
-        const c = columns[i];
-
-        addColumn(table, c, "REAL NOT NULL DEFAULT 0");
-    }
-
-
-    //2.10.0 preview 9
-
-    if(sqliteBTableHaveColumn(table, "carry_time")) return;
-    
-    new Message(`Adding new columns to ${table}(2.10.0 preview 9)`,"note");
-    addColumn(table, "carry_time", "REAL NOT NULL DEFAULT 0");
-    addColumn(table, "min_carry_time", "REAL NOT NULL DEFAULT 0");
-    addColumn(table, "avg_carry_time", "REAL NOT NULL DEFAULT 0");
-    addColumn(table, "avg_carry_time_single", "REAL NOT NULL DEFAULT 0");
-    addColumn(table, "max_carry_time", "REAL NOT NULL DEFAULT 0");
-    addColumn(table, "flag_held", "INTEGER NOT NULL DEFAULT 0");
-    addColumn(table, "max_flag_held", "INTEGER NOT NULL DEFAULT 0");
-    addColumn(table, "avg_flag_held", "REAL NOT NULL DEFAULT 0");
-    addColumn(table, "epm_flag_held", "REAL NOT NULL DEFAULT 0");
-
-
+    simpleQuery(playerCTFTotalsCreateQuery);
 }
 
 
-export const PLAYER_TOTAL_COLUMNS_270_UPDATE = [
-        "dom_caps",
-        "avg_score",
-        "avg_frags",
-        "avg_kills",
-        "avg_deaths",
-        "avg_suicides",
-        "avg_team_kills",
-        "avg_spree_1",
-        "avg_spree_2",
-        "avg_spree_3",
-        "avg_spree_4",
-        "avg_spree_5",
-        "avg_spree_best",
-        "avg_multi_1",
-        "avg_multi_2",
-        "avg_multi_3",
-        "avg_multi_4",
-        "avg_multi_best",
-        "avg_headshots",
-        "avg_item_amp",
-        "avg_item_belt",
-        "avg_item_boots",
-        "avg_item_body",
-        "avg_item_pads",
-        "avg_item_invis",
-        "avg_item_shp",
-        "avg_dom_caps",
-        "epm_score",
-        "epm_frags",
-        "epm_kills",
-        "epm_deaths",
-        "epm_suicides",
-        "epm_team_kills",
-        "epm_spree_1",
-        "epm_spree_2",
-        "epm_spree_3",
-        "epm_spree_4",
-        "epm_spree_5",
-        "epm_multi_1",
-        "epm_multi_2",
-        "epm_multi_3",
-        "epm_multi_4",
-        "epm_headshots",
-        "epm_item_amp",
-        "epm_item_belt",
-        "epm_item_boots",
-        "epm_item_body",
-        "epm_item_pads",
-        "epm_item_invis",
-        "epm_item_shp",
-        "epm_dom_caps"
-    ]
 
 function updatePlayerTotalsTable(){
 
     new Message("Attempting to update nstats_player_totals table.", "note");
 
-    const columns = PLAYER_TOTAL_COLUMNS_270_UPDATE;
-
-    const table = "nstats_player_totals";
-
-    for(let i = 0; i < columns.length; i++){
-
-        const c = columns[i];
-
-        addColumn(table, c, "REAL NOT NULL DEFAULT 0");
-    }
+    //foreign key restraint
+    simpleQuery(`DROP TABLE IF EXISTS nstats_player_totals_max`);
+    simpleQuery(`DROP TABLE nstats_player_totals`);
+    simpleQuery(playerTotalsCreateQuery);
+    simpleQuery(playerTotalsMaxQuery);
 
 }
 
@@ -1390,19 +1284,6 @@ function addBCTFBDOMMapGametypes(){
     }
 }
 
-
-function createMainTable(){
-
-    const queries = createTableQueries(null);
-
-    for(let i = 0; i < queries.length; i++){
-
-        new Message(`Attempting Query ${i + 1} out of ${queries.length} (Main Table)`,"note");
-        simpleQuery(queries[i]);
-        new Message(`Query passed`,"pass");
-    }
-}
-
 //2.10.0
 function addSeasonColumnToMatches(){
 
@@ -1412,48 +1293,15 @@ function addSeasonColumnToMatches(){
 
 
 
-
-
-
-function addSeasonColumnToPlayerTotals(){
-
-    if(!bColumnExist("nstats_player_totals", "season_id")){
-
-
-        simpleQuery(`DROP TABLE IF EXISTS nstats_player_totals_max`);
-        simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_player_totals_max'`);
-
-
-            simpleQuery(playerTotalsMaxQuery);
-            
-
-    }
-
-    addColumn("nstats_player_totals", "season_id", "INTEGER NOT NULL DEFAULT 0");
-    addColumn("nstats_player_totals_max", "season_id", "INTEGER NOT NULL DEFAULT 0");
-    addColumn("nstats_player_totals_weapons", "season_id", "INTEGER NOT NULL DEFAULT 0");
-
-    addColumn("nstats_player_totals_ctf", "season_id", "INTEGER NOT NULL DEFAULT 0");
-
-    
-    addColumn("nstats_totals_player_weapon_damage", "season_id", "INTEGER NOT NULL DEFAULT 0");
-
-    simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_pswd ON nstats_totals_player_weapon_damage(player_id,season_id,gametype_id,map_id,weapon_id)`);
-
-}
-
 function addSeasonColumnToCTFLeague(){
 
     addColumn("nstats_player_ctf_league", "season_id", "INTEGER NOT NULL DEFAULT 0");
     simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS npcl_psgm_idx ON nstats_player_ctf_league(player_id,season_id,gametype_id,map_id)`);
 
-
 }
-
 
 //replace table used in earlier 2.10.0 previews
 function removeForeignKeysSeasonsUniqueCombos(){
-
 
     if(!sqliteBTableExists("nstats_seasons_unique_match_combinations")) return;
 
@@ -1783,7 +1631,6 @@ export function sqliteInstall(bOnlyCreateTables){
         addSeasonColumnToMatches();
         //2.10.0 do this here otherwise an error will be thrown if we put it in the main queries array when upgrading from 2.9.0 to 2.10.0
         simpleQuery(`CREATE INDEX IF NOT EXISTS idx_matches_season_date ON nstats_matches(season_id,date)`);
-        addSeasonColumnToPlayerTotals();
 
         //2.10.0 prevent error when upgrading from 2.9.0 to 2.10.0
         simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS npt_sgmp_idx ON nstats_player_totals(season_id,gametype_id,map_id,player_id)`);
