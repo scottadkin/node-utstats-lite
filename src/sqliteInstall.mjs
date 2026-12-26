@@ -1,4 +1,4 @@
-import { simpleQuery, sqliteBTableExists, sqliteBTableHaveColumn, sqliteDeleteTable, sqliteGetTableColumnsNames, sqliteGetTableForeignKeys } from "./database.mjs";
+import { simpleQuery, sqliteBTableExists, sqliteBTableHaveColumn, sqliteGetTableColumnsNames, sqliteGetTableForeignKeys } from "./database.mjs";
 import fs from "fs";
 import Message from "./message.mjs";
 import {createRandomString} from "./generic.mjs";
@@ -11,7 +11,7 @@ import { createDefaultLogsFolderSettings} from "./logsfoldersettings.mjs";
 import { fixDuplicatePlayerProfiles, installPlayerSettings, playersRecalculateAllTotals } from "./players.mjs";
 import { weaponsRecalculateAllMapTotals } from "./weapons.mjs";
 import { ctfRecalculateAllPlayerTotals } from "./ctf.mjs";
-import { getAllSeasonIds, insertSeasonsSettings, updateSeasonUniqueCombinations, updateUniqueMatchCominationsPlayerCount } from "./seasons.mjs";
+import { insertSeasonsSettings, seasonsCalculateUniqueMatchCombinations, updateUniqueMatchCominationsPlayerCount } from "./seasons.mjs";
 import { bSkipInstallCTFLeagueRefresh } from "../config.mjs";
 import pkg from "../package.json" with {"type": "json"};
 import { mapsFlagAllAsGametypes } from "./maps.mjs";
@@ -355,6 +355,21 @@ const createPlayerCTFLeagueQuery = `CREATE TABLE IF NOT EXISTS nstats_player_ctf
     player_returns INTEGER NOT NULL,
     player_covers INTEGER NOT NULL
     ) STRICT`;
+
+const createPlayerWeaponDamageTotals = `CREATE TABLE IF NOT EXISTS nstats_totals_player_weapon_damage (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    player_id INTEGER NOT NULL,
+    total_matches INTEGER NOT NULL,
+    total_playtime REAL NOT NULL,
+    gametype_id INTEGER NOT NULL,
+    map_id INTEGER NOT NULL,
+    weapon_id INTEGER NOT NULL,
+    damage INTEGER NOT NULL,
+    max_damage INTEGER NOT NULL,
+    avg_damage REAL NOT NULL,
+    damage_per_minute REAL NOT NULL,
+    season_id INTEGER NOT NULL DEFAULT 0
+) STRICT`;
 
 const INSTALL_QUERIES = [
     `CREATE TABLE IF NOT EXISTS nstats_pending_updates (
@@ -996,20 +1011,7 @@ const INSTALL_QUERIES = [
     `CREATE INDEX IF NOT EXISTS nstats_match_pmwd ON nstats_match_player_weapon_damage(match_id)`,
     `CREATE INDEX IF NOT EXISTS nstats_match_pmwdweapon ON nstats_match_player_weapon_damage(weapon_id)`,
 
-    `CREATE TABLE IF NOT EXISTS nstats_totals_player_weapon_damage (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        player_id INTEGER NOT NULL,
-        total_matches INTEGER NOT NULL,
-        total_playtime REAL NOT NULL,
-        gametype_id INTEGER NOT NULL,
-        map_id INTEGER NOT NULL,
-        weapon_id INTEGER NOT NULL,
-        damage INTEGER NOT NULL,
-        max_damage INTEGER NOT NULL,
-        avg_damage REAL NOT NULL,
-        damage_per_minute REAL NOT NULL,
-        season_id INTEGER NOT NULL DEFAULT 0
-    ) STRICT`,
+    createPlayerWeaponDamageTotals,
 
     `DROP INDEX IF EXISTS nstats_totals_pwd`,//replaced with nstats_totals_pswd
 
@@ -1304,44 +1306,6 @@ function dropServerGametypeTotalsColumns(){
     } 
 }
 
-
-/** 2.10.0 preview 5
- * Check to see if the table is empty, if it is recalculate data
- */
-function checkUniqueSeasonsMatchCombinations(){
-
-    const totalMatches = simpleQuery(`SELECT COUNT(*) as total_matches FROM nstats_matches`);
-
-    if(totalMatches[0].total_matches === 0){
-        new Message(`No matches found, skipping unique matches combinations data recalculation`,"pass");
-        return;
-    }
-
-
-    //2.10.0 preview 5 merged server, gametypes, maps totals to this table from their respective tables
-    //if there are no rows of this data recalculate all
-    const currentDataQuery = `SELECT COUNT(*) as total_rows 
-    FROM nstats_seasons_unique_match_combinations 
-    WHERE server_id=0 AND gametype_id=0 AND map_id=0`;
-
-    const currentData = simpleQuery(currentDataQuery)
-
-    if(currentData[0].total_rows > 0){
-        new Message(`Found existing data, skipping unique matches combinations data recalculation`, "pass");
-        return;
-    }
-
-    const seasonIds = getAllSeasonIds(false);
-
-
-    for(let i = 0; i < seasonIds.length; i++){
-
-        const sId = seasonIds[i];
-        updateSeasonUniqueCombinations(sId);
-    }
-
-}
-
 //2.10.0 preview 5
 //we store this data now in seasons_unqiue_match_combinations
 //no need to calculate and store it 2 times
@@ -1450,6 +1414,12 @@ function updatePlayerMatchCTFTable(){
 }
 
 
+function updatePlayerWeaponDamageTotalsTable(){
+
+    simpleQuery("DROP TABLE nstats_totals_player_weapon_damage");
+    simpleQuery(createPlayerWeaponDamageTotals);
+}
+
 export function sqliteInstall(bOnlyCreateTables){
 
     new Message(`Node UTStats Lite - SQLite Installer Started`,"note");
@@ -1477,6 +1447,9 @@ export function sqliteInstall(bOnlyCreateTables){
 
         //2.10.0 preview 9
         updatePlayerMatchCTFTable();
+
+        //2.10.0 release
+        updatePlayerWeaponDamageTotalsTable();
 
         for(let i = 0; i < INSTALL_QUERIES.length; i++){
 
@@ -1524,13 +1497,6 @@ export function sqliteInstall(bOnlyCreateTables){
         simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS mgsw_idx ON nstats_map_weapon_totals(map_id,season_id,gametype_id,weapon_id)`);
         simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS npcl_psgm_idx ON nstats_player_ctf_league(player_id,season_id,gametype_id,map_id)`);
 
-        //await addSeasonColumnsToRankings();
-        
-
-       
-        
-
-
         //2.10.0 preview 6
         updateCTFLeagueSettingsTable();
         
@@ -1572,8 +1538,8 @@ export function sqliteInstall(bOnlyCreateTables){
         mapsFlagAllAsGametypes(true);
         gametypesFlagAs(true);
 
-        //2.10.0 preview 5
-        checkUniqueSeasonsMatchCombinations();
+        //2.10.0 preview release
+        seasonsCalculateUniqueMatchCombinations(true);
         
         rankingsRecalculateAll(true);
         //2.10.0 preview 5

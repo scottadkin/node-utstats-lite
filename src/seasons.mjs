@@ -1,6 +1,6 @@
 
 import { ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings} from "./ctfLeague.mjs";
-import { bulkUpdate, simpleQuery, sqlInsertOnDuplicateUpdate, sqliteGetAllTableNamesWithColumnName } from "./database.mjs";
+import { bulkUpdate, simpleQuery, sqlInsertOnDuplicateUpdate, sqliteDeleteTable, sqliteGetAllTableNamesWithColumnName } from "./database.mjs";
 import {  getMonthName, sanitizePagePerPage } from "./generic.mjs";
 import { getMapImages, setMatchResultsMapImages } from "./maps.mjs";
 import { playersRecalculateAllTotals } from "./players.mjs";
@@ -1511,45 +1511,63 @@ function createAllUMCTotalsQuery(bGroupSeasons, bGroupServers, bGroupGametypes, 
     ${groupBy}`;
 }
 
-export function createAllSeasonsUniqueMatchCombinations(){
+export function seasonsCalculateUniqueMatchCombinations(bSkipTransaction){
 
 
-    simpleQuery(`DELETE FROM nstats_seasons_unique_match_combinations`);
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
 
-    const query = `WITH combo_totals AS (
-        SELECT NULL as id,m.season_id,m.server_id,m.gametype_id,m.map_id, 
-        COUNT(*) as matches,
-        SUM(playtime) as playtime,
-        MAX(date) as last_match,
-        MIN(date) as first_match,
-        0 as total_players
-        FROM nstats_matches as m
-        GROUP BY m.season_id,m.server_id,m.gametype_id,m.map_id)
+    try{
+        sqliteDeleteTable("seasons_unique_match_combinations");
 
-        --seasons, server, gametypes and map totals
-    INSERT INTO nstats_seasons_unique_match_combinations 
-    
-    SELECT * FROM combo_totals 
-        --seasons server totals 
-    UNION ALL ${createAllUMCTotalsQuery(true, true, false, false)}   
-        --seasons gametype totals 
-    UNION ALL ${createAllUMCTotalsQuery(true, false, true, false)}
-        --seasons map totals    
-    UNION ALL ${createAllUMCTotalsQuery(true, false, false, true)}    
-    -- seasons all time totals
-    UNION ALL ${createAllUMCTotalsQuery(true, false, false, false)}    
+        const query = `WITH combo_totals AS (
+            SELECT NULL as id,m.season_id,m.server_id,m.gametype_id,m.map_id, 
+            COUNT(*) as matches,
+            SUM(playtime) as playtime,
+            MAX(date) as last_match,
+            MIN(date) as first_match,
+            0 as total_players
+            FROM nstats_matches as m
+            GROUP BY m.season_id,m.server_id,m.gametype_id,m.map_id)
 
-        --all time server totals 
-    UNION ALL ${createAllUMCTotalsQuery(false, true, false, false)}   
-        --all time gametype totals 
-    UNION ALL ${createAllUMCTotalsQuery(false, false, true, false)}
-        --all time map totals    
-    UNION ALL ${createAllUMCTotalsQuery(false, false, false, true)}    
-    -- all time all time totals
-    UNION ALL ${createAllUMCTotalsQuery(false, false, false, false)}    
-    `;
+            --seasons, server, gametypes and map totals
+        INSERT INTO nstats_seasons_unique_match_combinations 
+        
+        SELECT * FROM combo_totals 
+            --seasons server totals 
+        UNION ALL ${createAllUMCTotalsQuery(true, true, false, false)}   
+            --seasons gametype totals 
+        UNION ALL ${createAllUMCTotalsQuery(true, false, true, false)}
+            --seasons map totals    
+        UNION ALL ${createAllUMCTotalsQuery(true, false, false, true)}    
+        -- seasons all time totals
+        UNION ALL ${createAllUMCTotalsQuery(true, false, false, false)}    
 
-    return simpleQuery(query);
+            --all time server totals 
+        UNION ALL ${createAllUMCTotalsQuery(false, true, false, false)}   
+            --all time gametype totals 
+        UNION ALL ${createAllUMCTotalsQuery(false, false, true, false)}
+            --all time map totals    
+        UNION ALL ${createAllUMCTotalsQuery(false, false, false, true)}    
+        -- all time all time totals
+        UNION ALL ${createAllUMCTotalsQuery(false, false, false, false)}    
+        `;
+
+        simpleQuery(query);
+
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
+
+    }catch(err){
+
+        console.trace(err);
+
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
+    }
 }
 
 export function seasonsDeleteAllCreateAuto(){
@@ -1618,36 +1636,6 @@ export function getSeasonDateStats(seasonId){
     `;
 
     return simpleQuery(query, vars);
-}
-
-
-/**
- * delete all data and create fresh data for all seasons
- */
-export function seasonsCalculateUniqueMatchCombinations(bSkipTransaction){
-
-    if(!bSkipTransaction){
-        simpleQuery("BEGIN TRANSACTION");
-    }
-
-    try{
-        simpleQuery(`DELETE FROM nstats_seasons_unique_match_combinations`);
-        //reset auto inc
-        simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_seasons_unique_match_combinations'`);
-        createAllSeasonsUniqueMatchCombinations();
-
-        if(!bSkipTransaction){
-            simpleQuery("COMMIT");
-        }
-    }catch(err){
-
-        console.trace(err);
-        
-        if(!bSkipTransaction){
-            simpleQuery("ROLLBACK");
-        }
-    }
-    
 }
 
 
