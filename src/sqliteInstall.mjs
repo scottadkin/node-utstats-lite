@@ -101,7 +101,6 @@ const playerTotalsMaxQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals_ma
         REFERENCES nstats_player_totals(player_id,season_id, gametype_id, map_id)
     ) STRICT`;
 
-const playerTotalsUniqueIndex = `CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_max_sgmp ON nstats_player_totals_max(season_id,gametype_id,map_id,player_id)`;
 
 export function createTableQueries(){
 
@@ -359,7 +358,7 @@ export function createTableQueries(){
                 season_id INTEGER NOT NULL DEFAULT 0
             ) STRICT`,
 
-            `CREATE INDEX IF NOT EXISTS idx_matches_season_date ON nstats_matches(season_id,date)`,
+        
 
             `CREATE TABLE IF NOT EXISTS nstats_matches_dom (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -678,7 +677,7 @@ export function createTableQueries(){
             //`CREATE UNIQUE INDEX IF NOT EXISTS npt_psgm_idx ON nstats_player_totals(player_id,season_id,gametype_id,map_id)`,
             ////`CREATE UNIQUE INDEX IF NOT EXISTS npt_spgm_idx ON nstats_player_totals(season_id,player_id,gametype_id,map_id)`,
             //used for records page
-            `CREATE UNIQUE INDEX IF NOT EXISTS npt_sgmp_idx ON nstats_player_totals(season_id,gametype_id,map_id,player_id)`,
+            
             `DROP INDEX IF EXISTS npt_pgm_idx`,
             `DROP INDEX IF EXISTS npt_psgm_idx`,
             `DROP INDEX IF EXISTS npt_spgm_idx`,
@@ -712,7 +711,6 @@ export function createTableQueries(){
             ) STRICT`,
             `DROP INDEX IF EXISTS pgw_idx`, //replaced with pgmw idx below
             `DROP INDEX IF EXISTS pgmw_idx`, //replaced with psgmw idx below
-            `CREATE UNIQUE INDEX IF NOT EXISTS psgmw_idx ON nstats_player_totals_weapons(player_id, season_id, gametype_id, map_id, weapon_id)`,
 
             `CREATE TABLE IF NOT EXISTS nstats_player_totals_ctf (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -788,7 +786,6 @@ export function createTableQueries(){
             `DROP INDEX IF EXISTS nptc_pgm_idx`,
             `DROP INDEX IF EXISTS nptc_psgm_idx`,
             //used for records page
-           `CREATE UNIQUE INDEX IF NOT EXISTS nptc_sgmp_idx ON nstats_player_totals_ctf(season_id, gametype_id, map_id, player_id)`,
 
             
 
@@ -1043,8 +1040,7 @@ export function createTableQueries(){
             `DROP INDEX IF EXISTS nstats_totals_max_psgm`,
             `DROP INDEX IF EXISTS nstats_totals_max_spgm`,
             //used for records page
-            playerTotalsUniqueIndex,
-            
+
             ///`CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_max_spgm ON nstats_player_totals_max(season_id,player_id,gametype_id,map_id)`,
 
 
@@ -1429,7 +1425,7 @@ function addSeasonColumnToPlayerTotals(){
 
 
             simpleQuery(playerTotalsMaxQuery);
-            simpleQuery(playerTotalsUniqueIndex);
+            
 
     }
 
@@ -1785,7 +1781,16 @@ export function sqliteInstall(bOnlyCreateTables){
 
         //2.10.0
         addSeasonColumnToMatches();
+        //2.10.0 do this here otherwise an error will be thrown if we put it in the main queries array when upgrading from 2.9.0 to 2.10.0
+        simpleQuery(`CREATE INDEX IF NOT EXISTS idx_matches_season_date ON nstats_matches(season_id,date)`);
         addSeasonColumnToPlayerTotals();
+
+        //2.10.0 prevent error when upgrading from 2.9.0 to 2.10.0
+        simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS npt_sgmp_idx ON nstats_player_totals(season_id,gametype_id,map_id,player_id)`);
+        simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS psgmw_idx ON nstats_player_totals_weapons(player_id, season_id, gametype_id, map_id, weapon_id)`);
+        simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS nptc_sgmp_idx ON nstats_player_totals_ctf(season_id, gametype_id, map_id, player_id)`);
+        simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_max_sgmp ON nstats_player_totals_max(season_id,gametype_id,map_id,player_id)`);
+
         //await addSeasonColumnsToRankings();
         addSeasonColumnToCTFLeague();
 
