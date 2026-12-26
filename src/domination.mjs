@@ -340,24 +340,3 @@ export function domGetAllUniqueGametypesAndMaps(){
 
     return {gametypeIds, mapIds}
 }
-
-
-/**
- * Will mark any gametype or map as ctf if there is any ctf data for the match target
- */
-export function domSetGametypesMapsAsBDOM(){
-
-    const {gametypeIds: gametypes, mapIds: maps} = domGetAllUniqueGametypesAndMaps();
-
-    if(gametypes.length > 0){
-        const gametypeQuery = "UPDATE nstats_gametypes SET b_dom=1 WHERE id IN(?)";
-
-        simpleQuery(gametypeQuery, [gametypes]);
-    }
-
-    if(maps.length > 0){
-        const mapQuery = "UPDATE nstats_maps SET b_dom=1 WHERE id IN(?)";
-
-        simpleQuery(mapQuery, [maps]);
-    }
-}

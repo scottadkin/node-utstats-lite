@@ -1121,27 +1121,6 @@ export function ctfGetAllUniqueGametypesAndMaps(){
 }
 
 
-/**
- * Will mark any gametype or map as ctf if there is any ctf data for the match target
- */
-export function ctfSetGametypesMapsAsBCTF(){
-
-    const {gametypeIds: gametypes, mapIds: maps} = ctfGetAllUniqueGametypesAndMaps();
-
-    if(gametypes.length > 0){
-        const gametypeQuery = "UPDATE nstats_gametypes SET b_ctf=1 WHERE id IN(?)";
-
-        simpleQuery(gametypeQuery, [gametypes]);
-    }
-
-    if(maps.length > 0){
-        const mapQuery = "UPDATE nstats_maps SET b_ctf=1 WHERE id IN(?)";
-
-        simpleQuery(mapQuery, [maps]);
-    }
-}
-
-
 export function ctfGetAllPlayerIdsInSeason(seasonId){
 
     seasonId = parseInt(seasonId);

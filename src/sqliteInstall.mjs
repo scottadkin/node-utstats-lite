@@ -11,10 +11,11 @@ import { createDefaultLogsFolderSettings} from "./logsfoldersettings.mjs";
 import { fixDuplicatePlayerProfiles, installPlayerSettings, playersRecalculateAllTotals } from "./players.mjs";
 import { weaponsRecalculateAllMapTotals } from "./weapons.mjs";
 import { ctfRecalculateAllPlayerTotals } from "./ctf.mjs";
-import { setAllBGametypeFlags } from "./matches.mjs";
 import { getAllSeasonIds, insertSeasonsSettings, updateSeasonUniqueCombinations, updateUniqueMatchCominationsPlayerCount } from "./seasons.mjs";
 import { bSkipInstallCTFLeagueRefresh } from "../config.mjs";
 import pkg from "../package.json" with {"type": "json"};
+import { mapsFlagAllAsGametypes } from "./maps.mjs";
+import { gametypesFlagAs } from "./gametypes.mjs";
 
 
 const rankingsTableQuery = `CREATE TABLE IF NOT EXISTS nstats_rankings (
@@ -1830,9 +1831,10 @@ export function sqliteInstall(bOnlyCreateTables){
         new Message(`Calculating player ctf totals`, "note");
         ctfRecalculateAllPlayerTotals(true);
         
-        //2.9.0
+        //2.10.0 preview 9
         new Message(`Marking Gametypes And Maps as BCTF or BDOM`, "note");
-        setAllBGametypeFlags();
+        mapsFlagAllAsGametypes(true);
+        gametypesFlagAs(true);
 
         //2.10.0 preview 5
         checkUniqueSeasonsMatchCombinations();

@@ -16,6 +16,7 @@ import { rankingsRecalculateAll } from "./src/rankings.mjs";
 import { weaponsRecalculateAllMapTotals, weaponsRecalculateAllPlayerTotals } from "./src/weapons.mjs";
 import { ctfRecalculateAllPlayerTotals } from "./src/ctf.mjs";
 import { mapsFlagAllAsGametypes } from "./src/maps.mjs";
+import { gametypesFlagAs } from "./src/gametypes.mjs";
 
 new Message('Node UTStats Lite Importer module started.','note');
 
@@ -470,6 +471,7 @@ async function startImport(){
 
             //2.10.0 preview 9, do it here instead of once per log
             mapsFlagAllAsGametypes(true);
+            gametypesFlagAs(true);
 
             //2.10.0 preview 9, do it here instead of once per log
             new Message(`Recalculating Player CTF totals`,"note");
