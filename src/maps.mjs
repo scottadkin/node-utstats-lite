@@ -1196,3 +1196,50 @@ export function sanitizeMapsReq(req, pageSettings){
 
     return {nameSearch, page, perPage, displayMode, order, sortBy}
 }
+
+export function mapsResetAllGametypeFlags(){
+    simpleQuery("UPDATE nstats_maps SET b_ctf=0,b_dom=0,b_as=0,b_mh=0");
+}
+
+
+function flagMapsAsCTF(){
+
+    simpleQuery(`UPDATE nstats_maps SET b_ctf=1 WHERE id IN(SELECT DISTINCT map_id FROM nstats_match_ctf)`);
+
+}
+
+function flagMapsAsDOM(){
+
+    simpleQuery(`UPDATE nstats_maps SET b_dom=1 WHERE id IN(SELECT DISTINCT map_id FROM nstats_match_dom)`);
+}
+
+/**
+ * Check every map played and flag them as CTF, or DOM
+ */
+export function mapsFlagAllAsGametypes(bSkipTransaction){
+
+
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
+
+    try{
+
+        mapsResetAllGametypeFlags();
+
+        flagMapsAsCTF();
+        flagMapsAsDOM();
+
+
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
+    }catch(err){
+
+        console.trace(err);
+
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
+    }
+}

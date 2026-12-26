@@ -107,13 +107,4 @@ export class Gametype{
         this.name = `${this.name} (Instagib)`;
     }
 
-
-    setBCTF(){
-
-        gametypeSetBGametype("ctf", this.id, true);
-    }
-
-    setBDom(){
-        gametypeSetBGametype("dom", this.id, true);
-    }
 }

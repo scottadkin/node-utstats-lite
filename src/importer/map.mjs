@@ -34,16 +34,4 @@ export class Map{
         this.id = updateMap(this.name);
     }
 
-
-
-    setBCTF(){
-
-        mapSetBGametype("ctf", this.id, true)
-    }
-
-    setBDom(){
-
-        mapSetBGametype("dom", this.id, true);
-    }
-
 }

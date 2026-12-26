@@ -296,11 +296,6 @@ export class MatchParser{
 
         }
       
-
-
-        //set map and gametypes as bCTF or BDom
-        this.flagObjectsAsGametype();
-
         //this.players.debugListAllPlayers();
     }
 
@@ -676,19 +671,5 @@ export class MatchParser{
     }
 
     
-
-    flagObjectsAsGametype(){
-
-        if(this.ctf.bMatchCTF){
-            this.map.setBCTF();
-            this.gametype.setBCTF();
-        }
-
-        if(this.dom.bAnyData){
-
-            this.map.setBDom();
-            this.gametype.setBDom();
-        }
-    }
 }
 
