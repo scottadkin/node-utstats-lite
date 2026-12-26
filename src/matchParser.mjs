@@ -152,6 +152,7 @@ export class MatchParser{
 
         this.players.setCountries();
 
+
         this.players.matchEnded(this.matchStart, this.matchEnd);
 
         const totalPlayers = this.players.getTotalUniquePlayers(this.totalTeams);

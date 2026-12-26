@@ -38,16 +38,10 @@
 
 }
 
-.admin-cat-wrapper{
-
-
-
-}
 
 .admin-cat-box{
-    margin-bottom: var(--margin-10);
-    
-	
+    margin-bottom: var(--margin-5);
+    border:1px solid var(--border-color-1);
 }
 
 .admin-cat-box:hover .admin-cat-info{
@@ -56,15 +50,16 @@
 }
 
 .admin-cat-title{
-	padding:var(--padding-5);
-	font-size:var(--font-size-90);
+	padding:var(--padding-3);
+    padding-left:var(--padding-5);
+	font-size:var(--font-size-80);
 	font-weight:500;
 	background-color: var(--bg-header-color);
 
 }
 
 .admin-cat-info{
-	font-size:var(--font-size-75);
+	font-size:var(--font-size-70);
 	padding:var(--padding-5);
 	line-height:1.6em;
     background-color:var(--bg-color-mid);

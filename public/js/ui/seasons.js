@@ -365,19 +365,24 @@ class SeasonPage{
             list.push([`End Date `, UIB(toDateString(this.basicInfo.end_date ?? new Date(Date.now()), TIME_ZONE, true))]);
         }
 
-        infoContent.push(
+        if(this.seasonObjectTotals !== null){
 
-            
-            
-
-            UIUnorderedList([
-                ...list,
+            list.push(
                 [`Matches Played `, UIB(this.seasonObjectTotals.matches)],
                 [`Players `, UIB(this.seasonObjectTotals.total_players)],
                 [`First Match `, UIB(toDateString(this.seasonObjectTotals.first_match, TIME_ZONE, true))],
                 [`Latest Match `, UIB(toDateString(this.seasonObjectTotals.last_match, TIME_ZONE, true))],
-            ])
+            );
+        }else{
+            list.push([
+                "No matches have been imported yet."
+            ]);
+        }
 
+        infoContent.push(
+            UIUnorderedList([
+                ...list,
+            ])
         );
 
 
@@ -397,7 +402,7 @@ class SeasonPage{
 
         const displayMode = this.pageSettings["Recent Matches Display Mode"];
 
-        if(this.recentMatches.data.total === 0) return;
+        if(this.recentMatches.total === 0) return;
 
         const wrapper = UIDiv();
         wrapper.id = "home-recent-matches";
@@ -503,6 +508,7 @@ class SeasonPage{
             rows.push(createObjectStatRow(g, urlBase));
         }
 
+        if(rows.length === 0) return;
 
         new UIHeader(wrapper, title, headerId);
         new TESTUITable(wrapper, tableOptions, rows);
@@ -511,6 +517,8 @@ class SeasonPage{
     }
 
     createMapsList(){
+
+        if(this.objectStats.maps.length === 0) return;
 
         const wrapper = UIDiv();
 
@@ -656,6 +664,7 @@ class SeasonPage{
 
     createWeaponTotals(){
 
+        if(this.weaponTotals.length === 0) return;
         const wrapper = UIDiv();
         UIHeader(wrapper, "Weapon Totals", "weapon-totals");
         
