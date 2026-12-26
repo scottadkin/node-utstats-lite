@@ -2636,7 +2636,14 @@ function getPlayerInfoByMatchRowIds(matchPlayerRowIds){
     return result.map((r) =>{ return r.player_id});
 }
 
-function getMatchesInfoByPlayerMatchRowIds(matchPlayerRowIds, newPlayerId){
+/**
+ * 
+ * @param {*} matchPlayerRowIds 
+ * @param {*} newPlayerId 
+ * @param {Boolean} bSkipSeasons set to true to allow install.mjs to upgrade from 2.9 to 2.10
+ * @returns 
+ */
+function getMatchesInfoByPlayerMatchRowIds(matchPlayerRowIds, newPlayerId, bSkipSeasons){
 
     if(matchPlayerRowIds.length === 0) return [];
 
@@ -2645,7 +2652,7 @@ function getMatchesInfoByPlayerMatchRowIds(matchPlayerRowIds, newPlayerId){
     const query = `SELECT 
     nstats_match_players.match_id,
     nstats_match_players.player_id,
-    nstats_matches.season_id, 
+    ${(!bSkipSeasons) ? "nstats_matches.season_id," : ""} 
     nstats_matches.gametype_id, 
     nstats_matches.map_id,
     nstats_players.name as player_name 
@@ -2784,7 +2791,7 @@ function insertRenameHistory(data, renameType, newName){
     bulkInsert(query, insertVars);
 }
 
-export function renamePlayerByMatchHistory(playerName, matchPlayerRowIds, bCreatePlayerIfNotExist, renameType){
+export function renamePlayerByMatchHistory(playerName, matchPlayerRowIds, bCreatePlayerIfNotExist, renameType, bSkipRecalculateTotals){
 
     if(matchPlayerRowIds.length === 0) return;
 
@@ -2810,20 +2817,23 @@ export function renamePlayerByMatchHistory(playerName, matchPlayerRowIds, bCreat
     }
 
 
-    const matchesInfo = getMatchesInfoByPlayerMatchRowIds(matchPlayerRowIds, playerInfo.id);
+    const matchesInfo = getMatchesInfoByPlayerMatchRowIds(matchPlayerRowIds, playerInfo.id, true);
 
     changePlayerIdInMatchesData(matchesInfo, playerInfo.id);
 
-    if(matchesInfo.uniquePlayers.indexOf(playerInfo.id) === -1){
-        matchesInfo.uniquePlayers.push(playerInfo.id);
+    if(!bSkipRecalculateTotals){
+
+        if(matchesInfo.uniquePlayers.indexOf(playerInfo.id) === -1){
+            matchesInfo.uniquePlayers.push(playerInfo.id);
+        }
+
+        recalculatePlayerTotals(matchesInfo.uniquePlayers);
+
+        //lazy way until write variant for all seasons with player ids
+        rankingsRecalculateAll();
+
+        ctfLeagueRefreshAllLeagueTables();
     }
-
-    recalculatePlayerTotals(matchesInfo.uniquePlayers);
-
-    //lazy way until write variant for all seasons with player ids
-    rankingsRecalculateAll();
-
-    ctfLeagueRefreshAllLeagueTables();
 
 
     insertRenameHistory(matchesInfo.data, renameType, playerName);
@@ -2965,8 +2975,8 @@ export function fixDuplicatePlayerProfiles(){
             const pId = playerData.duplicateIds[i];
             const matchRowIds = getPlayerMatchRowIds(pId);
 
-            renamePlayerByMatchHistory(playerName, matchRowIds, false, "Duplicate Profile Merge");
-            adminDeletePlayer(pId)
+            renamePlayerByMatchHistory(playerName, matchRowIds, false, "Duplicate Profile Merge", true);
+            adminDeletePlayer(pId);
         }
   
     }

@@ -645,7 +645,7 @@ export default class AdminJSONManager{
 
                 if(renameType === undefined) throw new Error(`renameType is argument is missing`);
 
-                renamePlayerByMatchHistory(name, rowIds, bCreatePlayer, renameType);
+                renamePlayerByMatchHistory(name, rowIds, bCreatePlayer, renameType, false);
 
 
                 return this.res.json({"message": "passed"});
