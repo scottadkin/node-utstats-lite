@@ -182,6 +182,7 @@ const playerCTFTotalsCreateQuery = `CREATE TABLE IF NOT EXISTS nstats_player_tot
 const playerTotalsCreateQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals (     
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     player_id INTEGER NOT NULL,
+    season_id INTEGER NOT NULL DEFAULT 0,
     gametype_id INTEGER NOT NULL,
     map_id INTEGER NOT NULL,
     last_active TEXT NOT NULL,
@@ -269,15 +270,16 @@ const playerTotalsCreateQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals
     epm_item_pads REAL NOT NULL,
     epm_item_invis REAL NOT NULL,
     epm_item_shp REAL NOT NULL,
-    epm_dom_caps REAL NOT NULL,
-    season_id INTEGER NOT NULL DEFAULT 0
+    epm_dom_caps REAL NOT NULL
 ) STRICT`;
 
 
 const playerWeaponTotalsCreateQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals_weapons (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     player_id INTEGER NOT NULL,
+    season_id INTEGER NOT NULL,
     gametype_id INTEGER NOT NULL,
+    map_id INTEGER NOT NULL,
     weapon_id INTEGER NOT NULL,
     total_matches INTEGER NOT NULL,
     kills INTEGER NOT NULL,
@@ -285,7 +287,6 @@ const playerWeaponTotalsCreateQuery = `CREATE TABLE IF NOT EXISTS nstats_player_
     suicides INTEGER NOT NULL,
     team_kills INTEGER NOT NULL,
     eff REAL NOT NULL,
-    map_id INTEGER NOT NULL,
     max_kills INTEGER NOT NULL,
     max_deaths INTEGER NOT NULL,
     max_suicides INTEGER NOT NULL,
@@ -298,12 +299,13 @@ const playerWeaponTotalsCreateQuery = `CREATE TABLE IF NOT EXISTS nstats_player_
     epm_kills REAL NOT NULL,
     epm_deaths REAL NOT NULL,
     epm_suicides REAL NOT NULL,
-    epm_team_kills REAL NOT NULL,
-    season_id INTEGER NOT NULL
+    epm_team_kills REAL NOT NULL
 ) STRICT`;
 
 const createMapWeaponTotalsQuery = `CREATE TABLE IF NOT EXISTS nstats_map_weapon_totals (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id INTEGER PRIMARY KEY AUTOINCREMENT, 
+    season_id INTEGER NOT NULL DEFAULT 0,
+    gametype_id INTEGER NOT NULL,
     map_id INTEGER NOT NULL,
     total_matches INTEGER NOT NULL,
     total_playtime REAL NOT NULL,
@@ -316,12 +318,10 @@ const createMapWeaponTotalsQuery = `CREATE TABLE IF NOT EXISTS nstats_map_weapon
     deaths_per_min REAL NOT NULL,
     team_kills_per_min REAL NOT NULL,
     suicides_per_min REAL NOT NULL,
-    gametype_id INTEGER NOT NULL,
     max_kills INTEGER NOT NULL,
     max_deaths INTEGER NOT NULL,
     max_suicides INTEGER NOT NULL,
     max_team_kills INTEGER NOT NULL,
-    season_id INTEGER NOT NULL DEFAULT 0,
     avg_kills REAL NOT NULL DEFAULT 0,
     avg_deaths REAL NOT NULL DEFAULT 0,
     avg_suicides REAL NOT NULL DEFAULT 0,
@@ -339,6 +339,7 @@ const createMapWeaponTotalsQuery = `CREATE TABLE IF NOT EXISTS nstats_map_weapon
 const createPlayerCTFLeagueQuery = `CREATE TABLE IF NOT EXISTS nstats_player_ctf_league (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     player_id INTEGER NOT NULL,
+    season_id INTEGER NOT NULL DEFAULT 0,
     gametype_id INTEGER NOT NULL,
     map_id INTEGER NOT NULL,
     first_match TEXT NOT NULL,
@@ -353,7 +354,6 @@ const createPlayerCTFLeagueQuery = `CREATE TABLE IF NOT EXISTS nstats_player_ctf
     cap_against INTEGER NOT NULL,
     cap_offset INTEGER NOT NULL,
     points INTEGER NOT NULL,
-    season_id INTEGER NOT NULL DEFAULT 0,
     player_caps INTEGER NOT NULL,
     player_assists INTEGER NOT NULL,
     player_flag_kills INTEGER NOT NULL,
@@ -364,16 +364,16 @@ const createPlayerCTFLeagueQuery = `CREATE TABLE IF NOT EXISTS nstats_player_ctf
 const createPlayerWeaponDamageTotals = `CREATE TABLE IF NOT EXISTS nstats_player_totals_weapon_damage (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     player_id INTEGER NOT NULL,
-    total_matches INTEGER NOT NULL,
-    total_playtime REAL NOT NULL,
+    season_id INTEGER NOT NULL DEFAULT 0,
     gametype_id INTEGER NOT NULL,
     map_id INTEGER NOT NULL,
     weapon_id INTEGER NOT NULL,
+    total_matches INTEGER NOT NULL,
+    total_playtime REAL NOT NULL, 
     damage INTEGER NOT NULL,
     max_damage INTEGER NOT NULL,
     avg_damage REAL NOT NULL,
-    damage_per_minute REAL NOT NULL,
-    season_id INTEGER NOT NULL DEFAULT 0
+    damage_per_minute REAL NOT NULL
 ) STRICT`;
 
 const INSTALL_QUERIES = [

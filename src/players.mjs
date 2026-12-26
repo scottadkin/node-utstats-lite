@@ -644,6 +644,7 @@ function testCreateTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
 
     return `SELECT NULL as id,
     player_id,
+    ${(bGroupSeasons) ? "season_id" : "0 as season_id"},
     ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
     ${(bGroupMaps) ? "map_id" : "0 as map_id"},
     MAX(last_active) as last_active,
@@ -741,8 +742,7 @@ function testCreateTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
     SUM(item_pads) * 1.0 / ${minutes} as epm_item_pads,
     SUM(item_invis) * 1.0 / ${minutes} as epm_item_invis,
     SUM(item_shp) * 1.0 / ${minutes} as epm_item_shp,
-    SUM(dom_caps) * 1.0 / ${minutes} as epm_dom_caps,
-    ${(bGroupSeasons) ? "season_id" : "0 as season_id"}
+    SUM(dom_caps) * 1.0 / ${minutes} as epm_dom_caps
 
 
 

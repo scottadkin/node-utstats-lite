@@ -542,6 +542,7 @@ function createCalculateTotalQuery(bGroupSeasons, bGroupGametypes, bGroupMaps, m
 
     return `
     SELECT player_id,
+    ${(bGroupSeasons) ? "season_id" : "0 as season_id"},
     ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
     ${(bGroupMaps) ? "map_id" : "0 as map_id"},
     MIN(date) as first_match,
@@ -556,7 +557,6 @@ function createCalculateTotalQuery(bGroupSeasons, bGroupGametypes, bGroupMaps, m
     SUM(cap_against) as cap_against,
     ${capOffset} as cap_offset,
     SUM(points) as points,
-    ${(bGroupSeasons) ? "season_id" : "0 as season_id"},
     SUM(flag_cap) as player_caps,
     SUM(flag_assist) as player_assists,
     SUM(flag_kill) as player_flag_kills,
@@ -667,11 +667,11 @@ export function ctfLeagueRecalculateSeasonAllTables(seasonId, ctfLeagueSettings)
     --all time
  
     INSERT INTO nstats_player_ctf_league(
-        player_id,gametype_id,map_id,
+        player_id,season_id,gametype_id,map_id,
         first_match,last_match,playtime,
         total_matches,wins,draws,losses,
         winrate,cap_for,cap_against,
-        cap_offset,points,season_id, player_caps,  player_assists, player_flag_kills, player_returns, player_covers
+        cap_offset,points, player_caps,  player_assists, player_flag_kills, player_returns, player_covers
     )
     ${createCalculateTotalQuery(seasonId !== 0, false, false, restrictions.maxMatches)}
      --maps

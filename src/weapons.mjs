@@ -540,6 +540,8 @@ function createMapTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
 
     return `SELECT 
     NULL as id,
+    ${(bGroupSeasons) ? "season_id" : "0 as season_id"},
+    ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
     ${(bGroupMaps) ? "map_id" : "0 as map_id"},
     COUNT(*) as total_matches,
     SUM(playtime) as total_playtime,
@@ -552,12 +554,10 @@ function createMapTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
     COALESCE(SUM(deaths) / ${minutes}, 0) as deaths_per_min,
     COALESCE(SUM(team_kills) / ${minutes}, 0) as team_kills_per_min,
     COALESCE(SUM(suicides) / ${minutes}, 0) as suicides_per_min,
-    ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
     MAX(max_kills) as max_kills,
     MAX(max_deaths) as max_deaths,
     MAX(max_suicides) as max_suicides,
     MAX(max_team_kills) as max_team_kills,
-    ${(bGroupSeasons) ? "season_id" : "0 as season_id"},
     COALESCE(SUM(kills) * 1.0 / NULLIF(SUM(total_players),0),0) as avg_kills,
     COALESCE(SUM(deaths) * 1.0 / NULLIF(SUM(total_players),0),0) as avg_deaths,
     COALESCE(SUM(suicides) * 1.0 / NULLIF(SUM(total_players),0),0) as avg_suicides,
@@ -658,7 +658,9 @@ function createPlayerWeaponsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
     
     return `
         SELECT NULL as id,player_id,
+        ${(bGroupSeasons) ? "season_id" : "0 as season_id"},
         ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
+        ${(bGroupMaps) ? "map_id" : "0 as map_id"},
         weapon_id,
         SUM(total_matches) as total_matches,
         SUM(kills) as kills,
@@ -672,7 +674,6 @@ function createPlayerWeaponsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
                 SUM(team_kills)
                 , 0)
         , 0) * 100 as eff,
-        ${(bGroupMaps) ? "map_id" : "0 as map_id"},
         MAX(max_kills) as max_kills,
         MAX(max_deaths) as max_deaths,
         MAX(max_suicides) as max_suicides,
@@ -685,8 +686,7 @@ function createPlayerWeaponsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
         COALESCE(SUM(kills) * 1.0 / ${minutes}, 0) as epm_kills,
         COALESCE(SUM(deaths) * 1.0 / ${minutes}, 0) as epm_deaths,
         COALESCE(SUM(suicides) * 1.0 / ${minutes}, 0) as epm_suicides,
-        COALESCE(SUM(team_kills) * 1.0 / ${minutes}, 0) as epm_team_kills,
-        ${(bGroupSeasons) ? "season_id" : "0 as season_id"}
+        COALESCE(SUM(team_kills) * 1.0 / ${minutes}, 0) as epm_team_kills
         FROM player_totals
         ${where}
         GROUP BY 

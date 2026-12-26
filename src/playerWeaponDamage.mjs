@@ -100,7 +100,7 @@ export function updatePlayerWeaponDamageTotals(playerIds, seasonId){
     WHERE mwd.player_id IN (?)
     GROUP BY mwd.player_id,mwd.gametype_id,mwd.map_id,mwd.weapon_id)
     
-    INSERT INTO nstats_player_totals_weapon_damage(id,player_id,total_matches,total_playtime,gametype_id,map_id,weapon_id,damage,max_damage,avg_damage,damage_per_minute,season_id) 
+    INSERT INTO nstats_player_totals_weapon_damage
 
     ${createTotalUnionQuery(false, true, true)}
     UNION ALL ${createTotalUnionQuery(false, false, true)}
@@ -144,16 +144,16 @@ function createTotalUnionQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
     return `
     SELECT NULL as id,
     player_id,
-    ${totalMatches} as total_matches,
-    SUM(total_playtime) as total_playtime,
+    ${(bGroupSeasons) ? "season_id" : "0 as season_id"},
     ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
     ${(bGroupMaps) ? "map_id" : "0 as map_id"},
     weapon_id,
+    ${totalMatches} as total_matches,
+    SUM(total_playtime) as total_playtime,
     ${totalDamage} as damage,
     MAX(max_damage) as max_damage,
     ${totalDamage} * 1.0 / ${totalMatches} as avg_damage,
-    COALESCE(${totalDamage} * 1.0 / NULLIF(${minutes},0), 0) as damage_per_minute,
-    ${(bGroupSeasons) ? "season_id" : "0 as season_id"}
+    COALESCE(${totalDamage} * 1.0 / NULLIF(${minutes},0), 0) as damage_per_minute
     FROM pt
     GROUP BY player_id,weapon_id
     ${(bGroupSeasons) ? ",season_id" : ""}
