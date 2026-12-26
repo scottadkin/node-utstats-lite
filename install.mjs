@@ -66,6 +66,7 @@ const playerTotalsDamageTableQuery = `CREATE TABLE IF NOT EXISTS nstats_player_t
 const playerTotalsMaxQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals_max (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     player_id INTEGER NOT NULL,
+    season_id INTEGER NOT NULL DEFAULT 0,
     gametype_id INTEGER NOT NULL,
     map_id INTEGER NOT NULL,
     max_playtime REAL NOT NULL,
@@ -95,7 +96,6 @@ const playerTotalsMaxQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals_ma
     max_item_invis INTEGER NOT NULL,
     max_item_shp INTEGER NOT NULL,
     max_dom_caps INTEGER NOT NULL,
-    season_id INTEGER NOT NULL DEFAULT 0,
     CONSTRAINT fk_player_totals_max_psgm
     FOREIGN KEY(player_id,season_id, gametype_id, map_id)
     REFERENCES nstats_player_totals(player_id,season_id, gametype_id, map_id)
@@ -105,13 +105,17 @@ const playerTotalsMaxQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals_ma
 const playerCTFTotalsCreateQuery = `CREATE TABLE IF NOT EXISTS nstats_player_totals_ctf (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     player_id INTEGER NOT NULL,
+    season_id INTEGER NOT NULL DEFAULT 0,
     gametype_id INTEGER NOT NULL,
     map_id INTEGER NOT NULL,
     total_matches INTEGER NOT NULL,
+    playtime REAL NOT NULL,
     flag_taken INTEGER NOT NULL,
     max_flag_taken INTEGER NOT NULL,
     flag_pickup INTEGER NOT NULL,
     max_flag_pickup INTEGER NOT NULL,
+    flag_held INTEGER NOT NULL DEFAULT 0,
+    max_flag_held INTEGER NOT NULL DEFAULT 0,
     flag_drop INTEGER NOT NULL,
     max_flag_drop INTEGER NOT NULL,
     flag_assist INTEGER NOT NULL,
@@ -136,6 +140,7 @@ const playerCTFTotalsCreateQuery = `CREATE TABLE IF NOT EXISTS nstats_player_tot
     max_flag_return_save INTEGER NOT NULL,
     avg_flag_taken REAL NOT NULL,
     avg_flag_pickup REAL NOT NULL,
+    avg_flag_held REAL NOT NULL DEFAULT 0,
     avg_flag_drop REAL NOT NULL,
     avg_flag_assist REAL NOT NULL,
     avg_flag_cover REAL NOT NULL,
@@ -147,9 +152,9 @@ const playerCTFTotalsCreateQuery = `CREATE TABLE IF NOT EXISTS nstats_player_tot
     avg_flag_return_mid REAL NOT NULL,
     avg_flag_return_enemy_base REAL NOT NULL,
     avg_flag_return_save REAL NOT NULL,
-    playtime REAL NOT NULL,
     epm_flag_taken REAL NOT NULL,
     epm_flag_pickup REAL NOT NULL,
+    epm_flag_held REAL NOT NULL DEFAULT 0,
     epm_flag_drop REAL NOT NULL,
     epm_flag_assist REAL NOT NULL,
     epm_flag_cover REAL NOT NULL,
@@ -161,16 +166,15 @@ const playerCTFTotalsCreateQuery = `CREATE TABLE IF NOT EXISTS nstats_player_tot
     epm_flag_return_mid REAL NOT NULL,
     epm_flag_return_enemy_base REAL NOT NULL,
     epm_flag_return_save REAL NOT NULL,
-    season_id INTEGER NOT NULL DEFAULT 0,
     carry_time REAL NOT NULL DEFAULT 0,
     min_carry_time REAL NOT NULL DEFAULT 0,
     avg_carry_time REAL NOT NULL DEFAULT 0,
     avg_carry_time_single REAL NOT NULL DEFAULT 0,
-    max_carry_time REAL NOT NULL DEFAULT 0,
-    flag_held INTEGER NOT NULL DEFAULT 0,
-    max_flag_held INTEGER NOT NULL DEFAULT 0,
-    avg_flag_held REAL NOT NULL DEFAULT 0,
-    epm_flag_held REAL NOT NULL DEFAULT 0
+    max_carry_time REAL NOT NULL DEFAULT 0
+    
+    
+    
+    
     
 ) STRICT`;
 
@@ -1492,6 +1496,7 @@ function sqliteInstall(bOnlyCreateTables){
         //2.10.0 prevent error when upgrading from 2.9.0 to 2.10.0
         simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS npt_sgmp_idx ON nstats_player_totals(season_id,gametype_id,map_id,player_id)`);
         simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS psgmw_idx ON nstats_player_totals_weapons(player_id, season_id, gametype_id, map_id, weapon_id)`);
+        simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS ptpwd_idx ON nstats_totals_player_weapon_damage(player_id, season_id, gametype_id, map_id, weapon_id)`);
         simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS nptc_sgmp_idx ON nstats_player_totals_ctf(season_id, gametype_id, map_id, player_id)`);
         simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_max_sgmp ON nstats_player_totals_max(season_id,gametype_id,map_id,player_id)`);
         simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS mgsw_idx ON nstats_map_weapon_totals(map_id,season_id,gametype_id,weapon_id)`);

@@ -962,6 +962,7 @@ function createPlayerMaxUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
     return `SELECT
         NULL as id,
         player_id,
+        ${(bGroupSeasons) ? "season_id" : "0 as season_id"},
         ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id"},
         ${(bGroupMaps) ? "map_id" : "0 as map_id"},
         MAX(max_playtime) as max_playtime,
@@ -990,8 +991,7 @@ function createPlayerMaxUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
         MAX(max_item_pads) as max_item_pads,
         MAX(max_item_invis) as max_item_invis,
         MAX(max_item_shp) as max_item_shp,
-        MAX(max_dom_caps) as max_dom_caps,
-        ${(bGroupSeasons) ? "season_id" : "0 as season_id"}
+        MAX(max_dom_caps) as max_dom_caps
         FROM player_max
         ${where}
         GROUP BY player_id

@@ -1243,13 +1243,17 @@ function createPlayerTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
     if(where !== "") where = `WHERE ${where}`;
 
     return `SELECT NULL as id, player_id, 
+    ${(bGroupSeasons) ? "season_id" : "0 as season_id"}, 
     ${(bGroupGametypes) ? "gametype_id" : "0 as gametype_id" }, 
     ${(bGroupMaps) ? "map_id" : "0 as map_id" }, 
     SUM(total_matches) as total_matches, 
+    SUM(total_playtime) as total_playtime, 
     SUM(flag_taken) as flag_taken, 
     MAX(max_flag_taken) as max_flag_taken, 
     SUM(flag_pickup) as flag_pickup,
     MAX(max_flag_pickup) as max_flag_pickup,
+    SUM(flag_held) as flag_held, 
+    MAX(max_flag_held) as max_flag_held, 
     SUM(flag_drop) as flag_drop,
     MAX(max_flag_drop) as max_flag_drop,
     SUM(flag_assist) as flag_assist,
@@ -1274,6 +1278,7 @@ function createPlayerTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
     MAX(max_flag_return_save) as max_flag_return_save,
     SUM(flag_taken) * 1.0 / ${totalMatches} as avg_flag_taken, 
     SUM(flag_pickup) * 1.0 / ${totalMatches} as avg_flag_pickup, 
+    SUM(flag_held) / ${totalMatches} as avg_flag_held,
     SUM(flag_drop) * 1.0 / ${totalMatches} as avg_flag_drop, 
     SUM(flag_assist) * 1.0 / ${totalMatches} as avg_flag_assist, 
     SUM(flag_cover) * 1.0 / ${totalMatches} as avg_flag_cover, 
@@ -1285,9 +1290,9 @@ function createPlayerTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
     SUM(flag_return_mid) * 1.0 / ${totalMatches} as avg_flag_return_mid, 
     SUM(flag_return_enemy_base) * 1.0 / ${totalMatches} as avg_flag_return_enemy_base, 
     SUM(flag_return_save) * 1.0 / ${totalMatches} as avg_flag_return_save, 
-    SUM(total_playtime) as total_playtime, 
     SUM(flag_taken) * 1.0 / ${minutes} as epm_flag_taken, 
     SUM(flag_pickup) * 1.0 / ${minutes} as epm_flag_pickup, 
+    SUM(flag_held) / ${minutes} as epm_flag_held,
     SUM(flag_drop) * 1.0 / ${minutes} as epm_flag_drop, 
     SUM(flag_assist) * 1.0 / ${minutes} as epm_flag_assist, 
     SUM(flag_cover) * 1.0 / ${minutes} as epm_flag_cover, 
@@ -1299,17 +1304,12 @@ function createPlayerTotalsUnion(bGroupSeasons, bGroupGametypes, bGroupMaps){
     SUM(flag_return_mid) * 1.0 / ${minutes} as epm_flag_return_mid, 
     SUM(flag_return_enemy_base) * 1.0 / ${minutes} as epm_flag_return_enemy_base, 
     SUM(flag_return_save) * 1.0 / ${minutes} as epm_flag_return_save, 
-    ${(bGroupSeasons) ? "season_id" : "0 as season_id"}, 
     SUM(flag_carry_time) as carry_time, 
     MIN(flag_carry_time_min) as min_carry_time, 
     SUM(flag_carry_time) / ${totalMatches} as avg_carry_time, 
     COALESCE(SUM(flag_carry_time) / NULLIF(SUM(flag_held), 0), 0) as avg_carry_time_single, 
-    MAX(flag_carry_time_max) as max_carry_time, 
-    SUM(flag_held) as flag_held, 
-    MAX(max_flag_held) as max_flag_held, 
-    SUM(flag_held) / ${totalMatches} as avg_flag_held, 
-    SUM(flag_held) / ${minutes} as epm_flag_held
-    
+    MAX(flag_carry_time_max) as max_carry_time
+
     FROM player_totals
     ${where}
     GROUP BY player_id${(bGroupSeasons) ? ",season_id" : ""}

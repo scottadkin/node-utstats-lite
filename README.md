@@ -10,11 +10,11 @@ You can also use the classic utstats mutators instead and use an optional mutato
 
 # Requirements 
 - Node.js 24.15 or later.
-- MYSQL Server (Version 2.5.1 or lower, or to use the mysqltosqlite tool)
 
 ## Upgrade Restrictions
 - Versions 1.0.0 -> 1.8.x are compatible with each other.(Next.js Website MYSQL).
 - Versions 2.0.0 -> 2.x.x are compatible with each other.(Express.js Website MYSQL/SQLite)
+- Mysql was dropped from support for 2.10.0.
 
 # Installing The Website
 - Extract the contents of the archive into a folder.

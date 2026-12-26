@@ -108,8 +108,6 @@ export function updatePlayerWeaponDamageTotals(playerIds, seasonId){
     UNION ALL ${createTotalUnionQuery(false, false, false)}
 
     ${seasonUnions}
-
-    
     
     ON CONFLICT(player_id,season_id,gametype_id,map_id,weapon_id) DO
     UPDATE SET 
