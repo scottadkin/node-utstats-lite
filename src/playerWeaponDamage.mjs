@@ -141,6 +141,14 @@ function createTotalUnionQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
     const totalMatches = `SUM(total_matches)`;
     const minutes = `(SUM(total_playtime) / 60)`
 
+
+    let where = ``;
+
+    //bGroupSeasons = false creates this data for us
+    if(bGroupSeasons){
+        where = `WHERE season_id!=0`;
+    }
+
     return `
     SELECT NULL as id,
     player_id,
@@ -155,6 +163,7 @@ function createTotalUnionQuery(bGroupSeasons, bGroupGametypes, bGroupMaps){
     ${totalDamage} * 1.0 / ${totalMatches} as avg_damage,
     COALESCE(${totalDamage} * 1.0 / NULLIF(${minutes},0), 0) as damage_per_minute
     FROM pt
+    ${where}
     GROUP BY player_id,weapon_id
     ${(bGroupSeasons) ? ",season_id" : ""}
     ${(bGroupGametypes) ? ",gametype_id" : ""}
