@@ -37,7 +37,7 @@ export function getMatchWeaponDamage(matchId){
 
 export function getPlayerWeaponDamageTotals(playerId, seasonId){
 
-    const dT = `nstats_totals_player_weapon_damage`;
+    const dT = `nstats_player_totals_weapon_damage`;
     const wT = `nstats_weapons`;
     const gT = `nstats_gametypes`;
     const mT = `nstats_maps`;
@@ -100,7 +100,7 @@ export function updatePlayerWeaponDamageTotals(playerIds, seasonId){
     WHERE mwd.player_id IN (?)
     GROUP BY mwd.player_id,mwd.gametype_id,mwd.map_id,mwd.weapon_id)
     
-    INSERT INTO nstats_totals_player_weapon_damage(id,player_id,total_matches,total_playtime,gametype_id,map_id,weapon_id,damage,max_damage,avg_damage,damage_per_minute,season_id) 
+    INSERT INTO nstats_player_totals_weapon_damage(id,player_id,total_matches,total_playtime,gametype_id,map_id,weapon_id,damage,max_damage,avg_damage,damage_per_minute,season_id) 
 
     ${createTotalUnionQuery(false, true, true)}
     UNION ALL ${createTotalUnionQuery(false, false, true)}
@@ -128,7 +128,7 @@ export function updatePlayerWeaponDamageTotals(playerIds, seasonId){
 
 function deletePlayerTotals(seasonId){
 
-    const query = `DELETE FROM nstats_totals_player_weapon_damage WHERE season_id=?`;
+    const query = `DELETE FROM nstats_player_totals_weapon_damage WHERE season_id=?`;
 
     simpleQuery(query, [seasonId]);
 }
@@ -192,7 +192,7 @@ function calculateSeasonTotals(seasonId){
     const query = `
     ${createTotalsCTE(seasonId)}
     --season all time
-    INSERT INTO nstats_totals_player_weapon_damage ${createTotalUnionQuery(true, false, false)}
+    INSERT INTO nstats_player_totals_weapon_damage ${createTotalUnionQuery(true, false, false)}
     --season gametypes
     UNION ALL ${createTotalUnionQuery(true, true, false)}
     --season maps
@@ -219,36 +219,55 @@ export function playerWeaponDamageRecalculateSeasonTotals(seasonId){
 
 export function playerWeaponDamageDeleteAll(){
 
-    simpleQuery(`DELETE FROM nstats_totals_player_weapon_damage`);
+    simpleQuery(`DELETE FROM nstats_player_totals_weapon_damage`);
     //reset auto increment 
-    simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_totals_player_weapon_damage'`);
+    simpleQuery(`DELETE FROM SQLITE_SEQUENCE WHERE name='nstats_player_totals_weapon_damage'`);
 }
 
-export function playerWeaponDamageRecalculateAll(){
+export function playerWeaponDamageRecalculateAll(bSkipTransaction){
 
 
-    playerWeaponDamageDeleteAll();
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
 
-    const query = `${createTotalsCTE(null)}
-    --season all time
-    INSERT INTO nstats_totals_player_weapon_damage  ${createTotalUnionQuery(true, false, false)}
-    --season gametypes
-    UNION ALL ${createTotalUnionQuery(true, true, false)}
-    --season maps
-    UNION ALL ${createTotalUnionQuery(true, false, true)}
-    --season gametype + maps
-    UNION ALL ${createTotalUnionQuery(true, true, true)}
+    try{
 
-    -- alltime
-    UNION ALL ${createTotalUnionQuery(false, false, false)}
-    -- alltime maps
-    UNION ALL ${createTotalUnionQuery(false, false, true)}
-    --alltime gametypes
-    UNION ALL ${createTotalUnionQuery(false, true, false)}
-    --alltime gametypes + maps
-    UNION ALL ${createTotalUnionQuery(false, true, true)}`;
+        playerWeaponDamageDeleteAll();
 
-    simpleQuery(query);
+        const query = `${createTotalsCTE(null)}
+        --season all time
+        INSERT INTO nstats_player_totals_weapon_damage  ${createTotalUnionQuery(true, false, false)}
+        --season gametypes
+        UNION ALL ${createTotalUnionQuery(true, true, false)}
+        --season maps
+        UNION ALL ${createTotalUnionQuery(true, false, true)}
+        --season gametype + maps
+        UNION ALL ${createTotalUnionQuery(true, true, true)}
+
+        -- alltime
+        UNION ALL ${createTotalUnionQuery(false, false, false)}
+        -- alltime maps
+        UNION ALL ${createTotalUnionQuery(false, false, true)}
+        --alltime gametypes
+        UNION ALL ${createTotalUnionQuery(false, true, false)}
+        --alltime gametypes + maps
+        UNION ALL ${createTotalUnionQuery(false, true, true)}`;
+
+        simpleQuery(query);
+
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
+
+    }catch(err){
+
+        console.trace(err);
+
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
+    }
     
 }
 

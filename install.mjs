@@ -16,6 +16,7 @@ import { bSkipInstallCTFLeagueRefresh } from "./config.mjs";
 import pkg from "./package.json" with {"type": "json"};
 import { mapsFlagAllAsGametypes } from "./src/maps.mjs";
 import { gametypesFlagAs } from "./src/gametypes.mjs";
+import { playerWeaponDamageRecalculateAll } from "./src/playerWeaponDamage.mjs";
 
 
 const rankingsTableQuery = `CREATE TABLE IF NOT EXISTS nstats_rankings (
@@ -360,7 +361,7 @@ const createPlayerCTFLeagueQuery = `CREATE TABLE IF NOT EXISTS nstats_player_ctf
     player_covers INTEGER NOT NULL
     ) STRICT`;
 
-const createPlayerWeaponDamageTotals = `CREATE TABLE IF NOT EXISTS nstats_totals_player_weapon_damage (
+const createPlayerWeaponDamageTotals = `CREATE TABLE IF NOT EXISTS nstats_player_totals_weapon_damage (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     player_id INTEGER NOT NULL,
     total_matches INTEGER NOT NULL,
@@ -376,18 +377,10 @@ const createPlayerWeaponDamageTotals = `CREATE TABLE IF NOT EXISTS nstats_totals
 ) STRICT`;
 
 const INSTALL_QUERIES = [
-    `CREATE TABLE IF NOT EXISTS nstats_pending_updates (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        match_id INTEGER NOT NULL,
-        season_id INTEGER NOT NULL,
-        server_id INTEGER NOT NULL,
-        gametype_id INTEGER NOT NULL,
-        map_id INTEGER NOT NULL,
-        b_ctf INTEGER NOT NULL DEFAULT 0,
-        b_dom INTEGER NOT NULL DEFAULT 0,
-        b_mh INTEGER NOT NULL DEFAULT 0,
-        b_as INTEGER NOT NULL DEFAULT 0
-    ) STRICT`,  
+    `DROP TABLE IF EXISTS nstats_pending_updates`,
+    //renamed to nstats_player_totals_weapon_damage
+    `DROP TABLE IF EXISTS nstats_totals_player_weapon_damage`,
+
     `CREATE TABLE IF NOT EXISTS nstats_sessions(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         session_id TEXT NOT NULL,
@@ -1420,7 +1413,7 @@ function updatePlayerMatchCTFTable(){
 
 function updatePlayerWeaponDamageTotalsTable(){
 
-    simpleQuery("DROP TABLE nstats_totals_player_weapon_damage");
+    simpleQuery("DROP TABLE IF EXISTS nstats_player_totals_weapon_damage");
     simpleQuery(createPlayerWeaponDamageTotals);
 }
 
@@ -1496,7 +1489,7 @@ function sqliteInstall(bOnlyCreateTables){
         //2.10.0 prevent error when upgrading from 2.9.0 to 2.10.0
         simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS npt_sgmp_idx ON nstats_player_totals(season_id,gametype_id,map_id,player_id)`);
         simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS psgmw_idx ON nstats_player_totals_weapons(player_id, season_id, gametype_id, map_id, weapon_id)`);
-        simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS ptpwd_idx ON nstats_totals_player_weapon_damage(player_id, season_id, gametype_id, map_id, weapon_id)`);
+        simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS ptpwd_idx ON nstats_player_totals_weapon_damage(player_id, season_id, gametype_id, map_id, weapon_id)`);
         simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS nptc_sgmp_idx ON nstats_player_totals_ctf(season_id, gametype_id, map_id, player_id)`);
         simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS nstats_totals_max_sgmp ON nstats_player_totals_max(season_id,gametype_id,map_id,player_id)`);
         simpleQuery(`CREATE UNIQUE INDEX IF NOT EXISTS mgsw_idx ON nstats_map_weapon_totals(map_id,season_id,gametype_id,weapon_id)`);
@@ -1537,6 +1530,7 @@ function sqliteInstall(bOnlyCreateTables){
 
         new Message(`Calculating player ctf totals`, "note");
         ctfRecalculateAllPlayerTotals(true);
+        playerWeaponDamageRecalculateAll(true);
         
         //2.10.0 preview 9
         new Message(`Marking Gametypes And Maps as BCTF or BDOM`, "note");

@@ -1039,7 +1039,7 @@ function deleteAllPlayerSeasonData(seasonId){
         "nstats_player_totals_max", 
         "nstats_player_totals_weapons", 
         "nstats_player_totals_ctf",
-        "nstats_totals_player_weapon_damage",
+        "nstats_player_totals_weapon_damage",
         "nstats_player_ctf_league",
         "nstats_rankings",
         "nstats_player_totals",
@@ -1098,22 +1098,7 @@ function recalculateSeasonPlayerTotals(seasonId){
     weaponsUpdatePlayerTotals(null, seasonId)
 
     playerWeaponDamageRecalculateSeasonTotals(seasonId);
-    /*
-    TODO:
-    X nstats_player_totals
-    X nstats_player_totals_max
-    X nstats_player_totals_weapons
-    X nstats_player_totals_ctf
-    X nstats_rankings
-    X nstats_map_weapon_totals
-    X nstats_map_rankings
-    X nstats_player_ctf_league
-    X nstats_totals_player_weapon_damage
-    X nstats_seasons_servers
-    X nstats_seasons_gametypes
-    X nstats_seasons_maps
-    X nstats_seasons_unique_match_combinations
-    */
+
 }
 
 
@@ -1211,7 +1196,7 @@ export function debugCheckForOrphanedData(){
         "nstats_rankings",
         "nstats_map_weapon_totals",
         "nstats_player_ctf_league",
-        "nstats_totals_player_weapon_damage",
+        "nstats_player_totals_weapon_damage",
         "nstats_player_totals_max",
         "nstats_seasons_unique_match_combinations"
     ];
@@ -1429,7 +1414,7 @@ function deleteAllSeasonsData(){
         "nstats_map_weapon_totals",
         "nstats_player_totals",
         "nstats_player_totals_weapons",
-        "nstats_totals_player_weapon_damage",
+        "nstats_player_totals_weapon_damage",
         "nstats_player_totals_ctf",
         "nstats_classic_player_totals_weapon_stats"
 
@@ -1662,7 +1647,7 @@ export function seasonsRecalculateAll(){
         // need to recalculate player damage totals
         
         
-        playerWeaponDamageRecalculateAll();
+        playerWeaponDamageRecalculateAll(true);
 
 
         playersRecalculateAllTotals(true);
