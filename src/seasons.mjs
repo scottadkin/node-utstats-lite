@@ -1511,7 +1511,7 @@ function createAllUMCTotalsQuery(bGroupSeasons, bGroupServers, bGroupGametypes, 
     ${groupBy}`;
 }
 
-function createAllSeasonsUniqueMatchCombinations(){
+export function createAllSeasonsUniqueMatchCombinations(){
 
 
     simpleQuery(`DELETE FROM nstats_seasons_unique_match_combinations`);
