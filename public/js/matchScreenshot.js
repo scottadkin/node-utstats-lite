@@ -1224,7 +1224,9 @@ class MatchScreenshot{
 
     async loadImages(){
 
-        this.bgImage = this.data.basic.mapImage;
+        this.bgImage = `${this.data.basic.fullsize_image}.jpg`;
+
+        
 
         const imageNames = [
             `maps/${this.bgImage}`,

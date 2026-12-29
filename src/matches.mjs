@@ -235,13 +235,19 @@ export async function getRecentMatches(dirtyPage, dirtyPerPage, server, gametype
     let query = `SELECT ${MATCH_TABLE_COLUMNS_VERBOSE},
     nstats_servers.name as server_name,
     nstats_gametypes.name as gametype_name,
-    nstats_maps.name as map_name,
+    maps.name as map_name,
+    maps.fullsize_image,
+    maps.thumb_image,
+    maps.b_found_full,
+    maps.b_partial_full,
+    maps.b_found_thumb,
+    maps.b_partial_thumb,
     nstats_players.name as solo_winner_name,
     nstats_players.country as solo_winner_country 
     FROM nstats_matches 
     LEFT JOIN nstats_servers ON nstats_servers.id = nstats_matches.server_id
     LEFT JOIN nstats_gametypes ON nstats_gametypes.id = nstats_matches.gametype_id
-    LEFT JOIN nstats_maps ON nstats_maps.id = nstats_matches.map_id
+    LEFT JOIN nstats_maps AS maps ON maps.id = nstats_matches.map_id
     LEFT JOIN nstats_players ON nstats_players.id = nstats_matches.solo_winner
     ${where} ORDER BY nstats_matches.date DESC, nstats_matches.id DESC LIMIT ?, ?`;
 
@@ -262,12 +268,18 @@ export async function getMatch(id){
     const query = `SELECT ${MATCH_TABLE_COLUMNS_VERBOSE},
     nstats_servers.name as server_name,
     nstats_gametypes.name as gametype_name,
-    nstats_maps.name as map_name,
-    nstats_players.name as player_name 
+    maps.name as map_name,
+    nstats_players.name as player_name,
+    maps.fullsize_image,
+    maps.thumb_image,
+    maps.b_found_full,
+    maps.b_partial_full,
+    maps.b_found_thumb,
+    maps.b_partial_thumb 
     FROM nstats_matches
     LEFT JOIN nstats_servers ON nstats_servers.id = nstats_matches.server_id
     LEFT JOIN nstats_gametypes ON nstats_gametypes.id = nstats_matches.gametype_id
-    LEFT JOIN nstats_maps ON nstats_maps.id = nstats_matches.map_id
+    LEFT JOIN nstats_maps as maps ON maps.id = nstats_matches.map_id
     LEFT JOIN nstats_players ON nstats_players.id = nstats_matches.solo_winner
      WHERE nstats_matches.id=?`;
 
@@ -278,10 +290,6 @@ export async function getMatch(id){
     result[0].dateString = convertTimestamp(result[0].date, true, false, true);
 
     const data = result[0];
-
-    const mapImages = await getMapImages([data.map_name]);
-
-    data.mapImage = Object.values(mapImages)[0].fullSize;
 
     return data;
 }

@@ -454,13 +454,13 @@ export async function getMostPlayedMaps(limit){
 
     const result = simpleQuery(query, [limit]);
 
-    const images = await getMapImages(result.map(r => r.name.toLowerCase()));
+    //const images = await getMapImages(result.map(r => r.name.toLowerCase()));
 
-    for(let i = 0; i < result.length; i++){
+    /*for(let i = 0; i < result.length; i++){
 
         const r = result[i];
         r.image = images[r.name.toLowerCase()];
-    }
+    }*/
 
     return result;
 }
@@ -1152,7 +1152,7 @@ export async function searchMaps(name, dirtyPage, dirtyPerPage, sortBy, order, s
     result = seasonMapsSearch(seasonId, name, start, perPage, sortBy, order);
   
 
-    const images = new Set(result.map((r) => { return {"name": r.name, "image_name": r.image_name}}));
+    /*const images = new Set(result.map((r) => { return {"name": r.name, "image_name": r.image_name}}));
 
     const a = performance.now();
     const mapImages = await getMapImages([...images]);
@@ -1165,7 +1165,7 @@ export async function searchMaps(name, dirtyPage, dirtyPerPage, sortBy, order, s
 
         const r = result[i];
         r.image = mapImages?.[r.name.toLowerCase()] ?? "default.jpg";
-    }
+    }*/
 
     const totalMatches = getTotalPossibleMatches(name, seasonId);
 
@@ -1328,15 +1328,6 @@ export async function setMatchResultsMapImages(result, overrideColumnName){
         }else{
             r.image_name = "default";
         }
-
-    }
-
-    const mapImages = await getMapImages([...mapNames]);
-
-    for(let i = 0; i < result.length; i++){
-
-        const r = result[i];
-        r.image = mapImages[r.image_name];
 
     }
 }

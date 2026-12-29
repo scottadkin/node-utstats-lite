@@ -1108,43 +1108,16 @@ class UIMinMatchesSelect{
  */
 function getMapThumbOrFullSize(data){
 
-    if(data.image === undefined){
-        throw new Error(`data must have a property called image`);
+    const dir = `/images/maps/`;
+
+    if(data.b_found_thumb || data.b_partial_thumb){
+        return `${dir}thumbs/${data.thumb_image}.jpg`;
     }
 
-    const requiredKeys = [
-        "fullSize", "thumb", "bFoundFullSize", 
-        "bFoundThumb", "bPartialThumb", "bPartialFullSize"
-    ];
-
-    const keys = Object.keys(data.image);
-
-    for(let i = 0; i < requiredKeys.length; i++){
-
-        if(keys.indexOf(requiredKeys[i]) === -1){
-            throw new Error(`data.image requires a key named ${requiredKeys[i]} for getMapThumbOrFullSize`);
-        }
+    if(data.b_found_full || data.b_partial_full){
+        return `${dir}${data.fullsize_image}.jpg`;
     }
 
-    if(data.image.bFoundThumb){
-
-        return `/images/maps/thumbs/${data.image.thumb}`;
-
-
-    }else{
-
-        if(data.image.bPartialThumb && !data.image.bFoundFullSize){
-
-            return `/images/maps/thumbs/${data.image.thumb}`;
-
-        }else if(!data.image.bPartialThumb && data.image.bFoundFullSize){
-            return `/images/maps/${data.image.fullSize}`;
-
-        }else if(!data.image.bPartialThumb && !data.image.bFoundFullSize){
-
-            return `/images/maps/thumbs/${data.image.fullSize}`;
-        }
-    }
 
     return `/images/maps/default.jpg`;
 }
