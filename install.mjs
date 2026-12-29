@@ -14,7 +14,7 @@ import { ctfRecalculateAllPlayerTotals } from "./src/ctf.mjs";
 import { insertSeasonsSettings, seasonsCalculateUniqueMatchCombinations, updateUniqueMatchCominationsPlayerCount } from "./src/seasons.mjs";
 import { bSkipInstallCTFLeagueRefresh } from "./config.mjs";
 import pkg from "./package.json" with {"type": "json"};
-import { mapsCreateImagesTable, mapsFlagAllAsGametypes } from "./src/maps.mjs";
+import { mapsCreateImagesTable, mapsFlagAllAsGametypes, mapsSetAllMapImages } from "./src/maps.mjs";
 import { gametypesFlagAs } from "./src/gametypes.mjs";
 import { playerWeaponDamageRecalculateAll } from "./src/playerWeaponDamage.mjs";
 
@@ -1567,7 +1567,9 @@ function sqliteInstall(bOnlyCreateTables){
 
         mapsCreateImagesTable(true);
 
+        //need to set imageName for all existing maps
         addImageNameColumnToMapsTable();
+        mapsSetAllMapImages(true);
 
         if(!fs.existsSync("./salt.mjs")){
 

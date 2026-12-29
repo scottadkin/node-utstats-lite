@@ -328,7 +328,9 @@ export function getAllNames(bReturnArray, bIgnoreAny){
     const result = simpleQuery(`SELECT id,name FROM nstats_maps ORDER BY name ASC`);
 
     if(bReturnArray){
-        result.unshift({"id": 0, "name": "All"});
+        if(!bIgnoreAny){
+            result.unshift({"id": 0, "name": "All"});
+        }
         return result;
     }
 
@@ -1286,6 +1288,7 @@ export async function mapsCreateImagesTable(bSkipTransaction){
     const thumbs = await getImageStatsFromFileList(thumbsDir, thumbsFiles);
 
     try{
+
         simpleQuery(`DELETE FROM nstats_maps_images`);
 
         const query = `INSERT INTO nstats_maps_images VALUES(NULL,?,?,?,datetime(?, 'unixepoch'))`;
@@ -1333,4 +1336,38 @@ export function getAllMapImagesTest(){
     const query = `SELECT * FROM nstats_maps_images`;
 
     return simpleQuery(query);
+}
+
+/**
+ * Update all the image_name columns in nstats_maps
+ */
+export function mapsSetAllMapImages(bSkipTransaction){
+
+    if(!bSkipTransaction){
+        simpleQuery("BEING TRANSACTION");
+    }
+
+    try{
+
+        const maps = getAllNames(true, true);
+
+        for(let i = 0; i < maps.length; i++){
+
+            const m = maps[i];
+
+            const imageName = getMapImageName(m.name);
+            simpleQuery(`UPDATE nstats_maps SET image_name=? WHERE id=?`, [imageName, m.id]);
+        }
+
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
+
+    }catch(err){
+        console.trace(err);
+
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
+    }
 }
