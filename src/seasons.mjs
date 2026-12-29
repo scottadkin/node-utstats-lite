@@ -2,7 +2,7 @@
 import { ctfLeagueRecalculateSeasonAllTables, getLeagueSiteSettings} from "./ctfLeague.mjs";
 import { bulkUpdate, simpleQuery, sqlInsertOnDuplicateUpdate, sqliteDeleteTable, sqliteGetAllTableNamesWithColumnName } from "./database.mjs";
 import {  getMonthName, sanitizePagePerPage } from "./generic.mjs";
-import { getMapImages, setMatchResultsMapImages } from "./maps.mjs";
+import { setMatchResultsMapImages } from "./maps.mjs";
 import { playersRecalculateAllTotals } from "./players.mjs";
 import { playerWeaponDamageRecalculateAll, playerWeaponDamageRecalculateSeasonTotals } from "./playerWeaponDamage.mjs";
 import { rankingsRecalculateAll, rankingsRecalculateSeason } from "./rankings.mjs";
@@ -213,33 +213,19 @@ export async function seasonsGetMostPlayedMaps(seasonId, maxMaps){
     SUM(${mT}.playtime) as total_playtime,
     MIN(${mT}.first_match) as first_match,
     MAX(${mT}.last_match) as last_match,
-    nstats_maps.name
+    maps.name,
+    maps.b_found_full,
+    maps.b_partial_full,
+    maps.b_found_thumb,
+    maps.b_partial_thumb,
+    maps.fullsize_image,
+    maps.thumb_image,
+    maps.image_name 
     FROM ${mT} 
-    LEFT JOIN nstats_maps ON nstats_maps.id = ${mT}.map_id
+    INNER JOIN nstats_maps as maps ON maps.id = ${mT}.map_id
      WHERE ${mT}.season_id=? GROUP BY ${mT}.map_id ORDER BY total_matches DESC LIMIT ?`;
 
-    const result =  simpleQuery(query, [seasonId, maxMaps]);
-
-    const mapNames = [];
-
-    for(let i = 0; i < result.length; i++){
-
-        const r = result[i];
-        if(r.name !== null){
-            mapNames.push(r.name);
-        }
-    }
-    
-    const mapImages = await getMapImages(mapNames);
-
-    for(let i = 0; i < result.length; i++){
-
-        const r = result[i];
-        r.image = mapImages[r.name.toLowerCase()];
-    }
-    
-
-    return result;
+    return simpleQuery(query, [seasonId, maxMaps]);
 }
 
 export function getAllSeasonsMostPlayedMaps(seasonIds, maxMaps){
@@ -705,7 +691,8 @@ export function calculateSeasonStats(seasonId){
 
 function getSeasonObjectStats(seasonId, maxServers, maxGametypes, maxMaps){
 
-
+    //yes 0 as column is lazy...
+    
     const serversQuery = `SELECT * FROM(
      SELECT 
         ${seasonId} as season_id,
@@ -716,7 +703,14 @@ function getSeasonObjectStats(seasonId, maxServers, maxGametypes, maxMaps){
         umc.playtime,
         umc.first_match, 
         umc.last_match,
-        umc.total_players 
+        umc.total_players,
+        0 as b_found_full,
+        0 as b_partial_full,
+        0 as b_found_thumb,
+        0 as b_partial_thumb,
+        0 as fullsize_image,
+        0 as thumb_image,
+        0 as image_name     
         FROM nstats_seasons_unique_match_combinations as umc 
         LEFT JOIN nstats_servers ON umc.server_id=nstats_servers.id
         WHERE umc.season_id=? AND umc.server_id!=0 AND umc.gametype_id=0 AND umc.map_id=0 
@@ -733,7 +727,14 @@ function getSeasonObjectStats(seasonId, maxServers, maxGametypes, maxMaps){
     umc.playtime,
     umc.first_match, 
     umc.last_match,
-    umc.total_players  
+    umc.total_players,
+    0 as b_found_full,
+    0 as b_partial_full,
+    0 as b_found_thumb,
+    0 as b_partial_thumb,
+    0 as fullsize_image,
+    0 as thumb_image,
+    0 as image_name     
     FROM nstats_seasons_unique_match_combinations as umc
     LEFT JOIN nstats_gametypes ON umc.gametype_id=nstats_gametypes.id
     
@@ -745,14 +746,21 @@ function getSeasonObjectStats(seasonId, maxServers, maxGametypes, maxMaps){
         ${seasonId} as season_id,
     'map' as type,
     umc.map_id as target_id,
-    COALESCE(nstats_maps.name, 'Not Found') as name,
+    COALESCE(maps.name, 'Not Found') as name,
     umc.matches,
     umc.playtime,
     umc.first_match, 
     umc.last_match,
-    umc.total_players  
+    umc.total_players,
+    maps.b_found_full,
+    maps.b_partial_full,
+    maps.b_found_thumb,
+    maps.b_partial_thumb,
+    maps.fullsize_image,
+    maps.thumb_image,
+    maps.image_name   
     FROM nstats_seasons_unique_match_combinations as umc
-    LEFT JOIN nstats_maps ON umc.map_id=nstats_maps.id
+    LEFT JOIN nstats_maps as maps ON umc.map_id=maps.id
     
     WHERE umc.season_id=? AND umc.server_id=0 AND umc.gametype_id=0 AND umc.map_id!=0 
     ORDER BY umc.playtime DESC LIMIT ?)
@@ -801,7 +809,7 @@ export async function getSeasonBasicObjectStats(seasonId, maxServers, maxGametyp
         mapNames.push(maps[i].name);
     }
 
-    await setMatchResultsMapImages(maps, "name");
+    //await setMatchResultsMapImages(maps, "name");
 
     return {servers, gametypes, maps}
 }

@@ -226,216 +226,6 @@ function getPartialNameMatchImage(images, targetName, bSkipStripExt){
 
 
 
-export async function getMapImages(maps){
-
-    if(maps.length === 0) return {};
-
-
-    const query = `SELECT * FROM nstats_maps_images WHERE name IN (?)`;
-    const names = maps.map((m) =>{ return m.image_name});
-
-    const result = simpleQuery(query, [names]);
-
-    const foundImages = {};
-
-    for(let i = 0; i < result.length; i++){
-
-        const {name, type} = result[i];
-
-        if(foundImages[name] === undefined){
-
-            foundImages[name] = {
-                "bFoundFullSize": false,
-                "bFoundThumb": false
-            };
-        }
-
-        const img = foundImages[name];
-
-        if(!img.bFoundFullSize && type === 0){
-
-            img.bFoundFullSize = true;
-
-        }else if(!img.bFoundThumb && type === 1){
-
-            img.bFoundThumb = true;
-        }
-    }
-
-
-
-    for(let i = 0; i < maps.length; i++){
-
-        const m = maps[i];
-
-        let targetImageFile = "default.jpg";
-        let targetThumbFile = "default.jpg";
-        let bFoundFullSize = false;
-        let bFoundThumb = false;
-        let bPartialFullSize = false;
-        let bPartialThumb = false;
-
-
-        if(foundImages[m.image_name] !== undefined){
-
-            const img = foundImages[m.image_name];
-            
-            if(img.bFoundFullSize){
-                img.fullSize = `${m.image_name}.jpg`;
-            }else{
-                img.fullSize = targetImageFile;
-            }
-
-            if(img.bFoundThumb){
-                img.thumb = `${m.image_name}.jpg`;
-            }else{
-                img.thumb = targetThumbFile;
-            }
-            
-            
-            continue
-        }
-
-        if(foundImages[m.image_name] === undefined){
-
-            foundImages[m.image_name] = {
-                "fullSize": targetImageFile, 
-                "thumb": targetThumbFile, 
-                bFoundFullSize, bFoundThumb, bPartialFullSize, bPartialThumb
-            };
-        }
-
-        
-    }
-
-    /*
-    const images = {};
-
-
-   // const [fullSize, thumbs] = await Promise.all([readdir("./public/images/maps/"), readdir("./public/images/maps/thumbs/")]);
-
-    const {fullSize, thumbs} = getAllMapImages();
-
-    console.log("fullSize");
-    console.log(fullSize);
-
-    for(let i = 0; i < maps.length; i++){
-
-        const m = maps[i];
-
-       // images[m.name.toLowerCase()] = m.image_name;
-        const imageName = m.image_name;
-        const name = m.name.toLowerCase();
-
-         let bFoundFullSize = false;
-        let bFoundThumb = false;
-        let bPartialFullSize = false;
-        let bPartialThumb = false;
-
-        const currentTarget = `${imageName}.jpg`;
-        console.log(currentTarget);
-        const fullSizeIndex = fullSize.indexOf(currentTarget);
-        const thumbsIndex = thumbs.indexOf(currentTarget);
-
-        let targetImageFile = "default.jpg";
-        let targetThumbFile = "default.jpg";
-
-        if(fullSizeIndex !== -1){
-            targetImageFile = currentTarget;
-            bFoundFullSize = true;
-        }
-
-        if(thumbsIndex !== -1){
-            targetThumbFile = currentTarget;
-            bFoundThumb = true;
-        }
-
-        
-        if(fullSizeIndex === -1){
-
-            const partial = getPartialNameMatchImage(fullSize, currentTarget);
-
-            if(partial !== null){
-                targetImageFile = partial;
-                bPartialFullSize = true;
-            }
-        }
-
-        if(thumbsIndex === -1){
-            const partial = getPartialNameMatchImage(thumbs, currentTarget);
-
-            if(partial !== null){
-                targetThumbFile = partial;
-                bPartialThumb = true;
-            }
-        }
-
-        //bFoundFullsize and bFoundThumb just incase mapname is really "default"
-        images[name] = {
-            "fullSize": targetImageFile, 
-            "thumb": targetThumbFile, 
-            bFoundFullSize, bFoundThumb, bPartialFullSize, bPartialThumb
-        };
-    }
-
-
-    /*for(const [name, imageName] of Object.entries(namesToImageNames)){
-
-        let bFoundFullSize = false;
-        let bFoundThumb = false;
-        let bPartialFullSize = false;
-        let bPartialThumb = false;
-
-        const currentTarget = `${imageName}.jpg`;
-        const fullSizeIndex = fullSize.indexOf(currentTarget);
-        const thumbsIndex = thumbs.indexOf(currentTarget);
-
-        let targetImageFile = "default.jpg";
-        let targetThumbFile = "default.jpg";
-
-        if(fullSizeIndex !== -1){
-            targetImageFile = currentTarget;
-            bFoundFullSize = true;
-        }
-
-        if(thumbsIndex !== -1){
-            targetThumbFile = currentTarget;
-            bFoundThumb = true;
-        }
-
-        
-        if(fullSizeIndex === -1){
-
-            const partial = getPartialNameMatchImage(fullSize, currentTarget);
-
-            if(partial !== null){
-                targetImageFile = partial;
-                bPartialFullSize = true;
-            }
-        }
-
-        if(thumbsIndex === -1){
-            const partial = getPartialNameMatchImage(thumbs, currentTarget);
-
-            if(partial !== null){
-                targetThumbFile = partial;
-                bPartialThumb = true;
-            }
-        }
-
-        //bFoundFullsize and bFoundThumb just incase mapname is really "default"
-        images[name] = {
-            "fullSize": targetImageFile, 
-            "thumb": targetThumbFile, 
-            bFoundFullSize, bFoundThumb, bPartialFullSize, bPartialThumb
-        };
-    }
-    
-    return images;*/
-}
-
-
-
 export function deleteMap(mapId){
 
     const query = `DELETE FROM nstats_maps WHERE id=?`;
@@ -590,15 +380,11 @@ function getFirstMatches(mapIds){
 
 export async function getFullImageList(){
 
-    const query = `SELECT name FROM nstats_maps ORDER BY name ASC`;
+    const query = `SELECT * FROM nstats_maps ORDER BY name ASC`;
 
-    const result = simpleQuery(query);
+    return simpleQuery(query);
 
-    const names = result.map((r) =>{
-        return r.name;
-    });
 
-    return await getMapImages(names);
 
 }
 
@@ -1147,27 +933,7 @@ export async function searchMaps(name, dirtyPage, dirtyPerPage, sortBy, order, s
 
     if(order !== "ASC" && order !== "DESC") order = "ASC";
 
-
-    let result = [];
-    
-
-    result = seasonMapsSearch(seasonId, name, start, perPage, sortBy, order);
-  
-
-    /*const images = new Set(result.map((r) => { return {"name": r.name, "image_name": r.image_name}}));
-
-    const a = performance.now();
-    const mapImages = await getMapImages([...images]);
-
-    const b = performance.now();
-
-    console.log((b - a) * 0.001);
-
-    for(let i = 0; i < result.length; i++){
-
-        const r = result[i];
-        r.image = mapImages?.[r.name.toLowerCase()] ?? "default.jpg";
-    }*/
+    let result = seasonMapsSearch(seasonId, name, start, perPage, sortBy, order);
 
     const totalMatches = getTotalPossibleMatches(name, seasonId);
 

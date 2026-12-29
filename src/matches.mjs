@@ -2,7 +2,6 @@ import {simpleQuery, sqlInsertReturnRowId, sqliteGetAllTableNamesWithColumnName}
 import {getMapNames, getNameById, setMatchResultsMapImages} from "./maps.mjs";
 import { getGametypeNames } from "./gametypes.mjs";
 import { getAllNames, getServerNames } from "./servers.mjs";
-import { getMapImages } from "./maps.mjs";
 import { 
     getPlayersById, getBasicPlayerInfo, getPlayerNamesByIds, 
     getPlayerIdsInMatch, playersUpdateTotals,
@@ -102,31 +101,6 @@ function _getUniqueTypeIds(matches){
         "gametypeIds": [...gametypeIds],
         "mapIds": [...mapIds],
     };
-}
-
-/**
- * Get the names for all serverIds, gametypeIds, mapIds that are in the supplied matches
- */
-function setMatchTypeNames(matches){
-
-    throw new Error(`Don't use setMatchTypeNames use sql joins`);
-    
-    const {mapIds, gametypeIds, serverIds} = _getUniqueTypeIds(matches);
-
-    const mapNames = getMapNames(mapIds);
-    const gametypeNames = getGametypeNames(gametypeIds);
-    const serverNames = getServerNames(serverIds);
-    const mapImages = getMapImages(mapNames);
-
-    for(let i = 0; i < matches.length; i++){
-
-        const m = matches[i];
-        m.server_name = serverNames[m.server_id];
-        m.gametype_name = gametypeNames[m.gametype_id];
-        m.map_name = mapNames[m.map_id];
-        m.image = mapImages[m.map_name.toLowerCase()];
-    }
-
 }
 
 
