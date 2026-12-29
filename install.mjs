@@ -14,7 +14,7 @@ import { ctfRecalculateAllPlayerTotals } from "./src/ctf.mjs";
 import { insertSeasonsSettings, seasonsCalculateUniqueMatchCombinations, updateUniqueMatchCominationsPlayerCount } from "./src/seasons.mjs";
 import { bSkipInstallCTFLeagueRefresh } from "./config.mjs";
 import pkg from "./package.json" with {"type": "json"};
-import { mapsFlagAllAsGametypes } from "./src/maps.mjs";
+import { mapsCreateImagesTable, mapsFlagAllAsGametypes } from "./src/maps.mjs";
 import { gametypesFlagAs } from "./src/gametypes.mjs";
 import { playerWeaponDamageRecalculateAll } from "./src/playerWeaponDamage.mjs";
 
@@ -692,7 +692,8 @@ const INSTALL_QUERIES = [
         b_ctf INTEGER NOT NULL DEFAULT 0,
         b_dom INTEGER NOT NULL DEFAULT 0,
         b_as INTEGER NOT NULL DEFAULT 0,
-        b_mh INTEGER NOT NULL DEFAULT 0
+        b_mh INTEGER NOT NULL DEFAULT 0,
+        image_name TEXT COLLATE NOCASE NOT NULL DEFAULT ''
     ) STRICT`,
 
     `CREATE TABLE IF NOT EXISTS nstats_match_players (     
@@ -1425,6 +1426,12 @@ function updatePlayerWeaponDamageTotalsTable(){
     simpleQuery(createPlayerWeaponDamageTotals);
 }
 
+
+function addImageNameColumnToMapsTable(){
+
+    addColumn("nstats_maps", "image_name", "TEXT COLLATE NOCASE NOT NULL DEFAULT ''");
+}
+
 function sqliteInstall(bOnlyCreateTables){
 
     new Message(`Node UTStats Lite - SQLite Installer Started`,"note");
@@ -1545,7 +1552,7 @@ function sqliteInstall(bOnlyCreateTables){
         mapsFlagAllAsGametypes(true);
         gametypesFlagAs(true);
 
-        //2.10.0 preview release
+        //2.10.0 release
         seasonsCalculateUniqueMatchCombinations(true);
         
         rankingsRecalculateAll(true);
@@ -1557,6 +1564,10 @@ function sqliteInstall(bOnlyCreateTables){
         new Message(`Checking for map image thumbnail settings`, "note");
 
         createThumbnailSettings();
+
+        mapsCreateImagesTable(true);
+
+        addImageNameColumnToMapsTable();
 
         if(!fs.existsSync("./salt.mjs")){
 

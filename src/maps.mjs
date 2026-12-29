@@ -215,9 +215,15 @@ function getPartialNameMatchImage(images, targetName){
     return null;
 }
 
+export function mapsGetImageFromDatabase(){
+    
+}
+
 export async function getMapImages(names){
 
     if(names.length === 0) return {};
+
+    console.log(names);
 
     const images = {};
 
@@ -979,15 +985,7 @@ export async function searchMaps(name, dirtyPage, dirtyPerPage, sortBy, order, s
     result = seasonMapsSearch(seasonId, name, start, perPage, sortBy, order);
   
 
-    const images = new Set();
-
-    for(let i = 0; i < result.length; i++){
-
-        const r = result[i];
-
-        images.add(r.name);
-
-    }
+    const images = new Set(result.map((r) => r.name));
 
     const a = performance.now();
     const mapImages = await getMapImages([...images]);
@@ -1270,53 +1268,69 @@ async function getImageStatsFromFileList(dir, files){
     return data;
 }
 
-export async function mapsCreateImagesTable(){
+export async function mapsCreateImagesTable(bSkipTransaction){
+
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
 
     const fullSizeDir = path.join("public","images", "maps");
     const thumbsDir = path.join("public","images", "maps", "thumbs");
-
 
     const [fullSizeFiles, thumbsFiles] = await Promise.all([
         readdir(fullSizeDir),
         readdir(thumbsDir)
     ]);
-   // const thumbs = await readdir(`/images/maps/thumbs`);
-
-    console.log(fullSizeFiles);
-    console.log(thumbsFiles);
 
     const fullSize = await getImageStatsFromFileList(fullSizeDir, fullSizeFiles);
     const thumbs = await getImageStatsFromFileList(thumbsDir, thumbsFiles);
 
-    console.log(fullSize);
-    console.log(thumbs);
+    try{
+        simpleQuery(`DELETE FROM nstats_maps_images`);
 
-    simpleQuery(`DELETE FROM nstats_maps_images`);
+        const query = `INSERT INTO nstats_maps_images VALUES(NULL,?,?,?,datetime(?, 'unixepoch'))`;
 
-    const query = `INSERT INTO nstats_maps_images VALUES(NULL,?,?,?,datetime(?, 'unixepoch'))`;
+        const fileReg = /^.+\..+$/i;
 
-    const fileReg = /^.+\..+$/i;
+        for(let i = 0; i < fullSize.length; i++){
 
-    for(let i = 0; i < fullSize.length; i++){
+            const f = fullSize[i];
 
-        const f = fullSize[i];
+            if(!fileReg.test(f.name)) continue;
 
-        if(!fileReg.test(f.name)) continue;
+            const vars = [f.name, 0, f.size, f.modified];
 
-        const vars = [f.name, 0, f.size, f.modified];
+            simpleQuery(query,vars);
+        }
 
-        simpleQuery(query,vars);
-    }
+        for(let i = 0; i < thumbs.length; i++){
 
-    for(let i = 0; i < thumbs.length; i++){
+            const f = thumbs[i];
 
-        const f = thumbs[i];
+            if(!fileReg.test(f.name)) continue;
 
-        if(!fileReg.test(f.name)) continue;
+            const vars = [f.name, 1, f.size, f.modified];
 
-        const vars = [f.name, 1, f.size, f.modified];
+            simpleQuery(query,vars);
+        }
 
-        simpleQuery(query,vars);
+        if(!bSkipTransaction){
+            simpleQuery("COMMIT");
+        }
+    }catch(err){
+
+        console.trace(err);
+
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
     }
     
+}
+
+export function getAllMapImagesTest(){
+
+    const query = `SELECT * FROM nstats_maps_images`;
+
+    return simpleQuery(query);
 }
