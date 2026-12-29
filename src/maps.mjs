@@ -223,8 +223,6 @@ export async function getMapImages(names){
 
     if(names.length === 0) return {};
 
-    console.log(names);
-
     const images = {};
 
     const namesToImageNames = {};
@@ -353,29 +351,24 @@ export function getAllNames(bReturnArray, bIgnoreAny){
 
 export async function getAllMapImages(){
 
-    const [fullSize, thumbs] = await Promise.all([
-        readdir("./public/images/maps/"),
-        readdir("./public/images/maps/thumbs/")
-    ])
+    const images = simpleQuery(`SELECT * FROM nstats_maps_images ORDER BY name ASC`);
 
-    const reg = /^.+?\.jpg$/i;
-    const validFullSize = [];
-    const validThumbs = [];
+    const fullSize = [];
+    const thumbs = [];
 
+    for(let i = 0; i < images.length; i++){
 
-    for(let i = 0; i < fullSize.length; i++){
+        const img = images[i];
 
-        const f = fullSize[i];
-        if(reg.test(f)) validFullSize.push(f);
+        if(img.type === 0){
+            fullSize.push(img.name);
+        }else if(img.type === 1){
+            thumbs.push(img.name);
+        }
+
     }
 
-    for(let i = 0; i < thumbs.length; i++){
-   
-        const f = thumbs[i];
-        if(reg.test(f)) validThumbs.push(f);
-    }
-
-    return {"fullSize": validFullSize, "thumbs": validThumbs};
+    return {fullSize, thumbs}
 }
 
 function getLatestMatchId(mapId){
@@ -1011,7 +1004,7 @@ export async function searchMaps(name, dirtyPage, dirtyPerPage, sortBy, order, s
 export function getAllMaps(){
 
     const query = `SELECT m.id,m.name,m.b_ctf,m.b_dom,m.b_as,m.b_mh,
-    uc.last_match,uc.playtime 
+    uc.last_match,uc.playtime,m.image_name 
     FROM nstats_maps as m 
     INNER JOIN nstats_seasons_unique_match_combinations as uc 
     ON uc.map_id = m.id AND uc.season_id=0 AND uc.gametype_id=0 AND uc.map_id!=0 AND uc.server_id=0

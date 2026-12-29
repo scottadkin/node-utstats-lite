@@ -1,7 +1,7 @@
 import { getSessionInfo } from "../authentication.mjs";
 import { getAllFTPSettings, addFTPServer, editFTPServer, deleteFTPServer } from "../ftp.mjs";
 import { updateLogsFolderSettings } from "../logsfoldersettings.mjs";
-import { getAllMaps, getAllMapImages, getAllNames as getAllMapNames, getMapThumbnailSettings, saveThumbnailSettings} from "../maps.mjs";
+import { getAllMaps, getAllMapImages, getAllNames as getAllMapNames, getMapThumbnailSettings, saveThumbnailSettings, mapsCreateImagesTable} from "../maps.mjs";
 import { getMapImageName, stripFileExtension } from "../generic.mjs";
 import { Jimp } from "jimp";
 import { writeFile, rm } from 'node:fs/promises';
@@ -120,12 +120,6 @@ export default class AdminJSONManager{
 
                 const mapList = getAllMaps();
 
-                for(let i = 0; i < mapList.length; i++){
-
-                    const m = mapList[i];
-                    m.targetImage = `${getMapImageName(m.name)}.jpg`;
-                }
-
 
                 const thumbnailSettings = getMapThumbnailSettings();
 
@@ -153,16 +147,16 @@ export default class AdminJSONManager{
 
                 let mapName = this.req.body?.["map-name"] ?? null;
                 if(mapName === null) throw new Error(`No map name found`);
-                mapName = stripFileExtension(mapName);
 
                 const uploadedName = await this.uploadMapScreenshot(fileInfo, mapName);
+                mapsCreateImagesTable(false);
                 return this.res.json({"message": "uploaded", "fileName": uploadedName});
 
             }else if(this.mode === "create-map-thumbnail"){
                 
-                
-
+            
                 await this.createMapThumbnail(this.req.body.targetFile);
+                mapsCreateImagesTable(false);
                 return this.res.json({"message": "done"});
                 
             }else if(this.mode === "save-thumb-settings"){
@@ -731,7 +725,7 @@ export default class AdminJSONManager{
             throw new Error("Filename is an empty string.");
         }
 
-        const settings = await getMapThumbnailSettings();
+        const settings = getMapThumbnailSettings();
 
 
 

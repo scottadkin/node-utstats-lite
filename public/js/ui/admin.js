@@ -907,9 +907,10 @@ class AdminMapsManager{
             targetImage = regResult[1];
         }
 
-        const index = this.mapImages.fullSize.indexOf(targetImage);
+        const index = this.mapImages.fullSize.indexOf(`${targetImage}.jpg`);
 
         if(index !== -1) return "Found";
+
 
         const partial = getPartialNameMatchImage(this.mapImages.fullSize, targetImage);
 
@@ -920,11 +921,14 @@ class AdminMapsManager{
 
     updateMapImages(newImage, dirtyName){
 
+
         if(this.mapImages.fullSize.indexOf(dirtyName) === -1){
             this.mapImages.fullSize.push(dirtyName);
         }
 
-        const statusElem = document.querySelector(`#${stripFileExtension(newImage)}`);
+        newImage = stripFileExtension(newImage);
+
+        const statusElem = document.querySelector(`#${newImage}`);
 
         if(statusElem === null){
             console.warn("Failed to find statusElem");
@@ -935,7 +939,7 @@ class AdminMapsManager{
 
         for(let i = 0; i < test.length; i++){
 
-            const status = this.getImageStatus(`${test[i].id}.jpg`);
+            const status = this.getImageStatus(test[i].id);
 
             let className = "team-red";
 
@@ -1143,7 +1147,8 @@ class AdminMapsManager{
 
             const m = this.mapList[i];
 
-            const imageStatus = this.getImageStatus(m.targetImage);
+
+            const imageStatus = this.getImageStatus(m.image_name);
 
             let statusClass = "team-red";
 
@@ -1158,17 +1163,17 @@ class AdminMapsManager{
                 {"display": m.name, "className": "text-left", "value": m.name.toLowerCase()},
                 {"display": toDateString(m.last_match, TIME_ZONE, true), "className": "date", "value": m.last_match},
                 {"display": toPlaytime(m.playtime), "className": "playtime", "value": m.playtime},
-                {"display": m.targetImage, "value":m.targetImage.toLowerCase()},
+                {"display": `${m.image_name}.jpg`, "value":m.image_name.toLowerCase()},
                 {
                     "display": imageStatus, 
                     "className": `dummy-map-name ${statusClass}`, 
-                    "id": this.sanatizeMapNameForQuerySelector(stripFileExtension(m.targetImage)),
-                    "url": `/images/maps/${m.targetImage}`,
+                    "id": this.sanatizeMapNameForQuerySelector(m.image_name),
+                    "url": `/images/maps/${m.image_name}`,
                     "urlTarget": "_blank",
                     "value": imageStatus
                 },
                 {
-                    "display": this.createUploadForm(m.targetImage),
+                    "display": this.createUploadForm(m.image_name),
                     "value": 0
                 }
             ];
