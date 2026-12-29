@@ -693,7 +693,13 @@ const INSTALL_QUERIES = [
         b_dom INTEGER NOT NULL DEFAULT 0,
         b_as INTEGER NOT NULL DEFAULT 0,
         b_mh INTEGER NOT NULL DEFAULT 0,
-        image_name TEXT COLLATE NOCASE NOT NULL DEFAULT ''
+        image_name TEXT COLLATE NOCASE NOT NULL DEFAULT '',
+        fullsize_image TEXT COLLATE NOCASE NOT NULL DEFAULT 'default.jpg',
+        thumb_image TEXT COLLATE NOCASE NOT NULL DEFAULT 'default.jpg',
+        b_found_full INTEGER NOT NULL DEFAULT 0,
+        b_partial_full INTEGER NOT NULL DEFAULT 0,
+        b_found_thumb INTEGER NOT NULL DEFAULT 0,
+        b_partial_thumb INTEGER NOT NULL DEFAULT 0
     ) STRICT`,
 
     `CREATE TABLE IF NOT EXISTS nstats_match_players (     
@@ -1429,10 +1435,18 @@ function updatePlayerWeaponDamageTotalsTable(){
 
 function addImageNameColumnToMapsTable(){
 
+
     addColumn("nstats_maps", "image_name", "TEXT COLLATE NOCASE NOT NULL DEFAULT ''");
+    addColumn("nstats_maps", "fullsize_image", "TEXT COLLATE NOCASE NOT NULL DEFAULT 'default.jpg'");
+    addColumn("nstats_maps", "thumb_image", "TEXT COLLATE NOCASE NOT NULL DEFAULT 'default.jpg'");
+    addColumn("nstats_maps", "b_found_full", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_maps", "b_partial_full", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_maps", "b_found_thumb", "INTEGER NOT NULL DEFAULT 0");
+    addColumn("nstats_maps", "b_partial_thumb", "INTEGER NOT NULL DEFAULT 0");
+    
 }
 
-function sqliteInstall(bOnlyCreateTables){
+async function sqliteInstall(bOnlyCreateTables){
 
     new Message(`Node UTStats Lite - SQLite Installer Started`,"note");
 
@@ -1565,7 +1579,7 @@ function sqliteInstall(bOnlyCreateTables){
 
         createThumbnailSettings();
 
-        mapsCreateImagesTable(true);
+        await mapsCreateImagesTable(true);
 
         //need to set imageName for all existing maps
         addImageNameColumnToMapsTable();

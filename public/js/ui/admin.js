@@ -909,7 +909,7 @@ class AdminMapsManager{
             targetImage = regResult[1];
         }
 
-        const index = this.mapImages.fullSize.indexOf(`${targetImage}.jpg`);
+        const index = this.mapImages.fullSize.indexOf(targetImage);
 
         if(index !== -1) return "Found";
 
@@ -1149,7 +1149,6 @@ class AdminMapsManager{
 
             const m = this.mapList[i];
 
-
             const imageStatus = this.getImageStatus(m.image_name);
 
             let statusClass = "team-red";
@@ -1163,8 +1162,8 @@ class AdminMapsManager{
             const row = [
 
                 {"display": m.name, "className": "text-left", "value": m.name.toLowerCase()},
-                {"display": toDateString(m.last_match, TIME_ZONE, true), "className": "date", "value": m.last_match},
-                {"display": toPlaytime(m.playtime), "className": "playtime", "value": m.playtime},
+                {"display": toDateString(m.last_match, TIME_ZONE, true), "className": "date tiny-font", "value": m.last_match},
+                {"display": MMSS(m.playtime), "className": "mmss", "value": m.playtime},
                 {"display": `${m.image_name}.jpg`, "value":m.image_name.toLowerCase()},
                 {
                     "display": imageStatus, 

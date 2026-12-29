@@ -456,13 +456,15 @@ tfoot td{
 	font-size:var(--font-size-70);
 }
 
-.tiny-font{
-	font-size:var(--font-size-65);
-}
+
 
 .date, .playtime{
 	font-size:var(--font-size-70);
 	color:var(--font-color-2);
+}
+
+.tiny-font{
+	font-size:var(--font-size-65);
 }
 
 .date a{

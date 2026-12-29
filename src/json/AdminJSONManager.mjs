@@ -123,9 +123,8 @@ export default class AdminJSONManager{
 
                 const thumbnailSettings = getMapThumbnailSettings();
 
-                const mapImages = await getAllMapImages();
+                const mapImages = getAllMapImages();
 
-      
 
                 return this.res.json({mapList, mapImages, thumbnailSettings});
 
