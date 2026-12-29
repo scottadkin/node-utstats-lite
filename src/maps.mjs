@@ -215,7 +215,6 @@ function getPartialNameMatchImage(images, targetName, bSkipStripExt){
 
         }else{
 
-
             if(targetName.indexOf(img) !== -1){
                 return img;
             }
@@ -1184,7 +1183,13 @@ export function getAllMaps(){
     m.b_mh,
     uc.last_match,
     uc.playtime,
-    m.image_name
+    m.image_name,
+    m.fullsize_image,
+    m.thumb_image,
+    m.b_found_full,
+    m.b_partial_full,
+    m.b_found_thumb,
+    m.b_partial_thumb
     FROM nstats_maps as m 
     INNER JOIN nstats_seasons_unique_match_combinations as uc 
     ON uc.map_id = m.id AND uc.season_id=0 AND uc.gametype_id=0 AND uc.map_id!=0 AND uc.server_id=0
@@ -1530,7 +1535,7 @@ export function bThumbnailExist(mapImageName){
 export function mapsSetAllMapImages(bSkipTransaction){
 
     if(!bSkipTransaction){
-        simpleQuery("BEING TRANSACTION");
+        simpleQuery("BEGIN TRANSACTION");
     }
 
     try{
@@ -1538,9 +1543,6 @@ export function mapsSetAllMapImages(bSkipTransaction){
         const maps = getAllNames(true, true);
 
         const {fullSize, thumbs} = getAllMapImages();
-
-        console.log(fullSize);
-        console.log(thumbs);
 
         for(let i = 0; i < maps.length; i++){
 

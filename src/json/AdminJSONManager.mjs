@@ -1,7 +1,7 @@
 import { getSessionInfo } from "../authentication.mjs";
 import { getAllFTPSettings, addFTPServer, editFTPServer, deleteFTPServer } from "../ftp.mjs";
 import { updateLogsFolderSettings } from "../logsfoldersettings.mjs";
-import { getAllMaps, getAllMapImages, getAllNames as getAllMapNames, getMapThumbnailSettings, saveThumbnailSettings, mapsCreateImagesTable} from "../maps.mjs";
+import { getAllMaps, getAllMapImages, getAllNames as getAllMapNames, getMapThumbnailSettings, saveThumbnailSettings, mapsCreateImagesTable, mapsSetAllMapImages} from "../maps.mjs";
 import { getMapImageName, stripFileExtension } from "../generic.mjs";
 import { Jimp } from "jimp";
 import { writeFile, rm } from 'node:fs/promises';
@@ -120,7 +120,6 @@ export default class AdminJSONManager{
 
                 const mapList = getAllMaps();
 
-
                 const thumbnailSettings = getMapThumbnailSettings();
 
                 const mapImages = getAllMapImages();
@@ -149,6 +148,7 @@ export default class AdminJSONManager{
 
                 const uploadedName = await this.uploadMapScreenshot(fileInfo, mapName);
                 await mapsCreateImagesTable(false);
+                mapsSetAllMapImages(false);
                 return this.res.json({"message": "uploaded", "fileName": uploadedName});
 
             }else if(this.mode === "create-map-thumbnail"){
@@ -156,6 +156,7 @@ export default class AdminJSONManager{
             
                 await this.createMapThumbnail(this.req.body.targetFile);
                 await mapsCreateImagesTable(false);
+                mapsSetAllMapImages(false);
                 return this.res.json({"message": "done"});
                 
             }else if(this.mode === "save-thumb-settings"){
@@ -171,6 +172,7 @@ export default class AdminJSONManager{
             }else if(this.mode === "refresh-map-images-table"){
                 
                 await mapsCreateImagesTable(false);
+                mapsSetAllMapImages(false);
 
                 return this.res.json({"message": "passed"});
 
@@ -706,6 +708,7 @@ export default class AdminJSONManager{
             throw new Error(`Filetype must be one of the following: ${validMimes}`);
         }
 
+
         const tmpFile = await Jimp.read(fileInfo.path);
 
         const imageBuffer = await tmpFile.getBuffer("image/jpeg", { "quality": mapScreenshotQuality });
@@ -713,7 +716,7 @@ export default class AdminJSONManager{
         await writeFile(`./public/images/maps/${name}.jpg`, imageBuffer);
         await rm(fileInfo.path);
 
-        await this.createMapThumbnail(`${name}.jpg`);
+        await this.createMapThumbnail(`${name}`);
 
         return `${name}.jpg`;
         //await fart.write("./uploads/test.jpg", "image/jpeg");
@@ -737,14 +740,14 @@ export default class AdminJSONManager{
         const inputDir = `./public/images/maps/`;
         const outputDir = `./public/images/maps/thumbs/`;
 
-        const image = await Jimp.read(`${inputDir}${file}`);
+        const image = await Jimp.read(`${inputDir}${file}.jpg`);
 
 
         await image.resize({"w": parseInt(settings.width.value), "h": parseInt(settings.height.value)});
 
         const buffer = await image.getBuffer("image/jpeg", {"quality": parseInt(settings.quality.value)});
 
-        await writeFile(`${outputDir}${file}`, buffer);
+        await writeFile(`${outputDir}${file}.jpg`, buffer);
  
     }
 }

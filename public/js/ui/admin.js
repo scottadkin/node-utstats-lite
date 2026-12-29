@@ -899,68 +899,18 @@ class AdminMapsManager{
         return "Not Found";
     }
 
-    getImageStatus(targetImage){
+    getImageStatus(mapRow){
 
-        const numStartReg = /^num_start_(.+)$/i;
-
-        const regResult = numStartReg.exec(targetImage);
-
-        if(regResult !== null){
-            targetImage = regResult[1];
+        if(mapRow.b_found_full){
+            return "Found";
         }
 
-        const index = this.mapImages.fullSize.indexOf(targetImage);
-
-        if(index !== -1) return "Found";
-
-
-        const partial = getPartialNameMatchImage(this.mapImages.fullSize, targetImage);
-
-        if(partial === null) return "Missing";
-
-        return `Partial Match(${partial})`;
-    }
-
-    updateMapImages(newImage, dirtyName){
-
-
-        if(this.mapImages.fullSize.indexOf(dirtyName) === -1){
-            this.mapImages.fullSize.push(dirtyName);
+        if(mapRow.b_found_partial){
+            return `Partial Match (${mapRow.fullsize_image})`;
         }
 
-        newImage = stripFileExtension(newImage);
+        return "Missing";
 
-        const statusElem = document.querySelector(`#${newImage}`);
-
-        if(statusElem === null){
-            console.warn("Failed to find statusElem");
-            return;
-        }
-
-        const test = document.getElementsByClassName("dummy-map-name");
-
-        for(let i = 0; i < test.length; i++){
-
-            const status = this.getImageStatus(test[i].id);
-
-            let className = "team-red";
-
-            if(status === "Found"){
-                className = "team-green";
-            }else if(status !== "Missing"){
-                className = "team-yellow";
-            }
-
-            test[i].className = `dummy-map-name ${className}`;
-
-            const url = document.createElement("a");
-            url.href = `/images/maps/${test[i].id}.jpg`;
-            url.append(status);
-            url.target = "_blank";
-
-            test[i].innerHTML = '';
-            test[i].append(url);
-        }
     }
 
     sanatizeMapNameForQuerySelector(name){
@@ -1004,14 +954,10 @@ class AdminMapsManager{
             const res = await req.json();
   
             if(res.error !== undefined) throw new Error(res.error);
-            this.updateMapImages(this.sanatizeMapNameForQuerySelector(res.fileName), res.fileName);
+            
             new UINotification("pass", `Map Image Uploaded`, `Image uploaded successfully, Saved as ${res.fileName}`);
-
-            const thumbIndex = this.mapImages.thumbs.indexOf(res.fileName);
-
-            if(thumbIndex === -1){
-                this.mapImages.thumbs.push(res.fileName);
-            }
+            await this.loadData();
+            
             
         }catch(err){
             console.trace(err);
@@ -1149,7 +1095,7 @@ class AdminMapsManager{
 
             const m = this.mapList[i];
 
-            const imageStatus = this.getImageStatus(m.image_name);
+            const imageStatus = this.getImageStatus(m);
 
             let statusClass = "team-red";
 
@@ -1196,9 +1142,7 @@ class AdminMapsManager{
             if(this.pendingThumbnails.indexOf(fileName) !== -1){
 
                 throw new Error(`Thumbnail is already queued for creation.`);
-                //remove resolve after test
-                
-                return;
+        
             }
 
             this.pendingThumbnails.push(fileName);
@@ -1229,8 +1173,6 @@ class AdminMapsManager{
                 this.mapImages.thumbs.push(fileName);
             }
 
-            
-            
 
             new UINotification("pass", "Created Thumbnail", `Thumbnail created for ${fileName}`);
 
@@ -1261,12 +1203,9 @@ class AdminMapsManager{
 
             const img = this.mapImages.fullSize[i];
             
-
             const thumbIndex = this.mapImages.thumbs.indexOf(img);
 
             const createForm = UIDiv();
-
-            
 
             if(this.pendingThumbnails.indexOf(img) !== -1){
 
