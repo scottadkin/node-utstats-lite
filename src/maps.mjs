@@ -1,9 +1,10 @@
 import { simpleQuery, sqlInsertReturnRowId } from "./database.mjs";
-import { readdir } from 'node:fs/promises';
+import { readdir, stat } from 'node:fs/promises';
 import { getMapImageName as genericGetMapImageName, 
     mysqlSetTotalsByDate, sanitizePagePerPage
 } from "./generic.mjs";
 import { getRecords } from "./records.mjs";
+import path from "node:path";
 
 const validBoth = [
     {"value": "score", "display": "Score", "group": "General"}, 
@@ -988,7 +989,12 @@ export async function searchMaps(name, dirtyPage, dirtyPerPage, sortBy, order, s
 
     }
 
+    const a = performance.now();
     const mapImages = await getMapImages([...images]);
+
+    const b = performance.now();
+
+    console.log((b - a) * 0.001);
 
     for(let i = 0; i < result.length; i++){
 
@@ -1242,4 +1248,75 @@ export function mapsFlagAllAsGametypes(bSkipTransaction){
             simpleQuery("ROLLBACK");
         }
     }
+}
+
+async function getImageStatsFromFileList(dir, files){
+
+    const data = [];
+
+    for(let i = 0; i < files.length; i++){
+
+        const f = files[i];
+
+        const stats = await stat(path.join(dir,f));
+
+        data.push({
+            "name": f,
+            "size": stats.size,
+            "modified": Math.floor(stats.mtimeMs * 0.001)
+        });
+    }
+
+    return data;
+}
+
+export async function mapsCreateImagesTable(){
+
+    const fullSizeDir = path.join("public","images", "maps");
+    const thumbsDir = path.join("public","images", "maps", "thumbs");
+
+
+    const [fullSizeFiles, thumbsFiles] = await Promise.all([
+        readdir(fullSizeDir),
+        readdir(thumbsDir)
+    ]);
+   // const thumbs = await readdir(`/images/maps/thumbs`);
+
+    console.log(fullSizeFiles);
+    console.log(thumbsFiles);
+
+    const fullSize = await getImageStatsFromFileList(fullSizeDir, fullSizeFiles);
+    const thumbs = await getImageStatsFromFileList(thumbsDir, thumbsFiles);
+
+    console.log(fullSize);
+    console.log(thumbs);
+
+    simpleQuery(`DELETE FROM nstats_maps_images`);
+
+    const query = `INSERT INTO nstats_maps_images VALUES(NULL,?,?,?,datetime(?, 'unixepoch'))`;
+
+    const fileReg = /^.+\..+$/i;
+
+    for(let i = 0; i < fullSize.length; i++){
+
+        const f = fullSize[i];
+
+        if(!fileReg.test(f.name)) continue;
+
+        const vars = [f.name, 0, f.size, f.modified];
+
+        simpleQuery(query,vars);
+    }
+
+    for(let i = 0; i < thumbs.length; i++){
+
+        const f = thumbs[i];
+
+        if(!fileReg.test(f.name)) continue;
+
+        const vars = [f.name, 1, f.size, f.modified];
+
+        simpleQuery(query,vars);
+    }
+    
 }

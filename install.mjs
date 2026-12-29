@@ -1056,7 +1056,15 @@ const INSTALL_QUERIES = [
         avg_damage REAL NOT NULL,
         epm_damage REAL NOT NULL
     ) STRICT`,
-    `CREATE UNIQUE INDEX IF NOT EXISTS ncwspt_idx ON nstats_classic_player_totals_weapon_stats(season_id,player_id,gametype_id,map_id,weapon_id)`
+    `CREATE UNIQUE INDEX IF NOT EXISTS ncwspt_idx ON nstats_classic_player_totals_weapon_stats(season_id,player_id,gametype_id,map_id,weapon_id)`,
+
+    `CREATE TABLE IF NOT EXISTS nstats_maps_images (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        type INTEGER NOT NULL,
+        size INTEGER NOT NULL,
+        modified TEXT NOT NULL
+    ) STRICT`
 
 ];
 
