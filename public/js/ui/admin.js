@@ -877,6 +877,7 @@ class AdminMapsManager{
         const tabsOptions = [
             {"value": "sshots", "display": "Screenshots"},
             {"value": "thumbs", "display": "Thumbnails"},
+            {"value": "refresh", "display": "Refresh Images Table"},
         ];
 
         this.tabs = new UITabs(this.parent, tabsOptions, this.mode);
@@ -892,6 +893,7 @@ class AdminMapsManager{
         switch(this.mode){
             case "sshots": return "Screenshot Manager";
             case "thumbs": return "Thumbnails Creator";
+            case "refresh": return "Refresh Images Table";
         }
 
         return "Not Found";
@@ -1526,6 +1528,62 @@ class AdminMapsManager{
         this.thumbnailTable = new TESTUITable(this.wrapper, tableOptions, rows);
     }
 
+
+    async refreshTableData(){
+
+        try{
+
+            this.refreshButton.className = "hidden";
+
+            const req = await fetch("/admin", {
+                "headers": {"Content-type": "application/json"},
+                "method": "POST",
+                "body": JSON.stringify({"mode": "refresh-map-images-table"})
+            });
+
+            const res = await req.json();
+
+            if(res.error !== undefined) throw new Error(res.error);
+
+            new UINotification("pass", "Data Created", "Successfully create map images table data.");
+
+        }catch(err){
+            
+            new UINotification("error", "Failed To Refresh Data", err.toString());
+            console.trace(err);
+
+            
+        }finally{
+
+            this.refreshButton.className = "submit-button";
+
+            await this.loadData();
+        }
+    }
+
+    renderRefresh(){
+
+        const form = UIDiv("form");
+
+        const info = new UIInfo(form, [
+            UIUnorderedList([
+                `Recreate the map images database table.`,
+                `When you use the uploader in the other tab this data is automatically created.`,
+                `When the website starts this data is automatically created.`,
+                [`You will need to run this tool if you manually delete/add images to the website's`, UIB("/images/maps"), " or ", UIB("/images/maps/thumbs"), " folders."]
+            ])
+        ]);
+
+
+        this.refreshButton = UIButton("Refresh Data", "submit-button");
+        form.append(this.refreshButton);
+
+        this.refreshButton.addEventListener("click", ()=>{
+            this.refreshTableData();
+        });
+        this.wrapper.append(form);
+    }
+
     render(){
 
         this.wrapper.innerHTML = ``;
@@ -1536,6 +1594,8 @@ class AdminMapsManager{
             this.renderScreenshots();
         }else if(this.mode === "thumbs"){
             this.renderThumbnails();
+        }else if(this.mode === "refresh"){
+            this.renderRefresh();
         }
     }
 }

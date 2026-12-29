@@ -149,14 +149,14 @@ export default class AdminJSONManager{
                 if(mapName === null) throw new Error(`No map name found`);
 
                 const uploadedName = await this.uploadMapScreenshot(fileInfo, mapName);
-                mapsCreateImagesTable(false);
+                await mapsCreateImagesTable(false);
                 return this.res.json({"message": "uploaded", "fileName": uploadedName});
 
             }else if(this.mode === "create-map-thumbnail"){
                 
             
                 await this.createMapThumbnail(this.req.body.targetFile);
-                mapsCreateImagesTable(false);
+                await mapsCreateImagesTable(false);
                 return this.res.json({"message": "done"});
                 
             }else if(this.mode === "save-thumb-settings"){
@@ -166,6 +166,12 @@ export default class AdminJSONManager{
                 if(settings === null) throw new Error("No settings supplied");
 
                 saveThumbnailSettings(settings);
+
+                return this.res.json({"message": "passed"});
+
+            }else if(this.mode === "refresh-map-images-table"){
+                
+                await mapsCreateImagesTable(false);
 
                 return this.res.json({"message": "passed"});
 

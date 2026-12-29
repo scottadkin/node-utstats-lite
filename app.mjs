@@ -34,9 +34,13 @@ import { renderSeasonRecordsPage } from './src/pages/seasons/records.mjs';
 import { renderSeasonCTFLeaguePage } from './src/pages/seasons/ctfLeague.mjs';
 import { renderSeasonPlayerPage } from './src/pages/seasons/player.mjs';
 import { getAllSeasons, getSeasonById } from './src/seasons.mjs';
+import { mapsCreateImagesTable } from './src/maps.mjs';
 
 
 new Message("Attempting To Start Node UTStats Lite Website","progress");
+
+new Message("Refreshing map images table data", "note");
+await mapsCreateImagesTable();
 
 /**
  * If seasons are enabled get the current active one
