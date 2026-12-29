@@ -23,6 +23,7 @@ export async function renderSeasonMapPage(req, res){
             getCategorySettings("Branding")
         ]);
 
+
         if(basic === null) throw new Error(`Map does not exist`);
 
         let title = basic.name;
@@ -38,13 +39,13 @@ export async function renderSeasonMapPage(req, res){
         let ctfLeagueSettings = {};
 
         if(pageSettings["Display CTF League"] === 1){
-            ctfLeagueSettings = await getLeagueSiteSettings("maps");
+            ctfLeagueSettings = getLeagueSiteSettings("maps");
         }
 
         let weaponStats = null;
 
         if(pageSettings["Display Weapon Statistics"] === 1){
-            weaponStats = await getMapWeaponStats(seasonId, basic.id);
+            weaponStats = getMapWeaponStats(seasonId, basic.id);
         }
 
         if(seasonInfo.id !== 0){
@@ -54,7 +55,7 @@ export async function renderSeasonMapPage(req, res){
         title += ` - ${brandingSettings?.["Site Name"] ?? "Node UTStats Lite"}`
 
 
-        const uniqueGametypes = await getAllUniquePlayedGametypes(basic.id, true, seasonId);
+        const uniqueGametypes = getAllUniquePlayedGametypes(basic.id, true, seasonId);
 
         res.render("map.ejs",{
             "host": req.headers.host,
@@ -77,7 +78,7 @@ export async function renderSeasonMapPage(req, res){
                 "player-avg": VALID_PLAYER_MATCH_AVG_TYPES,
             },
             
-            "meta": {"description": description, "image": `images/maps/${basic.image.fullSize}`},
+            "meta": {"description": description, "image": `images/maps/${basic.fullsize_image}.jpg`},
         });
 
     }catch(err){

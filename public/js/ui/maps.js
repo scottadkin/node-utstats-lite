@@ -326,21 +326,20 @@ class MapListDisplay{
     }
 }
 
-function UIMapImage(parent, image, requiredImageName){
+function UIMapImage(parent, data){
 
     parent = document.querySelector(parent);
 
     const wrapper = UIDiv("text-center");
 
-    if(!image.bFoundFullSize){
+    if(!data.b_found_full){
 
-        if(!image.bPartialFullSize){
+        if(!data.b_partial_full){
 
             wrapper.className = "error";
             wrapper.append(
-                `Map doesn't have a screenshot, required screenshot name is:`, 
-                UIBr(), 
-                UIB(`${requiredImageName}.jpg`), 
+                `Map doesn't have a screenshot, required screenshot name is: `, 
+                UIB(`${data.image_name}.jpg`), 
                 UIBr()
             );
 
@@ -349,24 +348,26 @@ function UIMapImage(parent, image, requiredImageName){
 
             const infoText = UIDiv("info-text");
             infoText.append(
-                `A partial match of `,UIB(image.fullSize),` was found and the website will use this image instead of default.jpg.`, 
+                `A partial match of `,UIB(data.image_name),` was found and the website will use this image instead of default.jpg.`, 
                 UIBr(),
-                `If you wish to add an exact matching screenshot for this map the name required is `, UIB(`${requiredImageName}.jpg`), UIBr()
+                `If you wish to add an exact matching screenshot for this map the name required is `, UIB(`${data.image_name}.jpg`), UIBr()
             );
             const img = document.createElement("img");
             img.className = "map-sshot";
-            img.src = `/images/maps/${image.fullSize}`;
+            img.src = `/images/maps/${data.fullsize_image}.jpg`;
             img.alt = "Map Screenshot";
 
-            infoText.append(img);
-            wrapper.append(infoText);
+            const imgWrapper = UIDiv("text-center");
+            imgWrapper.append(img);
+
+            wrapper.append(infoText, imgWrapper);
         }
 
     }else{
 
         const img = document.createElement("img");
         img.className = "map-sshot";
-        img.src = `/images/maps/${image.fullSize}`;
+        img.src = `/images/maps/${data.fullsize_image}.jpg`;
         img.alt = "Map Screenshot";
 
         wrapper.append(img);

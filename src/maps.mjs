@@ -454,14 +454,6 @@ export async function getMostPlayedMaps(limit){
 
     const result = simpleQuery(query, [limit]);
 
-    //const images = await getMapImages(result.map(r => r.name.toLowerCase()));
-
-    /*for(let i = 0; i < result.length; i++){
-
-        const r = result[i];
-        r.image = images[r.name.toLowerCase()];
-    }*/
-
     return result;
 }
 
@@ -644,10 +636,20 @@ export async function getMapInfo(mapId, seasonId){
  
 
     const query = `SELECT uc.matches,
-    uc.playtime, uc.first_match,
-    uc.last_match, nstats_maps.name, nstats_maps.id 
+    uc.playtime, 
+    uc.first_match,
+    uc.last_match, 
+    maps.name, 
+    maps.id,
+    maps.b_found_full,
+    maps.b_partial_full,
+    maps.b_found_thumb,
+    maps.b_partial_thumb,
+    maps.fullsize_image,
+    maps.thumb_image,
+    maps.image_name 
     FROM nstats_seasons_unique_match_combinations as uc
-    LEFT JOIN nstats_maps ON nstats_maps.id = uc.map_id
+    INNER JOIN nstats_maps as maps ON maps.id = uc.map_id
     WHERE uc.season_id=? AND uc.map_id=?`
 
     const vars = [seasonId, mapId];
@@ -655,13 +657,6 @@ export async function getMapInfo(mapId, seasonId){
     const result = simpleQuery(query, vars);
 
     if(result.length === 0) return null;
-
-    const imageName = result[0].name;
-
-    const images = await getMapImages([imageName]);
-
-    result[0].image = images[Object.keys(images)[0]];
-    result[0].requiredImageName = getMapImageName(imageName);
 
     return result[0];
 }
@@ -1113,18 +1108,25 @@ function getTotalPossibleMatches(nameSearch, seasonId){
 function seasonMapsSearch(seasonId, name, cleanStart, cleanPerPage, cleanSortBy, cleanOrder){
 
 
-    const query = `SELECT nstats_maps.id,uc.map_id,
-    nstats_maps.name,
-    nstats_maps.image_name,
+    const query = `SELECT maps.id,uc.map_id,
+    maps.name,
+    maps.image_name,
     uc.first_match,
     uc.last_match,
     uc.matches,
     uc.playtime,
-    uc.total_players 
+    uc.total_players,
+    maps.b_found_full,
+    maps.b_partial_full,
+    maps.b_found_thumb,
+    maps.b_partial_thumb,
+    maps.fullsize_image,
+    maps.thumb_image,
+    maps.image_name  
     FROM nstats_seasons_unique_match_combinations as uc
-    LEFT JOIN nstats_maps ON nstats_maps.id = uc.map_id
-    WHERE nstats_maps.name LIKE ? AND uc.season_id=? AND uc.gametype_id=0
-    ORDER BY ${(cleanSortBy !== "name") ? "uc" : "nstats_maps"}.${cleanSortBy} ${cleanOrder}
+    INNER JOIN nstats_maps as maps ON maps.id = uc.map_id
+    WHERE maps.name LIKE ? AND uc.season_id=? AND uc.gametype_id=0
+    ORDER BY ${(cleanSortBy !== "name") ? "uc" : "maps"}.${cleanSortBy} ${cleanOrder}
     LIMIT ?, ?`;
 
     return simpleQuery(query, [`%${name}%`, seasonId, cleanStart, cleanPerPage]);
