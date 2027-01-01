@@ -4,7 +4,8 @@ import { getMapAndGametypeIds } from "./matches.mjs";
 import { 
     ctfChangePlayerMatchIds, getPlayerCTFTotals, 
     setMatchMapGametypeIds as setCTFMatchMapGametypeIds,
-    ctfUpdatePlayerTotals
+    ctfUpdatePlayerTotals,
+    ctfRecalculateAllPlayerTotals
  } from "./ctf.mjs";
 import { setMatchMapGametypeIds as setDOMMatchMapGametypeIds } from "./domination.mjs";
 import { setMatchMapGametypeIds as setWeaponStatsMatchMapGametypeIds, weaponsRecalculateAllPlayerTotals } from "./weapons.mjs";
@@ -2750,16 +2751,6 @@ function changePlayerIdInMatchesData(matchesInfo, newPlayerId){
 
 }
 
-export function recalculatePlayerTotals(playerIds){
-
-    if(playerIds.length === 0) return;
-
-    //2.10.0 preview 9 no longer do season by season
-    ctfUpdatePlayerTotals(playerIds, true);
-    playersUpdateTotals(playerIds, true);
-    weaponsRecalculateAllPlayerTotals(true);
-
-}
 
 function insertRenameHistory(data, renameType, newName){
 
@@ -2819,7 +2810,10 @@ export function renamePlayerByMatchHistory(playerName, matchPlayerRowIds, bCreat
             matchesInfo.uniquePlayers.push(playerInfo.id);
         }
 
-        recalculatePlayerTotals(matchesInfo.uniquePlayers);
+        //need to make variants for just the affected players
+        playersUpdateTotals(matchesInfo.uniquePlayers, false);
+        ctfUpdatePlayerTotals(matchesInfo.uniquePlayers, false);
+        weaponsRecalculateAllPlayerTotals(false);
 
         //lazy way until write variant for all seasons with player ids
         rankingsRecalculateAll();
@@ -2830,13 +2824,6 @@ export function renamePlayerByMatchHistory(playerName, matchPlayerRowIds, bCreat
 
     insertRenameHistory(matchesInfo.data, renameType, playerName);
 
-    /** TODO
-    X Update match rows with the new player_id
-    X Recalculate affected player profiles
-    X Recalculate affected player totals
-    X Recalculate affected player ctf league
-    X Recalculate affected player rankings
-     */
 }
 
 /**
