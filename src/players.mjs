@@ -7,7 +7,7 @@ import {
     ctfUpdatePlayerTotals
  } from "./ctf.mjs";
 import { setMatchMapGametypeIds as setDOMMatchMapGametypeIds } from "./domination.mjs";
-import { setMatchMapGametypeIds as setWeaponStatsMatchMapGametypeIds } from "./weapons.mjs";
+import { setMatchMapGametypeIds as setWeaponStatsMatchMapGametypeIds, weaponsRecalculateAllPlayerTotals } from "./weapons.mjs";
 import md5 from "md5";
 import Message from "./message.mjs";
 import {  getPlayerActiveSeasons} from "./seasons.mjs";
@@ -2757,6 +2757,7 @@ export function recalculatePlayerTotals(playerIds){
     //2.10.0 preview 9 no longer do season by season
     ctfUpdatePlayerTotals(playerIds, true);
     playersUpdateTotals(playerIds, true);
+    weaponsRecalculateAllPlayerTotals(true);
 
 }
 
