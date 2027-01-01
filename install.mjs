@@ -694,8 +694,8 @@ const INSTALL_QUERIES = [
         b_as INTEGER NOT NULL DEFAULT 0,
         b_mh INTEGER NOT NULL DEFAULT 0,
         image_name TEXT COLLATE NOCASE NOT NULL DEFAULT '',
-        fullsize_image TEXT COLLATE NOCASE NOT NULL DEFAULT 'default.jpg',
-        thumb_image TEXT COLLATE NOCASE NOT NULL DEFAULT 'default.jpg',
+        fullsize_image TEXT COLLATE NOCASE NOT NULL DEFAULT 'default',
+        thumb_image TEXT COLLATE NOCASE NOT NULL DEFAULT 'default',
         b_found_full INTEGER NOT NULL DEFAULT 0,
         b_partial_full INTEGER NOT NULL DEFAULT 0,
         b_found_thumb INTEGER NOT NULL DEFAULT 0,
@@ -1437,8 +1437,8 @@ function addImageNameColumnToMapsTable(){
 
 
     addColumn("nstats_maps", "image_name", "TEXT COLLATE NOCASE NOT NULL DEFAULT ''");
-    addColumn("nstats_maps", "fullsize_image", "TEXT COLLATE NOCASE NOT NULL DEFAULT 'default.jpg'");
-    addColumn("nstats_maps", "thumb_image", "TEXT COLLATE NOCASE NOT NULL DEFAULT 'default.jpg'");
+    addColumn("nstats_maps", "fullsize_image", "TEXT COLLATE NOCASE NOT NULL DEFAULT 'default'");
+    addColumn("nstats_maps", "thumb_image", "TEXT COLLATE NOCASE NOT NULL DEFAULT 'default'");
     addColumn("nstats_maps", "b_found_full", "INTEGER NOT NULL DEFAULT 0");
     addColumn("nstats_maps", "b_partial_full", "INTEGER NOT NULL DEFAULT 0");
     addColumn("nstats_maps", "b_found_thumb", "INTEGER NOT NULL DEFAULT 0");

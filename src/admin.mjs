@@ -43,7 +43,7 @@ const DELETE_TABLES = [
     "player_totals_ctf",
     "player_totals_damage",
     "player_totals_weapons",
-    "totals_player_weapon_damage",
+    "player_totals_weapon_damage",
     "rankings",
     "servers",
     "weapons",

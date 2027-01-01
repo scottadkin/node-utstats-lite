@@ -15,7 +15,7 @@ import {  getAllSeasonIds, getSeasonsSettings, seasonsCalculateUniqueMatchCombin
 import { rankingsRecalculateAll } from "./src/rankings.mjs";
 import { weaponsRecalculateAllMapTotals, weaponsRecalculateAllPlayerTotals } from "./src/weapons.mjs";
 import { ctfRecalculateAllPlayerTotals } from "./src/ctf.mjs";
-import { mapsFlagAllAsGametypes } from "./src/maps.mjs";
+import { mapsFlagAllAsGametypes, mapsSetAllMapImages } from "./src/maps.mjs";
 import { gametypesFlagAs } from "./src/gametypes.mjs";
 
 new Message('Node UTStats Lite Importer module started.','note');
@@ -501,6 +501,9 @@ async function startImport(){
             updateUniqueMatchCominationsPlayerCount(true);
             const b = performance.now();
             new Message(`UMC player totals took ${(b - a) * 0.001 }`,"note");
+
+
+            mapsSetAllMapImages(true);
 
         
         }

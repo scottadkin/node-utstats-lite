@@ -135,7 +135,8 @@ function getMapId(name){
 
 function createMap(name){
 
-    const query = `INSERT INTO nstats_maps VALUES(NULL,?, 0, 0, 0 ,0)`;
+
+    const query = `INSERT INTO nstats_maps VALUES(NULL,?, 0, 0, 0 ,0, '', 'default', 'default', 0, 0 ,0 ,0)`;
 
     return sqlInsertReturnRowId(query, [name]);
 
