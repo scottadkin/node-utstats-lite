@@ -181,13 +181,10 @@ function sqliteBulkInsert(query, vars){
         {"placeholders": "", "vars": []}
     ];
 
-    const totalVars = vars[0].length * vars.length;
-
     let currentVarCount = 0;
 
     const varsPerRow = vars[0].length;
 
-    let placeholder = ``;
 
     for(let i = 0; i < vars.length; i++){
 
@@ -207,7 +204,6 @@ function sqliteBulkInsert(query, vars){
 
         queryParts[partIndex].placeholders += `(${subPlaceholders})`;
         queryParts[partIndex].vars.push(...vars[i]);
-
 
 
         if(currentVarCount + varsPerRow >= MAX_SQLITE_VARS){
@@ -246,6 +242,24 @@ export function bulkInsert(query, vars, maxPerInsert){
     if(maxPerInsert === undefined) maxPerInsert = 100000;
 
     return sqliteBulkInsert(query, vars);
+
+}
+
+export function testBulkInsert(query, vars){
+
+    if(!Array.isArray(vars)) throw new Error(`vars must be an array`);
+
+    if(vars.length === 0) return;
+
+    const prepare = database.prepare(query);
+
+    for(let i = 0; i < vars.length; i++){
+
+        const v = vars[i];
+        if(!Array.isArray(v)) throw new Error(`Every element in vars must be an array`);
+
+        prepare.run(...v);
+    }
 
 }
 

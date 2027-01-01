@@ -882,7 +882,7 @@ export function playersUpdateTotals(playerIds, bSkipTransaction){
             UNION ALL ${testCreateTotalsUnion(false, false, false)}
         `;
 
-        simpleQuery(query);
+        simpleQuery(query, [playerIds]);
 
         playersCalculateMaxValues(playerIds, true);
 
@@ -2747,16 +2747,7 @@ function changePlayerIdInMatchesData(matchesInfo, newPlayerId){
     bulkUpdate(killQuery, killVars);
 
     ctfChangePlayerMatchIds(targets);
-    /**
-     * 
-     X nstats_match_players
-     X nstats_match_weapon_stats
-     X nstats_kills
-     X nstats_match_dom
-     X nstats_damage_match
-     X nstats_classic_weapon_match_stats
-     X nstats_match_player_weapon_damage
-     */
+
 }
 
 export function recalculatePlayerTotals(playerIds){
@@ -2764,8 +2755,8 @@ export function recalculatePlayerTotals(playerIds){
     if(playerIds.length === 0) return;
 
     //2.10.0 preview 9 no longer do season by season
-    ctfUpdatePlayerTotals(playerIds);
-    playersUpdateTotals(playerIds);
+    ctfUpdatePlayerTotals(playerIds, true);
+    playersUpdateTotals(playerIds, true);
 
 }
 

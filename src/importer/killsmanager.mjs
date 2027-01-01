@@ -1,6 +1,7 @@
 import { bulkInserKills } from "../kills.mjs";
 import { removeDoubleEnforcer } from "../generic.mjs";
 import Message from "../message.mjs";
+import { testBulkInsert } from "../database.mjs";
 
 export class KillsManager{
 
@@ -153,6 +154,7 @@ export class KillsManager{
         }
 
         bulkInserKills(allKills, matchId);
+
     }
 
 

@@ -21,7 +21,9 @@ export function bulkInserKills(kills, matchId){
     }
 
     const query = `INSERT INTO nstats_kills (match_id,timestamp,kill_type,killer_id,killer_weapon,victim_id,victim_weapon) VALUES ?`;
+
     bulkInsert(query, insertVars);
+
 }
 
 export function getMatchKills(matchId){

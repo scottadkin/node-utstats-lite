@@ -607,7 +607,7 @@ export function deleteMatch(seasonId, matchId){
         simpleQuery(`DELETE FROM ${t} WHERE match_id=?`, [matchId]);
     }
 
-    ctfUpdatePlayerTotals(playerIds);
+    ctfUpdatePlayerTotals(playerIds, true);
 
     const leagueSettings = getLeagueSiteSettings();
 
@@ -1373,25 +1373,44 @@ function getPlayerTotalsCTEQuery(playerIds){
     )`;
 }
 
-export function ctfUpdatePlayerTotals(playerIds){
+export function ctfUpdatePlayerTotals(playerIds, bSkipTransaction){
 
     if(playerIds.length === 0) return;
 
+    if(!bSkipTransaction){
+        simpleQuery("BEGIN TRANSACTION");
+    }
+
+    try{
     simpleQuery(`DELETE FROM nstats_player_totals_ctf WHERE player_id IN (?)`, [playerIds]);
 
     const query = `${getPlayerTotalsCTEQuery(playerIds)} 
     INSERT INTO nstats_player_totals_ctf 
-        ${createPlayerTotalsUnion(false, false, false)}
-        UNION ALL ${createPlayerTotalsUnion(false, false, true)}
-        UNION ALL ${createPlayerTotalsUnion(false, true, false)}
-        UNION ALL ${createPlayerTotalsUnion(false, true, true)}
-        UNION ALL ${createPlayerTotalsUnion(true, false, false)}
-        UNION ALL ${createPlayerTotalsUnion(true, false, true)}
-        UNION ALL ${createPlayerTotalsUnion(true, true, false)}
-        UNION ALL ${createPlayerTotalsUnion(true, true, true)}`;
+    ${createPlayerTotalsUnion(false, false, false)}
+    UNION ALL ${createPlayerTotalsUnion(false, false, true)}
+    UNION ALL ${createPlayerTotalsUnion(false, true, false)}
+    UNION ALL ${createPlayerTotalsUnion(false, true, true)}
+    UNION ALL ${createPlayerTotalsUnion(true, false, false)}
+    UNION ALL ${createPlayerTotalsUnion(true, false, true)}
+    UNION ALL ${createPlayerTotalsUnion(true, true, false)}
+    UNION ALL ${createPlayerTotalsUnion(true, true, true)}`;
 
 
-       simpleQuery(query, [playerIds]);
+    simpleQuery(query, [playerIds]);
+
+    if(!bSkipTransaction){
+        simpleQuery("COMMIT");
+    }
+
+
+    }catch(err){
+
+        console.trace(err);
+
+        if(!bSkipTransaction){
+            simpleQuery("ROLLBACK");
+        }
+    }
 
 }
 

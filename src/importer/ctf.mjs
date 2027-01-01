@@ -253,7 +253,7 @@ export class CTF{
             playerIds.push(p.masterId);
         }
 
-        ctfUpdatePlayerTotals(playerIds);
+        ctfUpdatePlayerTotals(playerIds, true);
 
   
        
